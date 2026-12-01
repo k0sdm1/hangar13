@@ -19,11 +19,13 @@ from django.urls import include, path
 from django.views.generic.base import RedirectView, TemplateView
 from rest_framework.routers import DefaultRouter
 
-from apps.accounts.views.api import v1 as api_views
+from apps.accounts.views.api import v1 as account_api_views
+from apps.community.views.api import v1 as community_api_views
 
 
 router = DefaultRouter()
-router.register("user", api_views.UserViewSet, basename="api-user")
+router.register("user", account_api_views.UserViewSet, basename="api-user")
+router.register("community", community_api_views.CommunityViewSet, basename="api-community")
 
 urlpatterns = [
     path("api/v1/", include(router.urls), name="hangar_api"),
@@ -34,4 +36,4 @@ urlpatterns = [
     path("", RedirectView.as_view(url="community/", permanent=False), name="redirect_to_community"),
 ]
 
-handler404 = "community.views.page_404"
+handler404 = "community.views.views.page_404"

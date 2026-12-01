@@ -1,5 +1,6 @@
 from django import forms
 from django.conf import settings
+from django.contrib.auth import authenticate
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import CustomUser
@@ -53,3 +54,31 @@ class CustomUserRegistrationForm(forms.ModelForm):
             raise forms.ValidationError(_("Пользователь с таким email уже зарегистрирован."))
         return email
 
+
+class CustomUserLoginForm(forms.Form):
+    username = forms.CharField(
+        label=_("Имя пользователя"),
+        widget=forms.TextInput(attrs={"class": "form-control"})
+    )
+    password = forms.CharField(
+        label=_("Пароль"),
+        widget=forms.PasswordInput(attrs={"class": "form-control"})
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        username = cleaned_data.get("username")
+        password = cleaned_data.get("password")
+
+        if username and password:
+            user_obj = (
+                CustomUser.objects.filter(username__iexact=username)
+                .order_by("pk")
+                .first()
+            )
+            auth_username = user_obj.username if user_obj else username
+            user = authenticate(username=auth_username, password=password)
+            if user is None:
+                raise forms.ValidationError(_("Неверное имя пользователя или пароль."))
+
+        return cleaned_data

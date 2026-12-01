@@ -1,7 +1,13 @@
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
-from apps.accounts.forms import CustomUserRegistrationForm
+from apps.accounts.forms import (
+    CustomUserRegistrationForm,
+    CustomUserLoginForm,
+)
+from apps.accounts.models import CustomUser
 
 
 def me(request):
@@ -22,9 +28,7 @@ def register_page(request):
             user = form.save(commit=False)
             password = form.cleaned_data['password']
             user.set_password(password)
-            print("mock save user")            
-            return redirect("/community/")
-            # user.save()
+            user.save()
             user = authenticate(request, username=user.username, password=password)
             if user is not None:
                 login(request, user)
@@ -36,3 +40,48 @@ def register_page(request):
     else:
         form = CustomUserRegistrationForm()
         return render(request, 'accounts/registration.html', {'form': form})
+
+
+def login_page(request):
+    if request.user and request.user.is_authenticated:
+        return redirect("/community/")
+    if request.method == "POST":
+        print("post on login")
+        form = CustomUserLoginForm(request.POST)
+        if form.is_valid():
+            username = form.cleaned_data["username"]
+            password = form.cleaned_data["password"]
+            user_obj = (
+                CustomUser.objects.filter(username__iexact=username)
+                .order_by("pk")
+                .first()
+            )
+            auth_username = user_obj.username if user_obj else username
+            user = authenticate(request, username=auth_username, password=password)
+            if user is not None:
+                print("user found", user)
+                login(request, user)
+                raw_next = request.POST.get("next") or request.GET.get("next")
+                if raw_next and url_has_allowed_host_and_scheme(
+                    url=raw_next,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    next_url = raw_next
+                else:
+                    next_url = "/community/"
+                return redirect(next_url)
+            else:
+                return render(request, "accounts/login.html", { "form": form})
+        else:
+            print("form is not valid")
+            return render(request, "accounts/login.html", {"form": form})
+    else:
+        form = CustomUserLoginForm()
+        return render(request, "accounts/login.html", {"form": form})
+
+
+@login_required
+def logout_page(request):
+    logout(request)
+    return redirect("/community/")

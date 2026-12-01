@@ -1,4 +1,4 @@
-from apps.community.views import (
+from apps.community.views.views import (
     index,
 )
 

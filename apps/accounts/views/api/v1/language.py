@@ -10,18 +10,18 @@ class SetLanguageView(APIView):
 
     def post(self, request):
         language = request.data.get('language')
-        
+
         # Validate language
         if language not in dict(settings.LANGUAGES):
             return Response(
-                {'error': 'Invalid language code'}, 
+                {'error': 'Invalid language code'},
                 status=400
             )
-        
+
         # Save to user profile or session
         request.user.preferred_language = language
         request.user.save()
-        
+
         # Also set the session cookie for any future server-side requests
         request.session['django_language'] = language
         

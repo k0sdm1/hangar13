@@ -35,7 +35,7 @@ AUTH_USER_MODEL = "accounts.CustomUser"
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "pessimist.serveminecraft.net"]
+ALLOWED_HOSTS = ["localhost", "pessimist.serveminecraft.net", "127.0.0.1", "38.180.108.164"]
 
 CSRF_TRUSTED_ORIGINS = [
     "https://pessimist.serveminecraft.net",

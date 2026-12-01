@@ -7,7 +7,7 @@ class CustomUser(AbstractUser):
     """
     Модель пользователя.
     """
-    def get_default_role():
+    def get_default_role(self):
         return Group.objects.get_or_create(name="Commoner")[0]
 
     username = models.CharField(
@@ -19,7 +19,7 @@ class CustomUser(AbstractUser):
     registrered_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата и время регистрации")
 
     display_name = models.CharField(
-        max_length=24, unique=True, verbose_name="Видимое имя пользователя"
+        max_length=24, unique=True, verbose_name="Видимое имя пользователя", default="",
     )
 
     def __str__(self):
