@@ -73,3 +73,26 @@ class UserViewSet(viewsets.ViewSet):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+    @action(detail=True, methods=["GET"], url_path="get-group")
+    def get_user_group(self, request, pk: int):
+        """
+        Gets the most "special" group of user, like Commoner, Subscriber, etc.
+        """
+        from apps.accounts.models import CustomUser
+
+        try:
+            user = CustomUser.objects.get(pk=pk)
+        except CustomUser.DoesNotExist:
+            return Response(
+                {"errors": True, "message": f"User with id={pk} does not exist."}
+            )
+        special_group = user.groups.all().order_by("-metadata__priority").first()
+        print(special_group)
+        return Response(
+            {
+                "errors": False,
+                "message": "Obtained",
+                "data": {"group": special_group.name},
+            }
+        )

@@ -71,3 +71,18 @@ def language_menu(request):
             available_languages[0] if available_languages else None,
         ),
     }
+
+
+def user_role(request):
+    """Expose the user's top role group as a badge for the profile
+    dropdown. The value is resolved and stashed on the request by
+    UserRoleMiddleware; this processor must not query the database
+    itself, because async views render on the event loop where sync
+    ORM access raises SynchronousOnlyOperation.
+    Groups with GroupMetadata.priority > 0 are considered higher-ranked
+    and get a decorated badge; the initial Commoner (priority 0) stays
+    plain."""
+    user_group = getattr(request, "user_role", None)
+    if user_group is None:
+        return {}
+    return {"user_group": user_group}

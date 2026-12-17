@@ -79,6 +79,9 @@ MIDDLEWARE = [
     # After LocaleMiddleware: activates the authenticated user's saved
     # language, which must win over cookie/browser negotiation.
     "accounts.middleware.LanguagePreferenceMiddleware",
+    # Resolves the user's role group for the header badge before rendering,
+    # so templates never hit the database (breaks async views otherwise).
+    "accounts.middleware.UserRoleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -96,6 +99,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.accounts.context_processors.language_menu",
+                "apps.accounts.context_processors.user_role",
             ],
         },
     },

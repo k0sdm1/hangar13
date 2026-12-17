@@ -3,13 +3,39 @@ from django.contrib.auth.models import AbstractUser, Group
 from django.db import models
 
 
+class GroupMetadata(models.Model):
+    """
+    Метаданные для модели группы. Добавляет дополнительные поля.
+    """
+
+    group = models.OneToOneField(
+        Group,
+        on_delete=models.CASCADE,
+        related_name="metadata",
+        unique=True,
+    )
+
+    is_special = models.BooleanField(default=False)
+    description = models.TextField(blank=True)
+    priority = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Meta for {self.group.name}"
+
+
 class CustomUser(AbstractUser):
     """
     Модель пользователя.
     """
 
     def get_default_role(self):
-        return Group.objects.get_or_create(name="Commoner")[0]
+        commoner = Group.objects.get_or_create(name="Commoner")[0]
+        GroupMetadata.objects.get_or_create(
+            group=commoner,
+            is_special=True,
+            description="Standard habitat of the Hangar-13",
+        )[0]
+        return commoner
 
     username = models.CharField(
         max_length=24, unique=True, verbose_name="Имя пользователя"
@@ -37,6 +63,14 @@ class CustomUser(AbstractUser):
         verbose_name="Видимое имя пользователя",
         default="",
     )
+
+    @property
+    async def aget_group(self):  # async var
+        return await self.groups.all().order_by("-metadata__priority").afirst()
+
+    @property
+    def get_group(self):  # sync var
+        return self.groups.all().order_by("-metadata__priority").first()
 
     def __str__(self):
         return f"{self.username}"
