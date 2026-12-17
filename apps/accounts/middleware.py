@@ -12,6 +12,6 @@ class LanguagePreferenceMiddleware:
             if user_lang and user_lang in dict(settings.LANGUAGES):
                 translation.activate(user_lang)
                 request.LANGUAGE_CODE = user_lang
-        
+
         response = self.get_response(request)
         return response

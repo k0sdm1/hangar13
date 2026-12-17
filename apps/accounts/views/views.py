@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
@@ -85,3 +86,19 @@ def login_page(request):
 def logout_page(request):
     logout(request)
     return redirect("/community/")
+
+
+@login_required
+def change_language(request):
+    if request.method == "POST":
+        lang = request.POST.get("language")
+        if lang in dict(settings.LANGUAGES):
+            # CustomUser.save() keeps preferred_language in sync with language
+            request.user.language = lang
+            request.user.save()
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        next_url = "/"
+    return redirect(next_url)

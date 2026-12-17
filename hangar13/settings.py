@@ -70,8 +70,10 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    "accounts.middleware.LanguagePreferenceMiddleware",
     'django.middleware.locale.LocaleMiddleware',
+    # After LocaleMiddleware: activates the authenticated user's saved
+    # language, which must win over cookie/browser negotiation.
+    "accounts.middleware.LanguagePreferenceMiddleware",
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -88,6 +90,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'apps.accounts.context_processors.language_menu',
             ],
         },
     },

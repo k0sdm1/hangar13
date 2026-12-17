@@ -10,6 +10,10 @@
         {% endblock %}
     </title>
     
+    <!-- Bootstrap 5: grid system (rows/columns). Loaded before the custom
+         styles below so the hangar theme always wins any conflict. -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <!-- Import Minecraft-like font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,11 +49,10 @@
             font-smooth: never;
             background-color: var(--bg-color);
             color: #ddd;
-            overflow-x: hidden;
+            /* clip (not hidden): hidden would turn body into a scroll
+               container and break the sticky header. */
+            overflow-x: clip;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
         }
 
         /* --- TEXTURES --- */
@@ -88,11 +91,11 @@
 
         /* --- LAYOUT & COMPONENTS --- */
         .upper {
-            /* Fixed positioning to keep it at the top */
-            position: fixed;
+            /* Sticky keeps the header in the normal flow, so page content
+               always starts below it (no overlap at any zoom level), while
+               it stays pinned to the top of the viewport on scroll. */
+            position: sticky;
             top: 0;
-            left: 0;
-            width: 100%;
             z-index: 1000; /* Ensure it stays above other content */
 
             /* Visual Styling */
@@ -121,20 +124,23 @@
             /* Flexbox Layout for Header Content */
             display: flex;
             align-items: center; /* Vertically center logo and list */
-            justify-content: space-between; /* Pushes logo to left, list to right */
+            justify-content: flex-start; /* Logo, then nav; .user-profile pushes the user block right */
             box-sizing: border-box; /* Ensures padding doesn't increase width */
         }
         .nav-list {
             display: flex;
             align-items: center;
             list-style-type: none;
-            margin: 0;
+            margin: 0 0 0 1cm; /* Short gap between logo and nav buttons */
             padding: 0;
             gap: 15px; /* Space between buttons */
+            flex: 1; /* Fill the remaining width so .user-profile can push to the right edge */
         }
         .user-profile {
+            border: 3px;
             margin-left: auto; /* Pushes it to the far right while staying inline */
             /* Remove position: sticky, right: 0, width: max-content */
+            position: relative; /* Anchors the dropdown panel below the box */
         }
         .container {
             width: 90%;
@@ -202,8 +208,7 @@
             font-size: 1.5rem;
             color: #fff;
             /* Optional: Prevent logo from shrinking on small screens */
-            flex-shrink: 0; 
-            margin-right: 20px; /* Space between logo and buttons */
+            flex-shrink: 0;
             color: var(--amber);
         }
         h1 {
@@ -268,8 +273,10 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 100vw;
-            height: 100vh;
+            /* 100% instead of 100vw: vw includes the scrollbar width and
+               would force a horizontal scrollbar. */
+            width: 100%;
+            height: 100%;
             background: linear-gradient(
                 to bottom,
                 rgba(255,255,255,0),
@@ -319,20 +326,157 @@
             height: 10px !important;
             background-color: rgba(100, 200, 255, 0.6) !important;
         }
-    </style>
-    {% block header %}
-    <div class="upper">
-        <h1 class="logo">hangar-13</h1>
-        <ul class="nav-list">
-            <li><button class="btn">menu</button></li>
-            <li><button class="btn">vote</button></li>
-            <li><button class="btn">send mail</button></li>
-            <!-- User profile is now inside an li -->
-            <li class="user-profile">User</li>
-        </ul>
-    </div>
-    {% endblock %}
+        .user-profile-box {
+            border: 4px solid #333;
+            background-color: #f4f4f480;
+            padding: 10px; 
+        }
+        .user-profile-box:hover {
+            cursor: pointer;
+            color: #000;
+            background-color: #f4f4f4;
+        }
 
+        /* --- USER DROPDOWN (logged in) --- */
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 230px;
+            z-index: 1001; /* Above header content; header itself is z-index 1000 */
+            border: 4px solid var(--metal-grey);
+            background-color: rgba(30, 30, 30, 0.97);
+            box-shadow:
+                0 0 0 4px #111,
+                0 0 20px rgba(0,0,0,0.8),
+                inset 0 0 50px rgba(0,0,0,0.5);
+            /* Corner Bolts */
+            background-image:
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, top right, bottom left, bottom right;
+            background-repeat: no-repeat;
+        }
+        .user-dropdown.open {
+            display: block;
+        }
+        .dropdown-link {
+            display: block;
+            padding: 12px 16px;
+            font-family: 'Press Start 2P';
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #ddd;
+            text-decoration: none;
+        }
+        .dropdown-link + .dropdown-link {
+            border-top: 2px solid #111;
+        }
+        .dropdown-link:hover {
+            color: var(--neon-green);
+            background-color: rgba(57, 255, 20, 0.08);
+        }
+        .dropdown-separator {
+            border-top: 2px solid #111;
+        }
+        /* --- LANGUAGE SELECTOR (inside user dropdown) --- */
+        .lang-select {
+            position: relative;
+            padding: 8px;
+        }
+        .lang-select-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            font-family: 'Press Start 2P';
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            text-align: left;
+            color: #ddd;
+            background: rgba(0, 0, 0, 0.35);
+            border: 2px solid var(--metal-shadow);
+            cursor: pointer;
+        }
+        .lang-select-trigger:hover {
+            border-color: var(--metal-grey);
+            color: #fff;
+        }
+        .lang-caret {
+            margin-left: auto;
+            font-size: 0.55rem;
+            color: var(--metal-grey);
+        }
+        .lang-menu {
+            display: none;
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            top: calc(100% + 2px);
+            z-index: 10;
+            border: 2px solid var(--metal-grey);
+            background-color: #1c1c1c;
+            box-shadow:
+                0 0 0 3px #111,
+                0 6px 16px rgba(0, 0, 0, 0.8);
+        }
+        .lang-menu.open {
+            display: block;
+        }
+        /* Flips above the trigger when there is no room below */
+        .lang-menu.open-up {
+            top: auto;
+            bottom: calc(100% + 2px);
+        }
+        .lang-option-form + .lang-option-form {
+            border-top: 2px solid #111;
+        }
+        .lang-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px;
+            font-family: 'Press Start 2P';
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            text-align: left;
+            color: #ddd;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .lang-option:hover {
+            color: var(--neon-green);
+            background-color: rgba(57, 255, 20, 0.08);
+        }
+        /* Highlight the language currently in effect */
+        .lang-option.current {
+            color: var(--amber);
+        }
+        .lang-check {
+            margin-left: auto;
+            color: var(--amber);
+        }
+        .lang-flag {
+            width: 20px;
+            height: 14px;
+            flex-shrink: 0;
+            object-fit: cover;
+            image-rendering: pixelated;
+            border: 1px solid #111;
+        }
+
+        /* --- BOOTSTRAP COMPATIBILITY --- */
+        /* The hangar theme owns .container; drop Bootstrap's responsive
+           max-width clamps so the custom width and look stay intact. */
+        .container {
+            max-width: none;
+        }
+    </style>
 </head>
 <body>
 
@@ -341,6 +485,68 @@
     <div class="rust-overlay"></div>
     <div class="light-flicker"></div>
     <div class="scanlines"></div>
+
+    {% block header %}
+    <div class="upper">
+        <h1 class="logo">hangar-13</h1>
+        <ul class="nav-list">
+            <li><button class="btn">menu</button></li>
+            <li><button class="btn">vote</button></li>
+            <li><button class="btn">send mail</button></li>
+            <!-- User profile is now inside an li -->
+            <li class="user-profile">
+                <div class="user-profile-box" id="userProfileBox">
+                {% if user.is_authenticated %}
+                {{user.username.0}}
+                {% else %}
+                <a href="{% url "login" %}">
+                    {% translate "Login" %}
+                </a>
+                <a href="{% url "register" %}">
+                    {% translate "Register" %}
+                </a>
+                {% endif %}
+                </div>
+                {% if user.is_authenticated %}
+                <div class="user-dropdown" id="userDropdown">
+                    <a class="dropdown-link" href="{% url 'my_user_page' %}">
+                        {% translate "My Page" %}
+                    </a>
+                    <a class="dropdown-link" href="{% url 'logout' %}">
+                        {% translate "Log Out" %}
+                    </a>
+                    {# TODO: settings page does not exist yet #}
+                    <a class="dropdown-link" href="#">
+                        {% translate "Settings" %}
+                    </a>
+                    <div class="dropdown-separator"></div>
+                    <div class="lang-select">
+                        <button type="button" class="lang-select-trigger" id="langSelectTrigger">
+                            <img class="lang-flag" src="{{ current_language.flag }}" alt="">
+                            <span class="lang-select-label">{% translate "Language" %}: {{ current_language.title }}</span>
+                            <span class="lang-caret">▼</span>
+                        </button>
+                        <div class="lang-menu" id="langMenu">
+                            {% for lang in available_languages %}
+                            <form class="lang-option-form" method="post" action="{% url 'change_language' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="language" value="{{ lang.code }}">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="lang-option{% if lang.is_current %} current{% endif %}">
+                                    <img class="lang-flag" src="{{ lang.flag }}" alt="">
+                                    <span>{{ lang.title }}</span>
+                                    {% if lang.is_current %}<span class="lang-check">✔</span>{% endif %}
+                                </button>
+                            </form>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </li>
+        </ul>
+    </div>
+    {% endblock %}
 
     <!-- Main Content Area -->
 
@@ -415,6 +621,57 @@
             setInterval(createDust, 200); // Lots of dust
             setInterval(createDrip, 800); // Occasional leak
         });
+
+        // Pages that override the header block (login, register) have no
+        // profile box or dropdown, so guard against missing elements.
+        const profileBox = document.getElementById("userProfileBox");
+        const userDropdown = document.getElementById("userDropdown");
+        const langSelectTrigger = document.getElementById("langSelectTrigger");
+        const langMenu = document.getElementById("langMenu");
+
+        function closeLanguageMenu() {
+            if (langMenu) langMenu.classList.remove("open", "open-up");
+        }
+
+        if (profileBox && userDropdown) {
+            profileBox.addEventListener("click", (e) => {
+                e.stopPropagation();
+                userDropdown.classList.toggle("open");
+                if (!userDropdown.classList.contains("open")) {
+                    closeLanguageMenu();
+                }
+            });
+            // Close when clicking anywhere outside the dropdown
+            document.addEventListener("click", (e) => {
+                if (!userDropdown.contains(e.target)) {
+                    userDropdown.classList.remove("open");
+                    closeLanguageMenu();
+                }
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    userDropdown.classList.remove("open");
+                    closeLanguageMenu();
+                }
+            });
+        }
+
+        if (langSelectTrigger && langMenu) {
+            langSelectTrigger.addEventListener("click", (e) => {
+                e.stopPropagation();
+                langMenu.classList.toggle("open");
+                // Flip upward if the open menu would overflow the viewport
+                if (langMenu.classList.contains("open")) {
+                    const rect = langMenu.getBoundingClientRect();
+                    langMenu.classList.toggle("open-up", rect.bottom > window.innerHeight);
+                }
+            });
+            document.addEventListener("click", (e) => {
+                if (!langMenu.contains(e.target)) {
+                    closeLanguageMenu();
+                }
+            });
+        }
     </script>
 </body>
 </html>

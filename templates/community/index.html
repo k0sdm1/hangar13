@@ -2,20 +2,217 @@
 {% load i18n %}
 
 
-{% block title %}Facility{% endblock %}
+{% block title %}Hangar 13 // Br1ghtP3ssimist{% endblock %}
 
 {% block content %}
 <div class="container">
-    <h1>Welcome, {{ username }}!</h1>
-    <p>This dynamic content is successfully loaded from a template view.</p>
-    <p>Русский текст</p>
-    <button class="btn" id="player">🔊</button>
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "TRANSMISSION SOURCE: BR1GHTP3SSIMIST" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">Br1ghtP3ssimist</h1>
+            <p class="hero-sub">
+                {% translate "Welcome," %} {{ username }}. {% translate "You have entered the community hangar." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- About + channel -->
+    <section class="row gy-4 mb-4">
+        <div class="col-lg-8">
+            <h2 class="section-title">{% translate "// WHAT IS THIS PLACE" %}</h2>
+            <p>
+                {% translate "Hangar 13 is a community hub built around the YouTube channel Br1ghtP3ssimist. It is the place where viewers gather: to follow the channel, discuss what happens in it, and get their hands on the tools and features the author provides." %}
+            </p>
+            <p>
+                {% translate "Some of these facilities are already operational, some are still under construction. Access may appear, change or disappear without prior notice — that is how it works around here." %}
+            </p>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-card h-100">
+                <h3 class="card-title">{% translate "THE CHANNEL" %}</h3>
+                <p class="card-text">
+                    {% translate "Video content by Br1ghtP3ssimist. The main signal this hangar is tuned to." %}
+                </p>
+                <a class="btn" href="https://www.youtube.com/@BrightPessimist"
+                   target="_blank" rel="noopener noreferrer">
+                    {% translate "Open YouTube" %}
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Access points -->
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// ACCESS POINTS" %}</h2>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="feature-card h-100 d-flex flex-column">
+                <h3 class="card-title">{% translate "PROFILE" %}</h3>
+                <p class="card-text">
+                    {% translate "Get your own identity inside the hangar, or log in with the one you already carry." %}
+                </p>
+                <div class="mt-auto">
+                    <a class="btn" href="{% url 'login' %}">{% translate "Log in" %}</a>
+                    <a class="btn" href="{% url 'register' %}">{% translate "Register" %}</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="feature-card h-100 d-flex flex-column">
+                <h3 class="card-title">{% translate "TRADING BAY" %}</h3>
+                <p class="card-text">
+                    {% translate "Current buy and sell prices for the trading floor. Read the market before you trade." %}
+                </p>
+                <div class="mt-auto">
+                    <a class="btn" href="{% url 'api-community-get-pricelist' %}">
+                        {% translate "Open pricelist" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="feature-card h-100 d-flex flex-column">
+                <h3 class="card-title">{% translate "OPEN API" %}</h3>
+                <p class="card-text">
+                    {% translate "The hangar answers to machines too. Browse the public API endpoints and build your own tools." %}
+                </p>
+                <div class="mt-auto">
+                    <a class="btn" href="/api/v1/">{% translate "Browse API" %}</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="feature-card h-100 d-flex flex-column">
+                <h3 class="card-title">{% translate "VOTE & MAIL" %}</h3>
+                <p class="card-text">
+                    {% translate "Under construction. The voting panel and the mail terminal will be online soon." %}
+                </p>
+                <div class="mt-auto">
+                    <button class="btn" disabled>{% translate "Coming soon" %}</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer note -->
+    <p class="sys-line">
+        <span class="sys-sep">//</span>
+        {% translate "Hangar 13 — a side project built by Br1ghtP3ssimist. No signals were intercepted during the making of this page." %}
+    </p>
+
 </div>
-<script>
-    const player = document.getElementById("player");
-    player.addEventListener("click", () => {
-        const aud = new Audio("https://www.myinstants.com/media/sounds/golosovanie-ks.mp3");
-        aud.play();
-    });
-</script>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.9rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .feature-card .btn {
+        font-size: 0.65rem;
+        padding: 8px 14px;
+        margin-top: 0.5rem;
+        margin-right: 0.5rem;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
 {% endblock %}
