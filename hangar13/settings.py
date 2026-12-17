@@ -100,6 +100,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.accounts.context_processors.language_menu",
                 "apps.accounts.context_processors.user_role",
+                "apps.accounts.context_processors.winter_event",
             ],
         },
     },
@@ -169,3 +170,27 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+# Seasonal events
+# ---------------------------------------------------------------------------
+# Winter decorations (garland lights, snow ledge, icicles, snowfall) run
+# automatically from December 1 to January 6 (European winter celebrations).
+# WINTER_EVENT_OVERRIDE forces them on (True) or off (False) regardless of
+# the date, e.g. for debugging; None follows the season. The
+# HANGAR_WINTER_EVENT environment variable (=1/on/yes or =0/off/no) takes
+# precedence over this setting, so the event can be toggled without touching
+# code. Visitors can override the season for themselves via the winter_event
+# cookie (see the apps.accounts.context_processors.winter_event processor).
+_WINTER_ENV_FLAGS = {
+    "1": True,
+    "on": True,
+    "yes": True,
+    "true": True,
+    "0": False,
+    "off": False,
+    "no": False,
+    "false": False,
+}
+WINTER_EVENT_OVERRIDE = _WINTER_ENV_FLAGS.get(
+    os.getenv("HANGAR_WINTER_EVENT", "").strip().lower()
+)

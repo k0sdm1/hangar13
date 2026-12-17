@@ -312,7 +312,7 @@
             }
         }
 
-        /* --- PARTICLES (Dust/Water) --- */
+        /* --- PARTICLES (Dust/Embers/Snow/Water) --- */
         .particle {
             position: absolute;
             background-color: rgba(200, 200, 200, 0.5);
@@ -326,15 +326,284 @@
             height: 10px !important;
             background-color: rgba(100, 200, 255, 0.6) !important;
         }
+
+        /* Revived hangar dust for the normal (non-seasonal) period. Fixed
+           positioning keeps it drifting across the whole viewport, unlike
+           the original absolute-positioned motes that clustered at the top
+           of the document. */
+        .particle.dust {
+            position: fixed;
+        }
+
+        /* Occasional amber embers rising like furnace sparks */
+        .ember {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            background-color: var(--amber);
+            box-shadow: 0 0 6px 1px rgba(255, 176, 0, 0.55);
+            animation: ember-rise linear forwards;
+        }
+        @keyframes ember-rise {
+            0% {
+                transform: translate3d(0, 0, 0);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate3d(var(--ember-drift, 0px), -85vh, 0);
+                opacity: 0;
+            }
+        }
+
+        /* --- WINTER FESTIVE DECORATIONS --- */
+        /* European-style holiday trim for the header: string lights, snow
+           piled on the ledge and icicles. Everything is pointer-events:
+           none so it never blocks the header buttons or the dropdown. */
+
+        /* Faint icy tint over the header */
+        .winter-event .upper::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: linear-gradient(
+                rgba(190, 225, 255, 0.07),
+                rgba(190, 225, 255, 0) 55%
+            );
+        }
+
+        /* Snow piled along the header's bottom ledge (over the metal trim) */
+        .winter-event .upper::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 100%;
+            height: 14px;
+            pointer-events: none;
+            z-index: 2;
+            filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+            background:
+                /* Big soft lumps */
+                radial-gradient(circle 7px at 50% 7px, #f2f8fc 99%, transparent 100%)
+                    0 0 / 31px 14px repeat-x,
+                /* Smaller lumps, offset to break the pattern */
+                radial-gradient(circle 5px at 50% 7px, #e9f3f9 99%, transparent 100%)
+                    9px 0 / 17px 14px repeat-x,
+                /* Solid base strip */
+                linear-gradient(#f6fafc, #dcebf3) 0 0 / 100% 8px no-repeat;
+        }
+
+        /* String lights along the top of the header */
+        .winter-event .header-lights {
+            position: absolute;
+            top: 3px;
+            left: 0;
+            right: 0;
+            height: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .winter-event .header-lights::before {
+            /* The wire */
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 2px;
+            background: linear-gradient(#333, #111);
+            border-radius: 2px;
+        }
+        .winter-event .header-lights .bulb {
+            position: absolute;
+            top: 1px;
+            width: 7px;
+            height: 9px;
+            margin-left: -3.5px; /* Center the bulb on its position */
+            border-radius: 45% 45% 55% 55% / 40% 40% 60% 60%;
+            animation: bulb-twinkle 2.6s ease-in-out infinite;
+            background: radial-gradient(
+                circle at 35% 30%,
+                rgba(255, 255, 255, 0.95) 0%,
+                var(--bulb) 45%,
+                var(--bulb-dark) 100%
+            );
+            box-shadow:
+                0 0 6px 1px var(--glow),
+                0 0 16px 4px var(--glow-faint);
+        }
+        /* Small dark socket where the bulb meets the wire */
+        .winter-event .header-lights .bulb::before {
+            content: "";
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 3px;
+            background: #1a1a1a;
+            border-radius: 1px;
+        }
+        .bulb--red {
+            --bulb: #ff4747;
+            --bulb-dark: #8f1d1d;
+            --glow: rgba(255, 71, 71, 0.75);
+            --glow-faint: rgba(255, 71, 71, 0.3);
+        }
+        .bulb--gold {
+            --bulb: #ffd24a;
+            --bulb-dark: #9a7a12;
+            --glow: rgba(255, 210, 74, 0.75);
+            --glow-faint: rgba(255, 210, 74, 0.3);
+        }
+        .bulb--green {
+            /* The site's neon green doubles as one of the garland colors */
+            --bulb: #39ff14;
+            --bulb-dark: #147a08;
+            --glow: rgba(57, 255, 20, 0.7);
+            --glow-faint: rgba(57, 255, 20, 0.28);
+        }
+        .bulb--blue {
+            --bulb: #4aa3ff;
+            --bulb-dark: #1b4f8f;
+            --glow: rgba(74, 163, 255, 0.75);
+            --glow-faint: rgba(74, 163, 255, 0.3);
+        }
+        .bulb--white {
+            --bulb: #fdf6e3;
+            --bulb-dark: #b9a86a;
+            --glow: rgba(255, 244, 214, 0.7);
+            --glow-faint: rgba(255, 244, 214, 0.28);
+        }
+
+        @keyframes bulb-twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Icicles hanging from the snow ledge */
+        .winter-event .header-icicles {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            right: 0;
+            height: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .winter-event .icicle {
+            position: absolute;
+            top: 0;
+            width: 8px;
+            margin-left: -4px;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            background: linear-gradient(
+                to bottom,
+                rgba(226, 242, 252, 0.95),
+                rgba(173, 216, 245, 0.6) 55%,
+                rgba(173, 216, 245, 0)
+            );
+        }
+
+        /* --- SNOWFALL (replaces the old dust) --- */
+        .winter-event .snowflake {
+            position: fixed;
+            top: -10px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            /* Above page content, below the sticky header (z-index 1000) */
+            z-index: 900;
+            opacity: 0;
+            animation: snow-fall linear forwards;
+        }
+        @keyframes snow-fall {
+            0% {
+                transform: translate3d(0, 0, 0);
+                opacity: 0;
+            }
+            10% {
+                transform: translate3d(calc(var(--sway, 30px) * -0.5), calc(var(--fall, 100vh) * 0.1), 0);
+                opacity: var(--peak, 0.7);
+            }
+            35% {
+                transform: translate3d(calc(var(--sway, 30px) * 0.6), calc(var(--fall, 100vh) * 0.38), 0);
+                opacity: var(--peak, 0.7);
+            }
+            60% {
+                transform: translate3d(calc(var(--sway, 30px) * -0.4), calc(var(--fall, 100vh) * 0.66), 0);
+                opacity: var(--peak, 0.7);
+            }
+            85% {
+                transform: translate3d(calc(var(--sway, 30px) * 0.5), calc(var(--fall, 100vh) * 0.9), 0);
+                opacity: var(--peak, 0.7);
+            }
+            100% {
+                transform: translate3d(var(--drift, 0px), var(--fall, 100vh), 0);
+                opacity: 0;
+            }
+        }
+
+        /* Keep the decorations but make them quiet for users who prefer
+           less motion: no twinkle, no snowfall, no flicker. */
+        @media (prefers-reduced-motion: reduce) {
+            .winter-event .header-lights .bulb {
+                animation: none;
+                opacity: 0.9;
+            }
+            .winter-event .snowflake {
+                display: none;
+            }
+            .light-flicker {
+                animation: none;
+            }
+            h1 {
+                animation: none;
+            }
+        }
         .user-profile-box {
-            border: 4px solid #333;
-            background-color: #f4f4f480;
-            padding: 10px;
+            /* Squared riveted nameplate, matching the hangar panel style */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            font-family: 'Press Start 2P';
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            color: var(--amber);
+            text-shadow: 0 0 8px rgba(255, 176, 0, 0.6);
+            user-select: none;
+            background-color: rgba(30, 30, 30, 0.95);
+            border: 4px solid var(--metal-grey);
+            box-shadow:
+                0 0 0 4px #111,
+                inset 0 0 12px rgba(0, 0, 0, 0.7);
+            /* Corner Bolts */
+            background-image:
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%);
+            background-size: 12px 12px;
+            background-position: 0 0, top right, bottom left, bottom right;
+            background-repeat: no-repeat;
         }
         .user-profile-box:hover {
             cursor: pointer;
-            color: #000;
-            background-color: #f4f4f4;
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.8);
+            box-shadow:
+                0 0 0 4px #111,
+                0 0 14px rgba(57, 255, 20, 0.35),
+                inset 0 0 12px rgba(57, 255, 20, 0.12);
         }
 
         /* --- USER DROPDOWN (logged in) --- */
@@ -525,7 +794,7 @@
         }
     </style>
 </head>
-<body>
+<body{% if winter_event %} class="winter-event"{% endif %}>
 
     <!-- Visual Layers -->
     <div class="hangar-wall"></div>
@@ -535,6 +804,11 @@
 
     {% block header %}
     <div class="upper">
+        {% if winter_event %}
+        {# Winter decorations; bulbs and icicles are built by the script below #}
+        <div class="header-lights" id="headerLights" aria-hidden="true"></div>
+        <div class="header-icicles" id="headerIcicles" aria-hidden="true"></div>
+        {% endif %}
         <h1 class="logo">hangar-13</h1>
         <ul class="nav-list">
             <li><button class="btn">menu</button></li>
@@ -542,18 +816,13 @@
             <li><button class="btn">send mail</button></li>
             <!-- User profile is now inside an li -->
             <li class="user-profile">
-                <div class="user-profile-box" id="userProfileBox">
                 {% if user.is_authenticated %}
+                <div class="user-profile-box" id="userProfileBox" title="{{ user.username }}">
                 {{user.username.0}}
-                {% else %}
-                <a href="{% url "login" %}">
-                    {% translate "Login" %}
-                </a>
-                <a href="{% url "register" %}">
-                    {% translate "Register" %}
-                </a>
-                {% endif %}
                 </div>
+                {% else %}
+                <a href="{% url 'login' %}">{% translate "Log in" %}</a> // <a href="{% url 'register' %}">{% translate "Register" %}</a>
+                {% endif %}
                 {% if user.is_authenticated %}
                 <div class="user-dropdown" id="userDropdown">
                     <div class="dropdown-text">
@@ -571,6 +840,13 @@
                     {# TODO: settings page does not exist yet #}
                     <a class="dropdown-link" href="#">
                         {% translate "Settings" %}
+                    </a>
+                    {# Personal override of the seasonal decorations (cookie) #}
+                    <a class="dropdown-link" href="#" id="winterToggle"
+                       data-winter-active="{{ winter_event|yesno:'true,false' }}"
+                       title="{% translate 'Toggle the winter decorations for yourself' %}">
+                        ❄ {% translate "Winter decorations" %}:
+                        {% if winter_event %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}
                     </a>
                     <div class="dropdown-separator"></div>
                     <div class="lang-select">
@@ -614,14 +890,114 @@
         </main>
         {% endblock %}
 
-    <!-- Script for Dust and Dripping Water -->
+    <!-- Script for Seasonal Particles (Snow or Dust/Embers), Dripping Water
+         and Winter Decorations -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
 
+            // Create Dripping Water (occasional)
+            function createDrip() {
+                const drip = document.createElement('div');
+                drip.classList.add('particle', 'drip');
+
+                drip.style.left = `${Math.random() * 100}vw`;
+                drip.style.top = '-20px';
+
+                document.body.appendChild(drip);
+
+                setTimeout(() => {
+                    drip.style.top = `${window.innerHeight}px`;
+                    drip.style.opacity = 0;
+                }, 50);
+
+                setTimeout(() => {
+                    drip.remove();
+                }, 3000);
+            }
+
+            setInterval(createDrip, 800); // Occasional leak
+        });
+
+        {% if winter_event %}
+        // Seasonal winter decorations. The server omits this whole block
+        // when the winter event is off, so no snow, lights or icicles are
+        // ever spawned.
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Winter snowfall (replaces the old dust particles)
+            function createSnow() {
+                if (reducedMotion || document.hidden) return;
+
+                const flake = document.createElement('div');
+                flake.classList.add('snowflake');
+
+                // Random size and start position along the top of the viewport
+                const size = Math.random() * 4 + 2;
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${Math.random() * 100}vw`;
+
+                // Each flake gets its own fall distance, sway and drift, so
+                // no two look alike. The animation carries it past the bottom
+                // of the viewport, where animationend removes it.
+                flake.style.setProperty('--fall', `${window.innerHeight + 40}px`);
+                flake.style.setProperty('--sway', `${24 + Math.random() * 36}px`);
+                flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 80}px`);
+                flake.style.setProperty('--peak', `${0.45 + Math.random() * 0.35}`);
+                flake.style.animationDuration = `${9 + Math.random() * 8}s`;
+
+                document.body.appendChild(flake);
+                flake.addEventListener('animationend', () => flake.remove());
+            }
+
+            // European-style string lights across the top of the header
+            const lightsBox = document.getElementById('headerLights');
+            if (lightsBox) {
+                const colors = ['red', 'gold', 'green', 'blue', 'white'];
+                const spacing = 44; // Target gap between bulbs, in px
+                const count = Math.max(6, Math.floor(lightsBox.offsetWidth / spacing));
+                for (let i = 0; i < count; i++) {
+                    const bulb = document.createElement('span');
+                    bulb.className = `bulb bulb--${colors[i % colors.length]}`;
+                    bulb.style.left = `${((i + 0.5) / count) * 100}%`;
+                    bulb.style.top = `${Math.random() * 3}px`;
+                    bulb.style.animationDelay = `${-Math.random() * 3}s`;
+                    bulb.style.animationDuration = `${2.2 + Math.random() * 1.4}s`;
+                    lightsBox.appendChild(bulb);
+                }
+            }
+
+            // Icicles hanging from the snow ledge under the header
+            const icicleBox = document.getElementById('headerIcicles');
+            if (icicleBox) {
+                const count = Math.max(4, Math.floor(icicleBox.offsetWidth / 160));
+                for (let i = 0; i < count; i++) {
+                    const icicle = document.createElement('span');
+                    icicle.className = 'icicle';
+                    icicle.style.left = `${((i + 0.3 + Math.random() * 0.4) / count) * 100}%`;
+                    icicle.style.height = `${10 + Math.random() * 22}px`;
+                    icicleBox.appendChild(icicle);
+                }
+            }
+
+            setInterval(createSnow, 500); // Gentle snowfall
+        });
+        {% else %}
+        // Normal (non-seasonal) period: the old hangar dust is back, plus
+        // occasional amber embers, so the facility stays immersive while
+        // the winter event is disabled by season end or the toggle.
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
             // Create Dust Particles
             function createDust() {
+                if (reducedMotion || document.hidden) return;
+
                 const dust = document.createElement('div');
-                dust.classList.add('particle');
+                dust.classList.add('particle', 'dust');
 
                 // Random size
                 const size = Math.random() * 4 + 1;
@@ -650,30 +1026,30 @@
                 }, duration * 1000);
             }
 
-            // Create Dripping Water (occasional)
-            function createDrip() {
-                const drip = document.createElement('div');
-                drip.classList.add('particle', 'drip');
+            // Occasional amber embers rising from below the viewport
+            function createEmber() {
+                if (reducedMotion || document.hidden) return;
 
-                drip.style.left = `${Math.random() * 100}vw`;
-                drip.style.top = '-20px';
+                const ember = document.createElement('div');
+                ember.classList.add('ember');
 
-                document.body.appendChild(drip);
+                const size = Math.random() * 3 + 2;
+                ember.style.width = `${size}px`;
+                ember.style.height = `${size}px`;
+                ember.style.left = `${Math.random() * 100}vw`;
+                ember.style.top = `${window.innerHeight + 10}px`;
+                ember.style.setProperty('--ember-drift', `${(Math.random() - 0.5) * 60}px`);
+                ember.style.animationDuration = `${6 + Math.random() * 6}s`;
 
-                setTimeout(() => {
-                    drip.style.top = `${window.innerHeight}px`;
-                    drip.style.opacity = 0;
-                }, 50);
-
-                setTimeout(() => {
-                    drip.remove();
-                }, 3000);
+                document.body.appendChild(ember);
+                ember.addEventListener('animationend', () => ember.remove());
             }
 
             // Intervals
-            setInterval(createDust, 200); // Lots of dust
-            setInterval(createDrip, 800); // Occasional leak
+            setInterval(createDust, 200); // Lots of dust (original density)
+            setInterval(createEmber, 2200); // Occasional rising embers
         });
+        {% endif %}
 
         // Pages that override the header block (login, register) have no
         // profile box or dropdown, so guard against missing elements.
@@ -723,6 +1099,20 @@
                 if (!langMenu.contains(e.target)) {
                     closeLanguageMenu();
                 }
+            });
+        }
+
+        // Personal override of the seasonal winter decorations: flips the
+        // winter_event cookie (inverting the currently active state) and
+        // reloads so the server re-evaluates the event for this visitor.
+        const winterToggle = document.getElementById("winterToggle");
+        if (winterToggle) {
+            winterToggle.addEventListener("click", (e) => {
+                e.preventDefault();
+                const currentlyOn = winterToggle.dataset.winterActive === "true";
+                const next = currentlyOn ? "off" : "on";
+                document.cookie = `winter_event=${next};path=/;max-age=31536000;SameSite=Lax`;
+                location.reload();
             });
         }
     </script>

@@ -1,6 +1,8 @@
+import datetime
 from urllib.parse import quote
 
 from django.conf import settings
+from django.utils import timezone
 
 
 def _flag_uri(svg: str) -> str:
@@ -86,3 +88,29 @@ def user_role(request):
     if user_group is None:
         return {}
     return {"user_group": user_group}
+
+
+WINTER_EVENT_COOKIE = "winter_event"
+
+
+def _in_winter_season(today: datetime.date) -> bool:
+    """European winter celebrations: Advent through Epiphany."""
+    return today.month == 12 or (today.month == 1 and today.day <= 6)
+
+
+def winter_event(request):
+    """Decide whether the seasonal winter decorations are active.
+
+    Precedence: the WINTER_EVENT_OVERRIDE setting (debug/admin lever,
+    itself overridable via the HANGAR_WINTER_EVENT env variable), then
+    the visitor's personal `winter_event` cookie ("on"/"off", toggled
+    from the profile dropdown), then the calendar season (Dec 1 - Jan 6).
+    """
+    override = getattr(settings, "WINTER_EVENT_OVERRIDE", None)
+    if override is None:
+        personal = request.COOKIES.get(WINTER_EVENT_COOKIE, "")
+        if personal in ("on", "off"):
+            override = personal == "on"
+    if override is None:
+        override = _in_winter_season(timezone.localdate())
+    return {"winter_event": override}
