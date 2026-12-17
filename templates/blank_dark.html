@@ -1099,7 +1099,7 @@
                     <li><a href="#" class="{% if request.resolver_match.url_name == 'logs' %}active{% endif %}">Logs</a></li>
                     <li><a href="#" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">Settings</a></li>
                     {% if user.is_authenticated %}
-                    
+
                     <li><a href="{% url 'logout' %}" style="color: var(--danger-red);">Logout</a></li>
                     {% else %}
                     <li><a href="{% url 'login' %}" style="color: var(--danger-red);">Login</a></li>

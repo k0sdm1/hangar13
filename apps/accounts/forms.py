@@ -9,8 +9,9 @@ from apps.accounts.models import CustomUser
 class CustomUserRegistrationForm(forms.ModelForm):
     username = forms.CharField(
         label=_("Имя пользователя"),
-        max_length=24, min_length=3,
-        widget=forms.TextInput(attrs={"class": "form-control"})
+        max_length=24,
+        min_length=3,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
     )
     email = forms.EmailField(
         label="Email",
@@ -19,12 +20,12 @@ class CustomUserRegistrationForm(forms.ModelForm):
     password = forms.CharField(
         label=_("Пароль"),
         min_length=8,
-        widget=forms.PasswordInput(attrs={"class": "form-control"})
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
     )
     password_again = forms.CharField(
         label=_("Повторите пароль"),
         min_length=8,
-        widget=forms.PasswordInput(attrs={"class": "form-control"})
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
     )
     language = forms.ChoiceField(
         label=_("Язык пользователя"),
@@ -45,24 +46,27 @@ class CustomUserRegistrationForm(forms.ModelForm):
     def clean_username(self):
         username = self.cleaned_data.get("username")
         if CustomUser.objects.filter(username=username).exists():
-            raise forms.ValidationError(_("Пользователь с таким именем уже зарегистрирован."))
+            raise forms.ValidationError(
+                _("Пользователь с таким именем уже зарегистрирован.")
+            )
         return username
 
     def clean_email(self):
         email = self.cleaned_data.get("email")
         if CustomUser.objects.filter(email=email).exists():
-            raise forms.ValidationError(_("Пользователь с таким email уже зарегистрирован."))
+            raise forms.ValidationError(
+                _("Пользователь с таким email уже зарегистрирован.")
+            )
         return email
 
 
 class CustomUserLoginForm(forms.Form):
     username = forms.CharField(
         label=_("Имя пользователя"),
-        widget=forms.TextInput(attrs={"class": "form-control"})
+        widget=forms.TextInput(attrs={"class": "form-control"}),
     )
     password = forms.CharField(
-        label=_("Пароль"),
-        widget=forms.PasswordInput(attrs={"class": "form-control"})
+        label=_("Пароль"), widget=forms.PasswordInput(attrs={"class": "form-control"})
     )
 
     def clean(self):

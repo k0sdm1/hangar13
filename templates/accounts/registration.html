@@ -111,7 +111,7 @@
 
 <style>
     /* ... [Keep your existing CSS from previous response] ... */
-    
+
     .form-grid {
         display: flex;
         flex-direction: column;
@@ -203,7 +203,7 @@
 
     /* Adjust padding of password input to make room for the icon */
     input[type="password"] {
-        padding-right: 40px; 
+        padding-right: 40px;
     }
 
     @media (max-width: 600px) {
@@ -224,7 +224,7 @@
     function togglePassword(inputId, button) {
         const input = document.getElementById(inputId);
         const type = input.getAttribute('type');
-        
+
         if (type === 'password') {
             input.setAttribute('type', 'text');
             button.textContent = '🙈'; // Change icon to monkey/hidden

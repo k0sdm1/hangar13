@@ -13,14 +13,14 @@ def get_goods():
                 "itemName": "gt.metaitem.01",
                 "metadata": 11316,
                 "buyPrice": 10,
-                "sellPrice": 0
+                "sellPrice": 0,
             },
             {
                 "modId": "minecraft",
                 "itemName": "egg",
                 "metadata": 0,
                 "buyPrice": 0,
-                "sellPrice": 50
+                "sellPrice": 50,
             },
             # {
             #     "modId": "minecraft",
@@ -86,13 +86,7 @@ def get_goods():
             #     "sellPrice": 64.00
             # }
         ],
-        "fluids": [
-            {
-                "fluidName": "molten.epoxid",
-                "buyPrice": 2.00,
-                "sellPrice": 0.50
-            }
-        ]
+        "fluids": [{"fluidName": "molten.epoxid", "buyPrice": 2.00, "sellPrice": 0.50}],
     }
 
 
@@ -109,6 +103,7 @@ class CommunityViewSet(viewsets.ViewSet):
                 "message": "Got prices",
                 "data": {
                     "goods": get_goods(),
-                }
-            }, status=status.HTTP_200_OK
+                },
+            },
+            status=status.HTTP_200_OK,
         )

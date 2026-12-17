@@ -14,6 +14,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic.base import RedirectView, TemplateView
@@ -25,15 +26,21 @@ from apps.community.views.api import v1 as community_api_views
 
 router = DefaultRouter()
 router.register("user", account_api_views.UserViewSet, basename="api-user")
-router.register("community", community_api_views.CommunityViewSet, basename="api-community")
+router.register(
+    "community", community_api_views.CommunityViewSet, basename="api-community"
+)
 
 urlpatterns = [
     path("api/v1/", include(router.urls), name="hangar_api"),
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
     path("user/", include("accounts.urls")),
     path("community/", include("community.urls")),
-    path("502", TemplateView.as_view(template_name='502.html'), name='error502'),
-    path("", RedirectView.as_view(url="community/", permanent=False), name="redirect_to_community"),
+    path("502", TemplateView.as_view(template_name="502.html"), name="error502"),
+    path(
+        "",
+        RedirectView.as_view(url="community/", permanent=False),
+        name="redirect_to_community",
+    ),
 ]
 
 handler404 = "community.views.views.page_404"

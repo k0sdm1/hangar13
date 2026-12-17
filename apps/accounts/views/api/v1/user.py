@@ -13,7 +13,10 @@ class UserViewSet(viewsets.ViewSet):
         """
         data = request.data
         if "username" not in data:
-            return Response({"errors": True, "message": "No username in the payload"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"errors": True, "message": "No username in the payload"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
             username = str(data["username"])
             return Response(
@@ -25,14 +28,16 @@ class UserViewSet(viewsets.ViewSet):
                             username=username,
                         ).exists()
                     },
-                }, status=status.HTTP_200_OK,
+                },
+                status=status.HTTP_200_OK,
             )
         except Exception as e:
             return Response(
                 {
                     "errors": True,
                     "message": f"Во время выполнения запроса произошла ошибка: {str(e)}",
-                }, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
     @action(detail=False, methods=["POST"])
@@ -42,7 +47,10 @@ class UserViewSet(viewsets.ViewSet):
         """
         data = request.data
         if "username" not in data:
-            return Response({"errors": True, "message": "No username in the payload"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"errors": True, "message": "No username in the payload"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
             username = str(data["username"])
             return Response(
@@ -54,12 +62,14 @@ class UserViewSet(viewsets.ViewSet):
                             username=username,
                         ).exists()
                     },
-                }, status=status.HTTP_200_OK,
+                },
+                status=status.HTTP_200_OK,
             )
         except Exception as e:
             return Response(
                 {
                     "errors": True,
                     "message": f"Во время выполнения запроса произошла ошибка: {str(e)}",
-                }, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

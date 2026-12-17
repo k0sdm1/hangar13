@@ -21,26 +21,26 @@ def user(request, username):
 
 def register_page(request):
     if request.user and request.user.is_authenticated:
-        return redirect("community")
+        return redirect("community:index")
     if request.method == "POST":
         form = CustomUserRegistrationForm(request.POST)
         if form.is_valid():
             form = CustomUserRegistrationForm(request.POST)
             user = form.save(commit=False)
-            password = form.cleaned_data['password']
+            password = form.cleaned_data["password"]
             user.set_password(password)
             user.save()
             user = authenticate(request, username=user.username, password=password)
             if user is not None:
                 login(request, user)
-            return redirect("community")
+            return redirect("community:index")
         else:
             submitted_data = form.data.copy()
             form = CustomUserRegistrationForm(submitted_data)
-            return render(request, 'accounts/registration.html', {'form': form})
+            return render(request, "accounts/registration.html", {"form": form})
     else:
         form = CustomUserRegistrationForm()
-        return render(request, 'accounts/registration.html', {'form': form})
+        return render(request, "accounts/registration.html", {"form": form})
 
 
 def login_page(request):
@@ -73,7 +73,7 @@ def login_page(request):
                     next_url = "/community/"
                 return redirect(next_url)
             else:
-                return render(request, "accounts/login.html", { "form": form})
+                return render(request, "accounts/login.html", {"form": form})
         else:
             print("form is not valid")
             return render(request, "accounts/login.html", {"form": form})

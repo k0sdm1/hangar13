@@ -52,9 +52,8 @@ FALLBACK_FLAG = _flag_uri(
 def language_menu(request):
     """Expose the configured languages to templates for the profile dropdown."""
     user = getattr(request, "user", None)
-    current_code = (
-        getattr(user, "preferred_language", None)
-        or getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE)
+    current_code = getattr(user, "preferred_language", None) or getattr(
+        request, "LANGUAGE_CODE", settings.LANGUAGE_CODE
     )
     available_languages = [
         {
