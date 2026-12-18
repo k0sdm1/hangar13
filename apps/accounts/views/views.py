@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -11,12 +12,45 @@ from apps.accounts.forms import (
 from apps.accounts.models import CustomUser
 
 
+def _role_info(user):
+    """Badge data for any user, in the same shape as the user_role
+    context processor (which only resolves the logged-in request user)."""
+    group = user.get_group
+    if group is None:
+        return None
+    metadata = getattr(group, "metadata", None)
+    return {
+        "name": group.name,
+        "is_decorated": metadata is not None and metadata.priority > 0,
+        "priority": metadata.priority,
+    }
+
+
+def _render_user_page(request, profile_user):
+    is_owner = request.user.is_authenticated and request.user.pk == profile_user.pk
+    return render(
+        request,
+        "accounts/user_page.html",
+        {
+            "profile_user": profile_user,
+            "profile_user_group": _role_info(profile_user),
+            "is_owner": is_owner,
+        },
+    )
+
+
+@login_required
 def me(request):
-    return redirect("/community/")
+    return _render_user_page(request, request.user)
 
 
 def user(request, username):
-    return redirect("/community/")
+    profile_user = (
+        CustomUser.objects.filter(username__iexact=username).order_by("pk").first()
+    )
+    if profile_user is None:
+        raise Http404
+    return _render_user_page(request, profile_user)
 
 
 def register_page(request):

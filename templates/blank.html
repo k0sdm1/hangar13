@@ -210,6 +210,7 @@
             /* Optional: Prevent logo from shrinking on small screens */
             flex-shrink: 0;
             color: var(--amber);
+            cursor:default;
         }
         h1 {
             text-align: center;
@@ -687,6 +688,16 @@
             color: #ddd;
             text-decoration: none;
         }
+        /* The user's name links to their own page (all settings live there) */
+        .dropdown-name {
+            color: var(--amber);
+            text-decoration: none;
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+        }
+        .dropdown-name:hover {
+            color: var(--neon-green);
+            text-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+        }
         .dropdown-link + .dropdown-link {
             border-top: 2px solid #111;
         }
@@ -694,85 +705,7 @@
             color: var(--neon-green);
             background-color: rgba(57, 255, 20, 0.08);
         }
-        .dropdown-separator {
-            border-top: 2px solid #111;
-        }
-        /* --- LANGUAGE SELECTOR (inside user dropdown) --- */
-        .lang-select {
-            position: relative;
-            padding: 8px;
-        }
-        .lang-select-trigger {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            padding: 8px 10px;
-            font-family: 'Press Start 2P';
-            font-size: 0.55rem;
-            text-transform: uppercase;
-            text-align: left;
-            color: #ddd;
-            background: rgba(0, 0, 0, 0.35);
-            border: 2px solid var(--metal-shadow);
-            cursor: pointer;
-        }
-        .lang-select-trigger:hover {
-            border-color: var(--metal-grey);
-            color: #fff;
-        }
-        .lang-caret {
-            margin-left: auto;
-            font-size: 0.55rem;
-            color: var(--metal-grey);
-        }
-        .lang-menu {
-            display: none;
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            top: calc(100% + 2px);
-            z-index: 10;
-            border: 2px solid var(--metal-grey);
-            background-color: #1c1c1c;
-            box-shadow:
-                0 0 0 3px #111,
-                0 6px 16px rgba(0, 0, 0, 0.8);
-        }
-        .lang-menu.open {
-            display: block;
-        }
-        /* Flips above the trigger when there is no room below */
-        .lang-menu.open-up {
-            top: auto;
-            bottom: calc(100% + 2px);
-        }
-        .lang-option-form + .lang-option-form {
-            border-top: 2px solid #111;
-        }
-        .lang-option {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            padding: 10px;
-            font-family: 'Press Start 2P';
-            font-size: 0.6rem;
-            text-transform: uppercase;
-            text-align: left;
-            color: #ddd;
-            background: none;
-            border: none;
-            cursor: pointer;
-        }
-        .lang-option:hover {
-            color: var(--neon-green);
-            background-color: rgba(57, 255, 20, 0.08);
-        }
-        /* Highlight the language currently in effect */
-        .lang-option.current {
-            color: var(--amber);
-        }
+        /* --- LANGUAGE SHARED PIECES (used by the user page settings) --- */
         .lang-check {
             margin-left: auto;
             color: var(--amber);
@@ -809,7 +742,10 @@
         <div class="header-lights" id="headerLights" aria-hidden="true"></div>
         <div class="header-icicles" id="headerIcicles" aria-hidden="true"></div>
         {% endif %}
-        <h1 class="logo">hangar-13</h1>
+        <a href="{% url 'community:index' %}" style="text-decoration: none;">
+        <h1 class="logo">hangar-13
+        </h1>
+        </a>
         <ul class="nav-list">
             <li><button class="btn">menu</button></li>
             <li><button class="btn">vote</button></li>
@@ -825,51 +761,18 @@
                 {% endif %}
                 {% if user.is_authenticated %}
                 <div class="user-dropdown" id="userDropdown">
+                    {% comment %} Clicking the name opens the user's own page, where
+                       all user settings live {% endcomment %}
                     <div class="dropdown-text">
-                        {{ user.display_name }}<br>
+                        <a class="dropdown-name" href="{% url 'my_user_page' %}"
+                           title="{% translate 'Open my profile page' %}">{{ user.display_name }}</a><br>
                         <div class="user-badge{% if user_group.is_decorated %} user-badge--rank{{ user_group.priority }}{% endif %}">
                             {{ user_group.name }}
                         </div>
                     </div>
-                    <a class="dropdown-link" href="{% url 'my_user_page' %}">
-                        {% translate "My Page" %}
-                    </a>
                     <a class="dropdown-link" href="{% url 'logout' %}">
                         {% translate "Log Out" %}
                     </a>
-                    {# TODO: settings page does not exist yet #}
-                    <a class="dropdown-link" href="#">
-                        {% translate "Settings" %}
-                    </a>
-                    {# Personal override of the seasonal decorations (cookie) #}
-                    <a class="dropdown-link" href="#" id="winterToggle"
-                       data-winter-active="{{ winter_event|yesno:'true,false' }}"
-                       title="{% translate 'Toggle the winter decorations for yourself' %}">
-                        ❄ {% translate "Winter decorations" %}:
-                        {% if winter_event %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}
-                    </a>
-                    <div class="dropdown-separator"></div>
-                    <div class="lang-select">
-                        <button type="button" class="lang-select-trigger" id="langSelectTrigger">
-                            <img class="lang-flag" src="{{ current_language.flag }}" alt="">
-                            <span class="lang-select-label">{% translate "Language" %}: {{ current_language.title }}</span>
-                            <span class="lang-caret">▼</span>
-                        </button>
-                        <div class="lang-menu" id="langMenu">
-                            {% for lang in available_languages %}
-                            <form class="lang-option-form" method="post" action="{% url 'change_language' %}">
-                                {% csrf_token %}
-                                <input type="hidden" name="language" value="{{ lang.code }}">
-                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                <button type="submit" class="lang-option{% if lang.is_current %} current{% endif %}">
-                                    <img class="lang-flag" src="{{ lang.flag }}" alt="">
-                                    <span>{{ lang.title }}</span>
-                                    {% if lang.is_current %}<span class="lang-check">✔</span>{% endif %}
-                                </button>
-                            </form>
-                            {% endfor %}
-                        </div>
-                    </div>
                 </div>
                 {% endif %}
             </li>
@@ -1055,49 +958,21 @@
         // profile box or dropdown, so guard against missing elements.
         const profileBox = document.getElementById("userProfileBox");
         const userDropdown = document.getElementById("userDropdown");
-        const langSelectTrigger = document.getElementById("langSelectTrigger");
-        const langMenu = document.getElementById("langMenu");
-
-        function closeLanguageMenu() {
-            if (langMenu) langMenu.classList.remove("open", "open-up");
-        }
 
         if (profileBox && userDropdown) {
             profileBox.addEventListener("click", (e) => {
                 e.stopPropagation();
                 userDropdown.classList.toggle("open");
-                if (!userDropdown.classList.contains("open")) {
-                    closeLanguageMenu();
-                }
             });
             // Close when clicking anywhere outside the dropdown
             document.addEventListener("click", (e) => {
                 if (!userDropdown.contains(e.target)) {
                     userDropdown.classList.remove("open");
-                    closeLanguageMenu();
                 }
             });
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     userDropdown.classList.remove("open");
-                    closeLanguageMenu();
-                }
-            });
-        }
-
-        if (langSelectTrigger && langMenu) {
-            langSelectTrigger.addEventListener("click", (e) => {
-                e.stopPropagation();
-                langMenu.classList.toggle("open");
-                // Flip upward if the open menu would overflow the viewport
-                if (langMenu.classList.contains("open")) {
-                    const rect = langMenu.getBoundingClientRect();
-                    langMenu.classList.toggle("open-up", rect.bottom > window.innerHeight);
-                }
-            });
-            document.addEventListener("click", (e) => {
-                if (!langMenu.contains(e.target)) {
-                    closeLanguageMenu();
                 }
             });
         }

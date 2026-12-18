@@ -1,0 +1,262 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}
+    {% if is_owner %}
+    HANGAR 13 // MY PROFILE
+    {% else %}
+    HANGAR 13 // {{ profile_user.username|upper }}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "PROFILE TERMINAL" %}
+        {% if not is_owner %}
+        <span class="sys-sep">//</span> {% translate "REMOTE OPERATOR" %}
+        {% endif %}
+    </p>
+
+    <!-- Hero: who is logged into this terminal -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{{ profile_user.username }}</h1>
+            {% if profile_user_group %}
+            <span class="user-badge{% if profile_user_group.is_decorated %} user-badge--rank{{ profile_user_group.priority }}{% endif %}">
+                {{ profile_user_group.name }}
+            </span>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Identity record -->
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// IDENTITY RECORD" %}</h2>
+            <div class="feature-card">
+                <div class="id-row">
+                    <span class="id-label">{% translate "USER NAME" %}</span>
+                    <span class="id-value">{{ profile_user.username }}</span>
+                </div>
+                <div class="id-row">
+                    <span class="id-label">{% translate "REGISTERED AT" %}</span>
+                    <span class="id-value">{{ profile_user.registrered_at|date:"Y-m-d H:i" }}</span>
+                </div>
+                {% if is_owner %}
+                <div class="id-row">
+                    <span class="id-label">{% translate "EMAIL" %}</span>
+                    <span class="id-value">{{ profile_user.email }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {% if is_owner %}
+    <!-- Settings: everything a user can configure lives on this page -->
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// SETTINGS" %}</h2>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="feature-card h-100">
+                <h3 class="card-title">{% translate "LANGUAGE" %}</h3>
+                <p class="card-text">
+                    {% translate "Pick the language of this facility." %}
+                </p>
+                <form method="post" action="{% url 'change_language' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% for lang in available_languages %}
+                    <label class="lang-option-row">
+                        <input type="radio" name="language" value="{{ lang.code }}"
+                               {% if lang.is_current %}checked{% endif %}>
+                        <img class="lang-flag" src="{{ lang.flag }}" alt="">
+                        <span>{{ lang.title }}</span>
+                        {% if lang.is_current %}<span class="lang-check">✔</span>{% endif %}
+                    </label>
+                    {% endfor %}
+                    <button type="submit" class="btn">{% translate "Save" %}</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="feature-card h-100">
+                <h3 class="card-title">❄ {% translate "WINTER DECORATIONS" %}</h3>
+                <p class="card-text">
+                    {% translate "Toggle the seasonal hangar decorations for yourself." %}
+                </p>
+                {# Same cookie-based toggle the dropdown used to carry #}
+                <button type="button" class="btn" id="winterToggle"
+                        data-winter-active="{{ winter_event|yesno:'true,false' }}"
+                        title="{% translate 'Toggle the winter decorations for yourself' %}">
+                    {% translate "Winter decorations" %}:
+                    {% if winter_event %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}
+                </button>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .feature-card .btn {
+        font-size: 0.65rem;
+        padding: 8px 14px;
+        margin-top: 0.5rem;
+        margin-right: 0.5rem;
+    }
+
+    .id-row {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 0.55rem 0;
+        font-size: 0.75rem;
+    }
+
+    .id-row + .id-row {
+        border-top: 2px solid #111;
+    }
+
+    .id-label {
+        min-width: 140px;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .id-value {
+        color: #ddd;
+        word-break: break-all;
+    }
+
+    .lang-option-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #ddd;
+        border: 2px solid var(--metal-shadow);
+        background: rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+    }
+
+    .lang-option-row + .lang-option-row {
+        border-top: none;
+    }
+
+    .lang-option-row:hover {
+        border-color: var(--metal-grey);
+        color: #fff;
+    }
+
+    .lang-option-row input[type="radio"] {
+        accent-color: var(--neon-green);
+        cursor: pointer;
+    }
+
+    .lang-option-row .lang-check {
+        margin-left: auto;
+        color: var(--amber);
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+
+        .sys-line {
+            font-size: 0.6rem;
+        }
+
+        .id-label {
+            min-width: 100%;
+        }
+    }
+</style>
+{% endblock %}

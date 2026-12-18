@@ -17,15 +17,17 @@ class LanguageSwitchTests(TestCase):
             password="test-pass-123",
         )
 
-    def test_dropdown_lists_all_configured_languages(self):
+    def test_user_page_lists_all_configured_languages(self):
+        # The language settings live on the user page, not the dropdown
         self.client.login(username="langtester", password="test-pass-123")
-        response = self.client.get("/community/")
+        response = self.client.get(reverse("my_user_page"))
         for _, title in settings.LANGUAGES:
             self.assertContains(response, title)
-        # The selector box and its SVG flags must be rendered
-        self.assertContains(response, 'id="langSelectTrigger"')
-        self.assertContains(response, 'id="langMenu"')
+        # The radio options and their SVG flags must be rendered
+        self.assertContains(response, 'name="language"')
         self.assertContains(response, "data:image/svg+xml")
+        response = self.client.get("/community/")
+        self.assertNotContains(response, 'id="langSelectTrigger"')
 
     def test_post_changes_language_and_redirects(self):
         self.client.login(username="langtester", password="test-pass-123")
@@ -60,6 +62,49 @@ class LanguageSwitchTests(TestCase):
         response = self.client.get(reverse("change_language"))
         self.assertEqual(response.status_code, 302)
         self.assertIn("login", response.url)
+
+
+class UserPageTests(TestCase):
+    """The user page at /user/ (and /user/<username>/) carries the user's
+    profile and every setting a user can configure."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="hangaruser",
+            email="hangaruser@example.com",
+            password="test-pass-123",
+        )
+
+    def test_my_page_requires_login(self):
+        response = self.client.get(reverse("my_user_page"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response.url)
+
+    def test_my_page_renders_profile_and_settings(self):
+        self.client.login(username="hangaruser", password="test-pass-123")
+        response = self.client.get(reverse("my_user_page"))
+        self.assertContains(response, "hangaruser")
+        self.assertContains(response, "hangaruser@example.com")
+        # Settings are only offered to the owner
+        self.assertContains(response, 'id="winterToggle"')
+        self.assertContains(response, 'name="language"')
+
+    def test_other_user_page_hides_email_and_settings(self):
+        get_user_model().objects.create_user(
+            username="otheruser",
+            email="otheruser@example.com",
+            password="test-pass-123",
+        )
+        self.client.login(username="hangaruser", password="test-pass-123")
+        response = self.client.get(reverse("other_user_page", args=["otheruser"]))
+        self.assertContains(response, "otheruser")
+        self.assertNotContains(response, "otheruser@example.com")
+        self.assertNotContains(response, 'id="winterToggle"')
+        self.assertNotContains(response, 'name="language"')
+
+    def test_other_user_page_unknown_user_is_404(self):
+        response = self.client.get(reverse("other_user_page", args=["ghost"]))
+        self.assertEqual(response.status_code, 404)
 
 
 class WinterEventTests(TestCase):
@@ -134,15 +179,18 @@ class WinterEventTests(TestCase):
         self.assertNotContains(response, 'class="winter-event"')
         self.assertNotContains(response, 'id="headerLights"')
 
-    def test_dropdown_offers_personal_toggle(self):
+    def test_user_page_offers_personal_toggle(self):
         get_user_model().objects.create_user(
             username="wintertester",
             email="wintertester@example.com",
             password="test-pass-123",
         )
         self.client.login(username="wintertester", password="test-pass-123")
-        response = self.client.get("/community/")
+        # The toggle lives on the user page now, not the dropdown
+        response = self.client.get(reverse("my_user_page"))
         self.assertContains(response, 'id="winterToggle"')
+        response = self.client.get("/community/")
+        self.assertNotContains(response, 'id="winterToggle"')
 
     def test_dust_ambience_runs_when_event_is_off(self):
         with override_settings(WINTER_EVENT_OVERRIDE=False):
