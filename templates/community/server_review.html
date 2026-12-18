@@ -1,0 +1,384 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Essay Review{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% if messages %}
+    <div class="app-messages">
+        {% for message in messages %}
+        <p class="app-message app-message--{{ message.tags }}">
+            <span class="sys-sep">//</span> {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: WARDEN REVIEW" %}
+    </p>
+
+    <section class="row mb-4">
+        <div class="col-12">
+            <h1 class="hero-title">{% translate "ESSAY REVIEW" %}</h1>
+            <p class="hero-sub">
+                {% translate "Pending applications awaiting the warden's verdict. Accepting admits the candidate to the server; rejecting sends them back to the gate." %}
+            </p>
+        </div>
+    </section>
+
+    {% if essays %}
+    <section class="row gy-3">
+        {% for essay in essays %}
+        <div class="col-12">
+            <article class="feature-card review-card">
+                <div class="review-head">
+                    <span class="review-applicant">
+                        <span class="sys-sep">></span> {{ essay.user }}
+                    </span>
+                    <span class="review-meta">
+                        MC: {{ essay.minecraft_username }}
+                        <span class="sys-sep">//</span>
+                        {{ essay.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                </div>
+                <details class="review-essay">
+                    <summary>{% translate "Read the essay" %}</summary>
+                    <div class="essay-text">{{ essay.text }}</div>
+                </details>
+                <div class="review-actions">
+                    <form method="post" action="{% url 'community:server_review' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="essay_id" value="{{ essay.pk }}">
+                        <button class="btn btn-accept" type="submit" name="action" value="accept">
+                            {% translate "ACCEPT" %}
+                        </button>
+                        <button class="btn btn-reject" type="submit" name="action" value="reject">
+                            {% translate "REJECT" %}
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        {% endfor %}
+    </section>
+    {% else %}
+    <section class="row">
+        <div class="col-12">
+            <div class="feature-card">
+                <h3 class="card-title">{% translate "NO PENDING ESSAYS" %}</h3>
+                <p class="card-text">
+                    {% translate "The queue is empty. Every essay has been judged — for now." %}
+                </p>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if reviewed_essays %}
+    <section class="row gy-3 mt-2">
+        <div class="col-12">
+            <h2 class="archive-title">{% translate "// REVIEW ARCHIVE" %}</h2>
+            <p class="archive-sub">
+                {% translate "Essays already judged, newest first — what a candidate wrote and what verdict it received." %}
+            </p>
+        </div>
+        {% for essay in reviewed_essays %}
+        <div class="col-12">
+            <details class="review-entry review-entry--{{ essay.status }}">
+                <summary class="review-head">
+                    <span class="review-verdict">
+                        {% if essay.status == 'approved' %}
+                            {% translate "ACCEPTED" %}
+                        {% else %}
+                            {% translate "REJECTED" %}
+                        {% endif %}
+                    </span>
+                    <span class="review-applicant">
+                        <span class="sys-sep">></span> {{ essay.user }}
+                    </span>
+                    <span class="review-meta">
+                        MC: {{ essay.minecraft_username }}
+                        <span class="sys-sep">//</span>
+                        {{ essay.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                </summary>
+                <div class="essay-text">{{ essay.text }}</div>
+            </details>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    .review-card {
+        border-color: var(--amber);
+    }
+
+    .archive-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin: 1.2rem 0 0.4rem;
+    }
+
+    .archive-sub {
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        margin-bottom: 0.8rem;
+    }
+
+    .review-entry {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        margin-bottom: 0.6rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .review-entry--created {
+        border-color: var(--amber);
+    }
+
+    .review-entry--rejected {
+        border-color: #ff4444;
+    }
+
+    .review-entry--approved {
+        border-color: var(--neon-green);
+    }
+
+    .review-entry .review-head {
+        margin-bottom: 0;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .review-entry .review-head::-webkit-details-marker {
+        display: none;
+    }
+
+    .review-entry .review-head::after {
+        content: "[+]";
+        font-size: 0.6rem;
+        color: var(--metal-grey);
+    }
+
+    .review-entry[open] .review-head::after {
+        content: "[-]";
+    }
+
+    .review-entry .essay-text {
+        margin: 0.9rem 0.9rem;
+    }
+
+    .review-verdict {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 0 #000;
+    }
+
+    .review-entry--rejected .review-verdict {
+        color: #ff4444;
+    }
+
+    .review-entry--approved .review-verdict {
+        color: var(--neon-green);
+    }
+
+    .review-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .review-applicant {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .review-meta {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .review-essay summary {
+        cursor: pointer;
+        font-size: 0.7rem;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        list-style: none;
+    }
+
+    .review-essay summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .review-essay summary::before {
+        content: "[+] ";
+        color: var(--metal-grey);
+    }
+
+    .review-essay[open] summary::before {
+        content: "[-] ";
+    }
+
+    .essay-text {
+        margin: 0.8rem 0;
+        padding: 0.8rem;
+        border: 1px dashed var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.4);
+        font-size: 0.72rem;
+        line-height: 1.9;
+        color: #bbb;
+        white-space: pre-wrap;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+
+    .review-actions form {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    .review-actions .btn {
+        font-size: 0.65rem;
+        padding: 8px 16px;
+    }
+
+    .btn-accept {
+        border-color: var(--neon-green) !important;
+        color: var(--neon-green) !important;
+    }
+
+    .btn-reject {
+        border-color: #ff4444 !important;
+        color: #ff4444 !important;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

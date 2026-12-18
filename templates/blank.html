@@ -607,6 +607,69 @@
                 inset 0 0 12px rgba(57, 255, 20, 0.12);
         }
 
+        /* --- GUEST AUTH LINKS (Log in / Register) --- */
+        /* Riveted metal plates for the logged-out header actions, echoing
+           the user-profile-box nameplate so the right side of the header
+           keeps the same hangar look instead of plain text links. */
+        .auth-link {
+            display: inline-block;
+            padding: 12px 14px;
+            font-family: 'Press Start 2P';
+            font-size: 0.6rem;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            vertical-align: middle;
+            color: var(--amber);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.55);
+            background-color: rgba(30, 30, 30, 0.95);
+            border: 3px solid var(--metal-grey);
+            box-shadow:
+                0 0 0 3px #111,
+                inset 0 0 10px rgba(0, 0, 0, 0.7);
+            /* Corner Bolts */
+            background-image:
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%);
+            background-size: 10px 10px;
+            background-position:
+                0 0,          /* Top Left */
+                100% 0,       /* Top Right */
+                0 100%,       /* Bottom Left */
+                100% 100%;    /* Bottom Right */
+            background-repeat: no-repeat;
+            transition:
+                color 0.15s,
+                border-color 0.15s,
+                box-shadow 0.15s,
+                transform 0.1s;
+        }
+        .auth-link:hover {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.8);
+            box-shadow:
+                0 0 0 3px #111,
+                0 0 12px rgba(57, 255, 20, 0.35),
+                inset 0 0 10px rgba(57, 255, 20, 0.12);
+            transform: translateY(-1px);
+        }
+        .auth-link:active {
+            transform: translateY(1px);
+        }
+        /* The "//" separator between the two plates */
+        .auth-sep {
+            margin: 0 8px;
+            vertical-align: middle;
+            color: var(--metal-grey);
+            font-size: 0.7rem;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+            user-select: none;
+        }
+
         /* --- USER DROPDOWN (logged in) --- */
         .user-dropdown {
             display: none;
@@ -705,6 +768,102 @@
             color: var(--neon-green);
             background-color: rgba(57, 255, 20, 0.08);
         }
+
+        /* --- MAIN MENU DROPDOWN (nav "menu" button) --- */
+        .nav-menu {
+            position: relative; /* Anchors the dropdown below the button */
+        }
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            min-width: 230px;
+            z-index: 1001; /* Above header content; header itself is z-index 1000 */
+            border: 4px solid var(--metal-grey);
+            background-color: rgba(30, 30, 30, 0.97);
+            box-shadow:
+                0 0 0 4px #111,
+                0 0 20px rgba(0,0,0,0.8),
+                inset 0 0 50px rgba(0,0,0,0.5);
+            /* Corner Bolts */
+            background-image:
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, top right, bottom left, bottom right;
+            background-repeat: no-repeat;
+        }
+        .menu-dropdown.open {
+            display: block;
+        }
+        /* One row per category. The flyout panel is a DOM child of the
+           row, so the pointer staying on the panel keeps the row "hovered"
+           and the panel never closes while the mouse is over it. */
+        .menu-item {
+            position: relative;
+        }
+        .menu-item + .menu-item {
+            border-top: 2px solid #111;
+        }
+        .menu-item-label {
+            display: block;
+            padding: 12px 16px;
+            font-family: 'Press Start 2P';
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #ddd;
+            cursor: pointer;
+            user-select: none;
+        }
+        .menu-item.active .menu-item-label {
+            color: var(--neon-green);
+            background-color: rgba(57, 255, 20, 0.08);
+        }
+        /* Flyout panel opening to the right of its category row.
+           top:-2px cancels the row's border-top so the panel lines up
+           exactly with the row's outer edge. */
+        .menu-panel {
+            display: none;
+            position: absolute;
+            top: -2px;
+            left: 100%;
+            min-width: 220px;
+            z-index: 1002;
+            border: 4px solid var(--metal-grey);
+            background-color: rgba(30, 30, 30, 0.97);
+            box-shadow:
+                0 0 0 4px #111,
+                0 0 20px rgba(0,0,0,0.8),
+                inset 0 0 50px rgba(0,0,0,0.5);
+            /* Corner Bolts */
+            background-image:
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, top right, bottom left, bottom right;
+            background-repeat: no-repeat;
+        }
+        .menu-item.active .menu-panel {
+            display: block;
+        }
+        .menu-panel-link {
+            display: block;
+            padding: 12px 16px;
+            font-family: 'Press Start 2P';
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #ddd;
+            text-decoration: none;
+        }
+        .menu-panel-link + .menu-panel-link {
+            border-top: 2px solid #111;
+        }
+        .menu-panel-link:hover {
+            color: var(--neon-green);
+            background-color: rgba(57, 255, 20, 0.08);
+        }
+
         /* --- LANGUAGE SHARED PIECES (used by the user page settings) --- */
         .lang-check {
             margin-left: auto;
@@ -747,7 +906,50 @@
         </h1>
         </a>
         <ul class="nav-list">
-            <li><button class="btn">menu</button></li>
+            <li class="nav-menu">
+                <button class="btn" id="menuButton" type="button">menu</button>
+                <div class="menu-dropdown" id="menuDropdown">
+                    {% comment %}
+                    SAMPLE CONTENT — replace these categories and links with
+                    the real ones. Each .menu-item row opens a .menu-panel
+                    flyout on hover (or tap); add/remove rows and links freely.
+                    {% endcomment %}
+                    <div class="menu-item">
+                        <span class="menu-item-label">{% translate "facility" %}</span>
+                        <div class="menu-panel">
+                            <a class="menu-panel-link" href="{% url 'community:index' %}">{% translate "home" %}</a>
+                            {% if user.is_authenticated %}
+                            <a class="menu-panel-link" href="{% url 'my_user_page' %}">{% translate "my profile" %}</a>
+                            {% endif %}
+                            <a class="menu-panel-link" href="{% url 'community:rules' %}">{% translate "rules" %}</a>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <span class="menu-item-label">{% translate "community" %}</span>
+                        <div class="menu-panel">
+                            <a class="menu-panel-link" href="{% url 'community:members' %}">{% translate "members" %}</a>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <span class="menu-item-label">{% translate "gtnh" %}</span>
+                        <div class="menu-panel">
+                            <a class="menu-panel-link" href="{% url 'community:server' %}">{% translate "server" %}</a>
+                            {% if user_group %}
+                                {% if user_group.priority >= 9000 %}
+                                <a class="menu-panel-link" href="{% url 'community:server_review' %}">{% translate "review" %}</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <span class="menu-item-label">{% translate "support" %}</span>
+                        <div class="menu-panel">
+                            <a class="menu-panel-link" href="#">{% translate "contact" %}</a>
+                            <a class="menu-panel-link" href="#">{% translate "donate" %}</a>
+                        </div>
+                    </div>
+                </div>
+            </li>
             <li><button class="btn">vote</button></li>
             <li><button class="btn">send mail</button></li>
             <!-- User profile is now inside an li -->
@@ -757,7 +959,7 @@
                 {{user.username.0}}
                 </div>
                 {% else %}
-                <a href="{% url 'login' %}">{% translate "Log in" %}</a> // <a href="{% url 'register' %}">{% translate "Register" %}</a>
+                <a class="auth-link" href="{% url 'login' %}">{% translate "Log in" %}</a><span class="auth-sep">//</span><a class="auth-link" href="{% url 'register' %}">{% translate "Register" %}</a>
                 {% endif %}
                 {% if user.is_authenticated %}
                 <div class="user-dropdown" id="userDropdown">
@@ -973,6 +1175,57 @@
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     userDropdown.classList.remove("open");
+                }
+            });
+        }
+
+        // Main "menu" dropdown: click the button to open/close it; hovering
+        // (or tapping, on touch devices) a category row activates its flyout
+        // panel on the right. The menu itself only closes on an outside
+        // click or Escape — inner clicks never dismiss it.
+        const menuButton = document.getElementById("menuButton");
+        const menuDropdown = document.getElementById("menuDropdown");
+
+        if (menuButton && menuDropdown) {
+            const menuItems = Array.from(menuDropdown.querySelectorAll(".menu-item"));
+
+            const setActiveItem = (item) => {
+                menuItems.forEach((i) => i.classList.toggle("active", i === item));
+            };
+
+            menuButton.addEventListener("click", (e) => {
+                e.stopPropagation();
+                // Never show two header dropdowns at once
+                if (userDropdown) userDropdown.classList.remove("open");
+                menuDropdown.classList.toggle("open");
+                // Opening shows the first category's panel straight away
+                if (menuDropdown.classList.contains("open") && menuItems.length) {
+                    setActiveItem(menuItems[0]);
+                }
+            });
+
+            menuItems.forEach((item) => {
+                // Hover switches panels; the panel is a child of the row,
+                // so moving the mouse onto it keeps the row active.
+                item.addEventListener("mouseenter", () => setActiveItem(item));
+                // Touch fallback: tapping a row opens its panel. The
+                // stopPropagation keeps the outside-click handler from
+                // closing the menu on inner clicks.
+                item.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    setActiveItem(item);
+                });
+            });
+
+            // Close when clicking anywhere outside the menu dropdown
+            document.addEventListener("click", (e) => {
+                if (!menuDropdown.contains(e.target)) {
+                    menuDropdown.classList.remove("open");
+                }
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    menuDropdown.classList.remove("open");
                 }
             });
         }

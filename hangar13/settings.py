@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import sys
 
+from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 
@@ -31,6 +32,10 @@ sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
 SECRET_KEY = os.getenv("DJANGO_SECRET")
 
 AUTH_USER_MODEL = "accounts.CustomUser"
+
+# The project's login page lives under /user/ (accounts.urls), not the
+# Django default /accounts/login/ that login_required would otherwise use.
+LOGIN_URL = reverse_lazy("login")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True if int(os.getenv("DEBUG")) else False

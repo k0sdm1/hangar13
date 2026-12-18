@@ -1,0 +1,293 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+
+{% block title %}Hangar 13 // GTNH Entrance{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: WHITELIST APPLICATION" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "PROVE YOUR WORTH" %}</h1>
+            <p class="hero-sub">
+                {% translate "Fill the form below. The wardens read every word — make yours count." %}
+            </p>
+        </div>
+    </section>
+
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <div class="feature-card entrance-card">
+                <h2 class="section-title">{% translate "// THE APPLICATION" %}</h2>
+
+                {% if form.non_field_errors %}
+                <div class="field-error">
+                    {% for error in form.non_field_errors %}
+                    <p>⚠ {{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'community:server_entrance' %}" id="essayForm">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="{{ form.minecraft_username.id_for_label }}" class="form-label">
+                            {{ form.minecraft_username.label }}
+                        </label>
+                        {{ form.minecraft_username }}
+                        {% if form.minecraft_username.help_text %}
+                        <p class="form-help">{{ form.minecraft_username.help_text }}</p>
+                        {% endif %}
+                        {% if form.minecraft_username.errors %}
+                        <div class="field-error">{{ form.minecraft_username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.text.id_for_label }}" class="form-label">
+                            {{ form.text.label }}
+                        </label>
+                        {{ form.text }}
+                        <p class="word-counter" id="wordCounter">
+                            <span id="wordCount">0</span> / 300 {% translate "words" %}
+                        </p>
+                        {% if form.text.help_text %}
+                        <p class="form-help">{{ form.text.help_text }}</p>
+                        {% endif %}
+                        {% if form.text.errors %}
+                        <div class="field-error">{{ form.text.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="entrance-actions">
+                        <button type="submit" class="btn entrance-submit">
+                            {% translate "SUBMIT APPLICATION" %}
+                        </button>
+                        <a class="btn entrance-back" href="{% url 'community:server' %}">
+                            {% translate "BACK TO THE GATE" %}
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <p class="sys-line">
+        <span class="sys-sep">//</span>
+        {% translate "One application at a time. A denied essay may be rewritten — the gate stays open for the persistent." %}
+    </p>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.9rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .entrance-card {
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.8rem;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .form-help {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    input[type="text"],
+    textarea {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-grey);
+        color: var(--neon-green);
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        line-height: 2;
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 260px;
+    }
+
+    .word-counter {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .word-counter--ok {
+        color: var(--neon-green);
+    }
+
+    .field-error {
+        color: #ff4444;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        line-height: 1.8;
+        margin-top: 5px;
+        text-shadow: 1px 1px 0 #000;
+    }
+
+    .field-error p {
+        margin: 0 0 4px;
+    }
+
+    .entrance-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    .entrance-submit {
+        font-size: 0.8rem;
+        padding: 12px 24px;
+    }
+
+    .entrance-back {
+        font-size: 0.65rem;
+        padding: 12px 24px;
+        border-color: var(--metal-grey);
+        color: var(--metal-grey);
+    }
+
+    .entrance-back:hover {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+
+<script>
+    // Live word counter for the essay field.
+    (function () {
+        const textarea = document.getElementById("id_text");
+        const counter = document.getElementById("wordCounter");
+        const count = document.getElementById("wordCount");
+        if (!textarea || !counter || !count) return;
+
+        const update = function () {
+            const words = textarea.value.trim().split(/\s+/).filter(Boolean).length;
+            count.textContent = words;
+            counter.classList.toggle("word-counter--ok", words >= 300);
+        };
+
+        textarea.addEventListener("input", update);
+        update();
+    })();
+</script>
+{% endblock %}

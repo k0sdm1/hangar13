@@ -1,0 +1,376 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Members{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "COMMUNITY ROSTER" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "MEMBERS" %}</h1>
+            <p class="hero-sub">
+                {% translate "Every resident of the hangar, from the first to the newest arrival." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- Search & filter -->
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <div class="feature-card member-filter-card">
+                <form method="get" action="{% url 'community:members' %}" class="member-filter">
+                    <div class="member-filter-field">
+                        <label class="form-label" for="memberSearch">
+                            {% translate "Search by name" %}
+                        </label>
+                        <input type="text" id="memberSearch" name="q" value="{{ query }}"
+                               autocomplete="off"
+                               placeholder="{% translate 'name or visible name...' %}">
+                    </div>
+                    <div class="member-filter-field">
+                        <label class="form-label" for="memberGroup">
+                            {% translate "Group" %}
+                        </label>
+                        <select id="memberGroup" name="group" onchange="this.form.submit()">
+                            <option value="">{% translate "All groups" %}</option>
+                            {% for group in group_options %}
+                            <option value="{{ group.name }}"
+                                    {% if group.name == current_group %}selected{% endif %}>
+                                {{ group.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="member-filter-field member-filter-submit">
+                        <button type="submit" class="btn">{% translate "SCAN" %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roster -->
+    <section class="row gy-3 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">
+                {% translate "// THE ROSTER" %}
+                <span class="roster-count">
+                    {% translate "signal count" %}: {{ page_obj.paginator.count }}
+                </span>
+            </h2>
+        </div>
+
+        {% for member in rows %}
+        <div class="col-12">
+            <article class="member-row">
+                <div class="member-main">
+                    <a class="member-name"
+                       href="{% url 'other_user_page' member.user.username %}"
+                       title="{% translate 'Open the member page' %}">
+                        {{ member.user.display_name }}
+                    </a>
+                    {% if member.badge %}
+                    <span class="user-badge{% if member.badge.is_decorated %} user-badge--rank{{ member.badge.priority }}{% endif %}">
+                        {{ member.badge.name }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="member-meta">
+                    <span class="member-login">@{{ member.user.username }}</span>
+                    <span class="sys-sep">//</span>
+                    {% translate "in the community" %}: {{ member.tenure }}
+                    <span class="sys-sep">//</span>
+                    {% translate "registered" %} {{ member.user.registrered_at|date:"Y-m-d" }}
+                </div>
+            </article>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="feature-card">
+                <h3 class="card-title">{% translate "NO MEMBERS FOUND" %}</h3>
+                <p class="card-text">
+                    {% translate "The scanners came back empty. Try a different name or group." %}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="member-pagination" aria-label="{% translate 'Roster pages' %}">
+        {% if page_obj.has_previous %}
+        <a class="btn page-btn"
+           href="?page={{ page_obj.previous_page_number }}{% if base_query %}&{{ base_query }}{% endif %}">
+            {% translate "PREV" %}
+        </a>
+        {% endif %}
+        <span class="page-indicator">
+            {% translate "PAGE" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+        <a class="btn page-btn"
+           href="?page={{ page_obj.next_page_number }}{% if base_query %}&{{ base_query }}{% endif %}">
+            {% translate "NEXT" %}
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    <p class="sys-line">
+        <span class="sys-sep">//</span>
+        {% translate "The roster lists members from oldest to newest." %}
+    </p>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.9rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .roster-count {
+        color: var(--metal-grey);
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    /* --- SEARCH & FILTER --- */
+    .member-filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 1rem;
+    }
+
+    .member-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1 1 220px;
+    }
+
+    .member-filter-submit {
+        flex: 0 0 auto;
+    }
+
+    .form-label {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .member-filter input[type="text"],
+    .member-filter select {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-grey);
+        color: var(--neon-green);
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        line-height: 2;
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .member-filter input[type="text"]:focus,
+    .member-filter select:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+    }
+
+    .member-filter select {
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .member-filter select option {
+        background-color: #141414;
+        color: var(--neon-green);
+    }
+
+    /* --- ROSTER ROWS --- */
+    .member-row {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.9rem 1.1rem;
+        box-shadow: 3px 3px 0 #000;
+        transition: border-color 0.3s;
+    }
+
+    .member-row:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .member-main {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .member-name {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.85rem;
+        color: var(--amber);
+        text-decoration: none;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+    }
+
+    .member-name:hover {
+        color: var(--neon-green);
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+    }
+
+    .member-meta {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .member-login {
+        color: #9aa4a6;
+    }
+
+    /* The roster badges reuse .user-badge from the base layout; rows
+       need the margin reset since the dropdown styling adds one. */
+    .member-main .user-badge {
+        margin-top: 0;
+    }
+
+    /* --- PAGINATION --- */
+    .member-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .page-btn {
+        font-size: 0.65rem;
+        padding: 10px 18px;
+    }
+
+    .page-indicator {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+        .member-name {
+            font-size: 0.7rem;
+        }
+    }
+</style>
+{% endblock %}

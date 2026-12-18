@@ -52,24 +52,16 @@
     <section class="row gy-4 mb-4">
         <div class="col-12">
             <h2 class="section-title">{% translate "// IDENTITY RECORD" %}</h2>
-            <div class="feature-card">
-                <div class="id-row">
-                    <span class="id-label">{% translate "USER NAME" %}</span>
-                    <span class="id-value">{{ profile_user.username }}</span>
-                </div>
-                <div class="id-row">
-                    <span class="id-label">{% translate "VISIBLE NAME" %}</span>
-                    <span class="id-value">{{ profile_user.display_name }}</span>
-                </div>
-                <div class="id-row">
-                    <span class="id-label">{% translate "REGISTERED AT" %}</span>
-                    <span class="id-value">{{ profile_user.registrered_at|date:"Y-m-d H:i" }}</span>
-                </div>
+            <div class="feature-card id-record">
+                <span class="id-label">{% translate "USER NAME" %}</span>
+                <span class="id-value">{{ profile_user.username }}</span>
+                <span class="id-label">{% translate "VISIBLE NAME" %}</span>
+                <span class="id-value">{{ profile_user.display_name }}</span>
+                <span class="id-label">{% translate "REGISTERED AT" %}</span>
+                <span class="id-value">{{ profile_user.registrered_at|date:"d-m-Y H:i" }}</span>
                 {% if is_owner %}
-                <div class="id-row">
-                    <span class="id-label">{% translate "EMAIL" %}</span>
-                    <span class="id-value">{{ profile_user.email }}</span>
-                </div>
+                <span class="id-label">{% translate "EMAIL" %}</span>
+                <span class="id-value">{{ profile_user.email }}</span>
                 {% endif %}
             </div>
         </div>
@@ -228,29 +220,30 @@
         margin-right: 0.5rem;
     }
 
-    .id-row {
-        display: flex;
-        align-items: baseline;
-        gap: 1rem;
-        flex-wrap: wrap;
-        padding: 0.55rem 0;
+    /* Table-like layout: the widest label sizes the label column,
+       so every value starts at the same distance from the border */
+    .id-record {
+        display: grid;
+        grid-template-columns: max-content 1fr;
         font-size: 0.75rem;
     }
 
-    .id-row + .id-row {
-        border-top: 2px solid #111;
-    }
-
     .id-label {
-        min-width: 140px;
+        padding: 0.55rem 1rem 0.55rem 0;
         color: var(--metal-grey);
         text-transform: uppercase;
         letter-spacing: 1px;
     }
 
     .id-value {
+        padding: 0.55rem 0;
         color: #ddd;
         word-break: break-all;
+    }
+
+    /* Row separator, skipping the first row */
+    .id-record > :nth-child(n+3) {
+        border-top: 2px solid #111;
     }
 
     .lang-option-row {
@@ -352,8 +345,21 @@
             font-size: 0.6rem;
         }
 
+        /* Stack labels above values on narrow screens */
+        .id-record {
+            grid-template-columns: 1fr;
+        }
+
+        .id-record > :nth-child(n+3) {
+            border-top: none;
+        }
+
+        .id-record > .id-label:not(:first-child) {
+            border-top: 2px solid #111;
+        }
+
         .id-label {
-            min-width: 100%;
+            padding-bottom: 0.15rem;
         }
     }
 </style>

@@ -1,0 +1,382 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+
+{% block title %}Hangar 13 // GTNH Server{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% if messages %}
+    <div class="app-messages">
+        {% for message in messages %}
+        <p class="app-message app-message--{{ message.tags }}">
+            <span class="sys-sep">//</span> {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: GTNH WHITELIST" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">GTNH</h1>
+            <p class="hero-sub">
+                {% translate "GregTech: New Horizons. A server beyond the hangar wall — the hardest progression, the longest road, and the view from the top." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- The gate -->
+    <section class="row gy-4 mb-4">
+        <div class="col-lg-8">
+            <h2 class="section-title">{% translate "// THE GATE IS OPEN" %}</h2>
+            <p>
+                {% translate "You can play on the server. But only if you are worthy." %}
+            </p>
+            <p>
+                {% translate "The whitelist does not open for everyone who asks. It opens for those who can prove they belong there. Write an essay — at least 300 words — about why you are worthy of entry, and tell us the exact Minecraft username you will play from. The wardens will read your words, and the verdict will arrive as a change of your role." %}
+            </p>
+            <p>
+                {% translate "Denied? The gate does not slam shut. Write a more persuasive essay and try again — as many times as it takes." %}
+            </p>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-card h-100 d-flex flex-column">
+                <h3 class="card-title">{% translate "THE TRIAL" %}</h3>
+                <p class="card-text">
+                    {% translate "1. An essay of 300+ words: why are you worthy of the server?" %}
+                    {% translate "2. Your exact Minecraft username — the one that goes into the whitelist." %}
+                </p>
+                <div class="mt-auto">
+                    {% if user.is_authenticated %}
+                        {% if is_server_player %}
+                        <button class="btn" disabled>{% translate "You are already inside" %}</button>
+                        {% elif pending_essay %}
+                        <button class="btn" disabled>{% translate "Under review" %}</button>
+                        {% else %}
+                        <a class="btn" href="{% url 'community:server_entrance' %}">
+                            {% translate "Prove your worth" %}
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a class="btn" href="{% url 'login' %}?next={% url 'community:server_entrance' %}">
+                        {% translate "Prove your worth" %}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Status for logged-in visitors -->
+    {% if user.is_authenticated %}
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// YOUR APPLICATION" %}</h2>
+        </div>
+        <div class="col-12">
+            <div class="feature-card">
+                {% if is_server_player %}
+                <h3 class="card-title">{% translate "ACCEPTED" %}</h3>
+                <p class="card-text">
+                    {% translate "The wardens have recognized your worth. Your role has been changed — you are an accepted member of the server. Play well." %}
+                </p>
+                {% elif pending_essay %}
+                <h3 class="card-title">{% translate "UNDER REVIEW" %}</h3>
+                <p class="card-text">
+                    {% translate "Your essay has been received and will be considered. You will see the verdict as a change of your role. While the wardens read, wait — a second essay changes nothing." %}
+                </p>
+                {% elif last_essay %}
+                <h3 class="card-title">
+                    {% if last_essay.status == 'rejected' %}
+                        {% translate "DENIED" %}
+                    {% else %}
+                        {% translate "YOUR LAST ESSAY" %}
+                    {% endif %}
+                </h3>
+                <p class="card-text">
+                    {% if last_essay.status == 'rejected' %}
+                        {% translate "The wardens have read your words and found you not yet worthy. This is not the end: write a more persuasive essay and try again." %}
+                    {% else %}
+                        {% translate "Your previous application is no longer pending. If you believe the verdict was wrong, you may submit a new essay." %}
+                    {% endif %}
+                </p>
+                <a class="btn" href="{% url 'community:server_entrance' %}">
+                    {% translate "Submit a new essay" %}
+                </a>
+                {% else %}
+                <h3 class="card-title">{% translate "NO APPLICATION YET" %}</h3>
+                <p class="card-text">
+                    {% translate "The gate is waiting. Write your essay and step forward." %}
+                </p>
+                <a class="btn" href="{% url 'community:server_entrance' %}">
+                    {% translate "Prove your worth" %}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if essays %}
+        <div class="col-12">
+            <h3 class="archive-title">{% translate "YOUR ESSAY ARCHIVE" %}</h3>
+            {% for essay in essays %}
+            <details class="essay-entry essay-entry--{{ essay.status }}">
+                <summary class="essay-head">
+                    <span class="essay-status">
+                        {% if essay.status == 'rejected' %}
+                            {% translate "DENIED" %}
+                        {% elif essay.status == 'approved' %}
+                            {% translate "ACCEPTED" %}
+                        {% else %}
+                            {% translate "UNDER REVIEW" %}
+                        {% endif %}
+                    </span>
+                    <span class="essay-meta">
+                        {{ essay.minecraft_username }}
+                        <span class="sys-sep">//</span>
+                        {{ essay.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                </summary>
+                <div class="essay-text">{{ essay.text }}</div>
+            </details>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Footer note -->
+    <p class="sys-line">
+        <span class="sys-sep">//</span>
+        {% translate "Worthiness is not granted — it is proven." %}
+    </p>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.9rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .feature-card .btn {
+        font-size: 0.65rem;
+        padding: 8px 14px;
+        margin-top: 0.5rem;
+        margin-right: 0.5rem;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--info {
+        border-color: var(--amber);
+        color: var(--amber);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    .archive-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin: 1.2rem 0 0.8rem;
+    }
+
+    .essay-entry {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        margin-bottom: 0.6rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .essay-entry--created {
+        border-color: var(--amber);
+    }
+
+    .essay-entry--rejected {
+        border-color: #ff4444;
+    }
+
+    .essay-entry--approved {
+        border-color: var(--neon-green);
+    }
+
+    .essay-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        padding: 0.7rem 0.9rem;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .essay-head::-webkit-details-marker {
+        display: none;
+    }
+
+    .essay-head::after {
+        content: "[+]";
+        font-size: 0.6rem;
+        color: var(--metal-grey);
+    }
+
+    .essay-entry[open] .essay-head::after {
+        content: "[-]";
+    }
+
+    .essay-status {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 0 #000;
+    }
+
+    .essay-entry--created .essay-status {
+        color: var(--amber);
+    }
+
+    .essay-entry--rejected .essay-status {
+        color: #ff4444;
+    }
+
+    .essay-entry--approved .essay-status {
+        color: var(--neon-green);
+    }
+
+    .essay-meta {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .essay-text {
+        margin: 0 0.9rem 0.9rem;
+        padding-top: 0.8rem;
+        border-top: 1px dashed var(--metal-shadow);
+        font-size: 0.72rem;
+        line-height: 1.9;
+        color: #bbb;
+        white-space: pre-wrap;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}
