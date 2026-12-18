@@ -9,6 +9,6 @@
     <p>{% translate "Material unavailable." %}</p>
     <p>{% translate "Error code: 404" %}</p>
     <br>
-    <a href="community" class="btn">{% translate "Back to Facility" %}</a>
+    <a href="{% url 'community:index' %}" class="btn">{% translate "Back to Facility" %}</a>
 </div>
 {% endblock %}

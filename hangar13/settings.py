@@ -17,7 +17,7 @@ import sys
 from dotenv import load_dotenv
 
 
-load_dotenv()
+load_dotenv(override=True)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -33,7 +33,8 @@ SECRET_KEY = os.getenv("DJANGO_SECRET")
 AUTH_USER_MODEL = "accounts.CustomUser"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = True if int(os.getenv("DEBUG")) else False
+DEBUG_TOOLBAR = True if int(os.getenv("DEBUG_TOOLBAR")) else False
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -216,3 +217,15 @@ DISPLAY_NAME_COOLDOWN_DAYS = {
     3: 3,
     4: 1,  # top ranks: once a day
 }
+
+
+if DEBUG_TOOLBAR:
+    INSTALLED_APPS += ["debug_toolbar"]
+    MIDDLEWARE = ["debug_toolbar.middleware.DebugToolbarMiddleware"] + MIDDLEWARE
+    # DEBUG_TOOLBAR_CONFIG = {
+    #     'SHOW_TOOLBAR_CALLBACK': lambda _request: DEBUG
+    # }
+    INTERNAL_IPS = [
+        "localhost",
+        "127.0.0.1",
+    ]

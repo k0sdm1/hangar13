@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic.base import RedirectView, TemplateView
@@ -22,6 +23,7 @@ from rest_framework.routers import DefaultRouter
 
 from apps.accounts.views.api import v1 as account_api_views
 from apps.community.views.api import v1 as community_api_views
+from community.views.views import page_503
 
 
 router = DefaultRouter()
@@ -37,6 +39,7 @@ urlpatterns = [
     path("user/", include("accounts.urls")),
     path("community/", include("community.urls")),
     path("502", TemplateView.as_view(template_name="502.html"), name="error502"),
+    path("503", page_503, name="error503"),
     path(
         "",
         RedirectView.as_view(url="community/", permanent=False),
@@ -44,4 +47,14 @@ urlpatterns = [
     ),
 ]
 
+handler400 = "community.views.views.page_400"
+handler403 = "community.views.views.page_403"
 handler404 = "community.views.views.page_404"
+handler500 = "community.views.views.page_500"
+
+if settings.DEBUG_TOOLBAR:
+    import debug_toolbar
+
+    urlpatterns = [
+        path("__debug__/", include(debug_toolbar.urls)),
+    ] + urlpatterns

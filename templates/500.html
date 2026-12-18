@@ -1,0 +1,14 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}500{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <p>{% translate "SYSTEM STATUS: Critical" %}</p>
+    <p>{% translate "Facility systems malfunction." %}</p>
+    <p>{% translate "Error code: 500" %}</p>
+    <br>
+    <a href="{% url 'community:index' %}" class="btn">{% translate "Back to Facility" %}</a>
+</div>
+{% endblock %}

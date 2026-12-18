@@ -1,0 +1,14 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}503{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <p>{% translate "SYSTEM STATUS: Offline" %}</p>
+    <p>{% translate "Facility under maintenance." %}</p>
+    <p>{% translate "Error code: 503" %}</p>
+    <br>
+    <a href="{% url 'community:index' %}" class="btn">{% translate "Back to Facility" %}</a>
+</div>
+{% endblock %}
