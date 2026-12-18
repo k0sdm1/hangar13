@@ -9,6 +9,7 @@ urlpatterns = [
     path("logout/", views.logout_page, name="logout"),
     # Before the <str:username> catch-all, otherwise "language/" is swallowed by it
     path("language/", views.change_language, name="change_language"),
+    path("display-name/", views.change_display_name, name="change_display_name"),
     path("<str:username>/", views.user, name="other_user_page"),
     path("", views.me, name="my_user_page"),
 ]

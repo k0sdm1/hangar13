@@ -200,3 +200,19 @@ _WINTER_ENV_FLAGS = {
 WINTER_EVENT_OVERRIDE = _WINTER_ENV_FLAGS.get(
     os.getenv("HANGAR_WINTER_EVENT", "").strip().lower()
 )
+
+# Visible (display) names
+# ---------------------------------------------------------------------------
+# Users can change their visible name from the user page. The cooldown
+# between changes depends on the user's top group priority: the higher the
+# rank, the shorter the wait. Values are days, keyed by group priority; a
+# priority missing from the table falls back to the entry with the highest
+# priority at or below it (priorities above the table use the highest
+# entry). Keep the table monotonic: higher priority, fewer days.
+DISPLAY_NAME_COOLDOWN_DAYS = {
+    0: 30,  # Commoner: once a month
+    1: 14,
+    2: 7,
+    3: 3,
+    4: 1,  # top ranks: once a day
+}

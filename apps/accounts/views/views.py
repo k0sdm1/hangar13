@@ -1,15 +1,19 @@
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 
 from apps.accounts.forms import (
     CustomUserRegistrationForm,
     CustomUserLoginForm,
 )
 from apps.accounts.models import CustomUser
+from services.account.display_name import change_status
 
 
 def _role_info(user):
@@ -28,15 +32,19 @@ def _role_info(user):
 
 def _render_user_page(request, profile_user):
     is_owner = request.user.is_authenticated and request.user.pk == profile_user.pk
-    return render(
-        request,
-        "accounts/user_page.html",
-        {
-            "profile_user": profile_user,
-            "profile_user_group": _role_info(profile_user),
-            "is_owner": is_owner,
-        },
-    )
+    context = {
+        "profile_user": profile_user,
+        "profile_user_group": _role_info(profile_user),
+        "is_owner": is_owner,
+    }
+    if is_owner:
+        allowed, next_allowed, days = change_status(profile_user)
+        context["display_name_change"] = {
+            "allowed": allowed,
+            "next_allowed": next_allowed,
+            "cooldown_days": days,
+        }
+    return render(request, "accounts/user_page.html", context)
 
 
 @login_required
@@ -136,3 +144,42 @@ def change_language(request):
     ):
         next_url = "/"
     return redirect(next_url)
+
+
+@login_required
+def change_display_name(request):
+    """Change the visible (display) name. The cooldown between changes is
+    determined by the user's group priority — see
+    services.account.display_name."""
+    if request.method != "POST":
+        return redirect("my_user_page")
+
+    name = request.POST.get("display_name", "").strip()
+    allowed, next_allowed, days = change_status(request.user)
+
+    if not allowed:
+        messages.error(
+            request,
+            _(
+                "Your rank does not allow changing the visible name yet. "
+                "The next change is possible on %(date)s."
+            )
+            % {"date": timezone.localdate(next_allowed)},
+        )
+    elif not name:
+        messages.error(request, _("The visible name cannot be empty."))
+    elif len(name) > CustomUser._meta.get_field("display_name").max_length:
+        messages.error(request, _("The visible name is too long."))
+    elif (
+        CustomUser.objects.filter(display_name__iexact=name)
+        .exclude(pk=request.user.pk)
+        .exists()
+    ):
+        messages.error(request, _("This visible name is already taken."))
+    else:
+        request.user.display_name = name
+        request.user.display_name_changed_at = timezone.now()
+        request.user.save()
+        messages.success(request, _("The visible name has been updated."))
+
+    return redirect("my_user_page")

@@ -3,10 +3,14 @@ from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.context_processors import winter_event
+from apps.accounts.models import GroupMetadata
+from services.account.display_name import change_status, cooldown_days
 
 
 class LanguageSwitchTests(TestCase):
@@ -105,6 +109,99 @@ class UserPageTests(TestCase):
     def test_other_user_page_unknown_user_is_404(self):
         response = self.client.get(reverse("other_user_page", args=["ghost"]))
         self.assertEqual(response.status_code, 404)
+
+
+class DisplayNameTests(TestCase):
+    """The visible (display) name is changed from the user page. The
+    cooldown between changes depends on the user's group priority:
+    the higher the rank, the shorter the wait."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="namechanger",
+            email="namechanger@example.com",
+            password="test-pass-123",
+        )
+
+    def test_display_name_defaults_to_username(self):
+        self.assertEqual(self.user.display_name, "namechanger")
+        self.assertIsNone(self.user.display_name_changed_at)
+
+    def test_user_page_offers_display_name_form_to_owner(self):
+        self.client.login(username="namechanger", password="test-pass-123")
+        response = self.client.get(reverse("my_user_page"))
+        self.assertContains(response, 'name="display_name"')
+        get_user_model().objects.create_user(
+            username="onlooker",
+            email="onlooker@example.com",
+            password="test-pass-123",
+        )
+        response = self.client.get(reverse("other_user_page", args=["onlooker"]))
+        self.assertNotContains(response, 'name="display_name"')
+
+    def test_change_display_name_persists(self):
+        self.client.login(username="namechanger", password="test-pass-123")
+        response = self.client.post(
+            reverse("change_display_name"), {"display_name": "Hangar Captain"}
+        )
+        self.assertRedirects(response, reverse("my_user_page"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.display_name, "Hangar Captain")
+        self.assertIsNotNone(self.user.display_name_changed_at)
+        response = self.client.get(reverse("my_user_page"))
+        self.assertContains(response, "Hangar Captain")
+
+    def test_unrelated_save_keeps_display_name(self):
+        # Regression: save() used to reset display_name to username on
+        # every save (e.g. when the language was changed).
+        self.user.display_name = "Kept Name"
+        self.user.save()
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.display_name, "Kept Name")
+
+    def test_second_change_blocked_by_cooldown(self):
+        self.client.login(username="namechanger", password="test-pass-123")
+        self.client.post(reverse("change_display_name"), {"display_name": "First"})
+        self.client.post(reverse("change_display_name"), {"display_name": "Second"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.display_name, "First")
+
+    def test_change_allowed_after_cooldown_expires(self):
+        self.user.display_name = "First"
+        self.user.display_name_changed_at = timezone.now() - datetime.timedelta(days=31)
+        self.user.save()
+        self.client.login(username="namechanger", password="test-pass-123")
+        self.client.post(reverse("change_display_name"), {"display_name": "Second"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.display_name, "Second")
+
+    def test_empty_and_duplicate_names_rejected(self):
+        other = get_user_model().objects.create_user(
+            username="nametaker",
+            email="nametaker@example.com",
+            password="test-pass-123",
+        )
+        self.client.login(username="namechanger", password="test-pass-123")
+        self.client.post(reverse("change_display_name"), {"display_name": "   "})
+        self.client.post(
+            reverse("change_display_name"), {"display_name": other.display_name}
+        )
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.display_name, "namechanger")
+        self.assertIsNone(self.user.display_name_changed_at)
+
+    def test_higher_rank_shortens_cooldown(self):
+        group = Group.objects.create(name="Operator")
+        GroupMetadata.objects.create(group=group, is_special=True, priority=3)
+        self.user.groups.add(group)
+        self.user.display_name = "First"
+        self.user.display_name_changed_at = timezone.now() - datetime.timedelta(days=4)
+        self.user.save()
+        allowed, next_allowed, days = change_status(self.user)
+        # Commoner (priority 0) waits 30 days, Operator (priority 3) waits 3
+        self.assertEqual(days, 3)
+        self.assertTrue(allowed)
+        self.assertEqual(cooldown_days(0), 30)
 
 
 class WinterEventTests(TestCase):

@@ -63,6 +63,11 @@ class CustomUser(AbstractUser):
         verbose_name="Видимое имя пользователя",
         default="",
     )
+    display_name_changed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="Дата и время последней смены видимого имени",
+    )
 
     @property
     async def aget_group(self):  # async var
@@ -78,7 +83,10 @@ class CustomUser(AbstractUser):
     def save(self, *args, **kwargs):
 
         self.preferred_language = self.language
-        self.display_name = self.username
+        if not self.display_name:
+            # Initialize once; afterwards the visible name belongs to the
+            # user and must survive unrelated saves (language changes etc.).
+            self.display_name = self.username
 
         super().save(*args, **kwargs)
 

@@ -46,20 +46,20 @@ class UserViewSet(viewsets.ViewSet):
         Returns True if display name is available.
         """
         data = request.data
-        if "username" not in data:
+        if "display_name" not in data:
             return Response(
-                {"errors": True, "message": "No username in the payload"},
+                {"errors": True, "message": "No display name in the payload"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            username = str(data["username"])
+            display_name = str(data["display_name"])
             return Response(
                 {
                     "errors": False,
                     "message": "",
                     "data": {
                         "result": not CustomUser.objects.filter(
-                            username=username,
+                            display_name__iexact=display_name,
                         ).exists()
                     },
                 },

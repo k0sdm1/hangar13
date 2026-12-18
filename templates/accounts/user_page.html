@@ -23,10 +23,23 @@
         {% endif %}
     </p>
 
+    <!-- Terminal messages (e.g. visible name change results) -->
+    {% if messages %}
+    <ul class="sys-msg-list">
+        {% for message in messages %}
+        <li class="sys-msg sys-msg--{{ message.tags }}">
+            <span class="sys-dot"></span>
+            {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
     <!-- Hero: who is logged into this terminal -->
     <section class="row mb-4">
         <div class="col-12 text-center">
-            <h1 class="hero-title">{{ profile_user.username }}</h1>
+            {# The visible name is what other hangar residents see #}
+            <h1 class="hero-title">{{ profile_user.display_name }}</h1>
             {% if profile_user_group %}
             <span class="user-badge{% if profile_user_group.is_decorated %} user-badge--rank{{ profile_user_group.priority }}{% endif %}">
                 {{ profile_user_group.name }}
@@ -43,6 +56,10 @@
                 <div class="id-row">
                     <span class="id-label">{% translate "USER NAME" %}</span>
                     <span class="id-value">{{ profile_user.username }}</span>
+                </div>
+                <div class="id-row">
+                    <span class="id-label">{% translate "VISIBLE NAME" %}</span>
+                    <span class="id-value">{{ profile_user.display_name }}</span>
                 </div>
                 <div class="id-row">
                     <span class="id-label">{% translate "REGISTERED AT" %}</span>
@@ -101,6 +118,30 @@
                     {% translate "Winter decorations" %}:
                     {% if winter_event %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}
                 </button>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="feature-card h-100">
+                <h3 class="card-title">{% translate "VISIBLE NAME" %}</h3>
+                <p class="card-text">
+                    {% translate "The name other hangar residents see instead of your login name." %}
+                    {% translate "How often you may change it depends on your rank." %}
+                </p>
+                {% if display_name_change.allowed %}
+                <form method="post" action="{% url 'change_display_name' %}">
+                    {% csrf_token %}
+                    <input type="text" class="display-name-input" name="display_name"
+                           value="{{ profile_user.display_name }}" maxlength="24"
+                           autocomplete="off"
+                           placeholder="{% translate 'New visible name' %}">
+                    <button type="submit" class="btn">{% translate "Save" %}</button>
+                </form>
+                {% else %}
+                <p class="cooldown-note">
+                    {% blocktranslate %}Your rank allows changing the visible name every {{ display_name_change.cooldown_days }} day{{ display_name_change.cooldown_days|pluralize }}. The next change is possible on {{ display_name_change.next_allowed|date:"Y-m-d H:i" }}.{% endblocktranslate %}
+                </p>
+                {% endif %}
             </div>
         </div>
     </section>
@@ -242,6 +283,63 @@
     .lang-option-row .lang-check {
         margin-left: auto;
         color: var(--amber);
+    }
+
+    .display-name-input {
+        display: block;
+        width: 100%;
+        max-width: 340px;
+        margin-bottom: 0.4rem;
+        padding: 9px 12px;
+        font-size: 0.75rem;
+        color: #eee;
+        background: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        outline: none;
+    }
+
+    .display-name-input:focus {
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.25);
+    }
+
+    .cooldown-note {
+        font-size: 0.7rem;
+        line-height: 1.8;
+        color: var(--rust-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-msg-list {
+        list-style: none;
+        margin: 0 0 1.5rem;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sys-msg {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 8px 12px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: 2px solid var(--metal-shadow);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .sys-msg--success {
+        color: var(--neon-green);
+        border-color: rgba(57, 255, 20, 0.45);
+    }
+
+    .sys-msg--error {
+        color: var(--rust-light);
+        border-color: rgba(140, 90, 60, 0.75);
     }
 
     @media (max-width: 576px) {
