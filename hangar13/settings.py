@@ -57,6 +57,8 @@ CSRF_COOKIE_SECURE = True
 # Application definition
 
 INSTALLED_APPS = [
+    # grappelli must come before django.contrib.admin to override its templates
+    "grappelli",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -107,6 +109,10 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "hangar13.wsgi.application"
+
+
+# Grappelli (admin skin)
+GRAPPELLI_ADMIN_TITLE = "Hangar 13 administration"
 
 
 # Database

@@ -32,6 +32,7 @@ router.register(
 
 urlpatterns = [
     path("api/v1/", include(router.urls), name="hangar_api"),
+    path("grappelli/", include("grappelli.urls")),
     path("admin/", admin.site.urls),
     path("user/", include("accounts.urls")),
     path("community/", include("community.urls")),
