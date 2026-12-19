@@ -66,6 +66,9 @@
                 {% translate "INITIALIZE" %}
             </button>
         </div>
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="{% url 'password_reset' %}" style="color: var(--metal-grey); font-size: 0.8rem;">{% translate "Forgot your password?" %}</a>
+        </div>
         <div style="margin-top: 2rem; text-align: center;">
         {% translate "Ещё нет аккаунта?" %} <a href="{% url 'register' %}" style="color: var(--amber);">{% translate "Зарегистрироваться" %}</a>
         </div>

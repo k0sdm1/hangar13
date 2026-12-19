@@ -170,6 +170,9 @@ USE_I18N = True
 
 USE_TZ = True
 
+# Project-level translation catalogs (templates/ and apps/ share one locale).
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
@@ -179,12 +182,29 @@ STATIC_URL = "static/"
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+#
+# Password reset links are delivered by email. Configure a real SMTP
+# provider through the environment (.env); without EMAIL_HOST the console
+# backend is used instead, which prints outgoing mail (including the reset
+# link) to the server console — enough for local development.
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+_EMAIL_USE_TLS_FLAGS = {"0": False, "off": False, "no": False, "false": False}
+
+EMAIL_HOST = os.getenv("EMAIL_HOST", "").strip()
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = (
+        os.getenv("EMAIL_USE_TLS", "1").strip().lower() not in _EMAIL_USE_TLS_FLAGS
+    )
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL", "Hangar 13 <noreply@pessimist.serveminecraft.net>"
+)
 
 # Seasonal events
 # ---------------------------------------------------------------------------

@@ -1,6 +1,8 @@
 from django import forms
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.contrib.auth.forms import PasswordResetForm
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import CustomUser
@@ -86,3 +88,37 @@ class CustomUserLoginForm(forms.Form):
                 raise forms.ValidationError(_("Неверное имя пользователя или пароль."))
 
         return cleaned_data
+
+
+class LocalizedPasswordResetForm(PasswordResetForm):
+    """Password reset form that renders the email (subject and body) in
+    each recipient's own saved language instead of the request language."""
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        language = getattr(context.get("user"), "language", None)
+        if language:
+            with translation.override(language):
+                return super().send_mail(
+                    subject_template_name,
+                    email_template_name,
+                    context,
+                    from_email,
+                    to_email,
+                    html_email_template_name=html_email_template_name,
+                )
+        return super().send_mail(
+            subject_template_name,
+            email_template_name,
+            context,
+            from_email,
+            to_email,
+            html_email_template_name=html_email_template_name,
+        )

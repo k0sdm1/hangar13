@@ -212,6 +212,11 @@
             color: var(--amber);
             cursor:default;
         }
+        /* The H flickers on its own slower cycle: it stays visible when
+           dark, just unlit, so the logo sometimes reads "angar-13". */
+        .logo-h {
+            animation: logo-h-flicker 7s infinite;
+        }
         h1 {
             text-align: center;
             color: var(--amber);
@@ -310,6 +315,31 @@
             20%, 24%, 55% {
                 text-shadow: none;
                 opacity: 0.4;
+            }
+        }
+
+        /* Independent cycle for the logo's H: dark phases keep the letter
+           visible (no glow, dimmed) instead of switching it off. */
+        @keyframes logo-h-flicker {
+            0%, 34%, 44%, 100% {
+                text-shadow:
+                    2px 2px 0px #000,
+                    0 0 10px var(--amber);
+                opacity: 1;
+            }
+            36%, 42% {
+                text-shadow: none;
+                opacity: 0.55;
+            }
+            70%, 78% {
+                text-shadow: none;
+                opacity: 0.55;
+            }
+            72% {
+                text-shadow:
+                    2px 2px 0px #000,
+                    0 0 10px var(--amber);
+                opacity: 1;
             }
         }
 
@@ -566,6 +596,9 @@
                 animation: none;
             }
             h1 {
+                animation: none;
+            }
+            .logo-h {
                 animation: none;
             }
             .review-alert,
@@ -999,7 +1032,7 @@
         <div class="header-icicles" id="headerIcicles" aria-hidden="true"></div>
         {% endif %}
         <a href="{% url 'community:index' %}" style="text-decoration: none;">
-        <h1 class="logo">hangar-13
+        <h1 class="logo"><span class="logo-h">h</span>angar-13
         </h1>
         </a>
         <ul class="nav-list">

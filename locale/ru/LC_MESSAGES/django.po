@@ -1,0 +1,1137 @@
+# Russian translations for Hangar 13.
+# This file is distributed under the same license as the PACKAGE package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 04:31+0300\n"
+"PO-Revision-Date: 2026-12-19 04:05+0300\n"
+"Last-Translator: \n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: .\apps\accounts\forms.py:13 .\apps\accounts\forms.py:67
+msgid "Имя пользователя"
+msgstr "Имя пользователя"
+
+#: .\apps\accounts\forms.py:23 .\apps\accounts\forms.py:71
+msgid "Пароль"
+msgstr "Пароль"
+
+#: .\apps\accounts\forms.py:28
+msgid "Повторите пароль"
+msgstr "Повторите пароль"
+
+#: .\apps\accounts\forms.py:33
+msgid "Язык пользователя"
+msgstr "Язык пользователя"
+
+#: .\apps\accounts\forms.py:45
+msgid "Пароли не совпадают"
+msgstr "Пароли не совпадают"
+
+#: .\apps\accounts\forms.py:52
+msgid "Пользователь с таким именем уже зарегистрирован."
+msgstr "Пользователь с таким именем уже зарегистрирован."
+
+#: .\apps\accounts\forms.py:60
+msgid "Пользователь с таким email уже зарегистрирован."
+msgstr "Пользователь с таким email уже зарегистрирован."
+
+#: .\apps\accounts\forms.py:88
+msgid "Неверное имя пользователя или пароль."
+msgstr "Неверное имя пользователя или пароль."
+
+#: .\apps\accounts\views\views.py:167
+#, python-format
+msgid ""
+"Your rank does not allow changing the visible name yet. The next change is "
+"possible on %(date)s."
+msgstr ""
+"Ваш ранг пока не позволяет менять отображаемое имя. Следующее изменение "
+"возможно %(date)s."
+
+#: .\apps\accounts\views\views.py:173
+msgid "The visible name cannot be empty."
+msgstr "Отображаемое имя не может быть пустым."
+
+#: .\apps\accounts\views\views.py:175
+msgid "The visible name is too long."
+msgstr "Отображаемое имя слишком длинное."
+
+#: .\apps\accounts\views\views.py:181
+msgid "This visible name is already taken."
+msgstr "Это отображаемое имя уже занято."
+
+#: .\apps\accounts\views\views.py:186
+msgid "The visible name has been updated."
+msgstr "Отображаемое имя обновлено."
+
+#: .\apps\community\forms.py:24
+msgid "Minecraft username"
+msgstr "Никнейм в Minecraft"
+
+#: .\apps\community\forms.py:27
+msgid ""
+"The exact name you will play from — this is what goes into the whitelist."
+msgstr ""
+"Точный никнейм, с которого вы будете играть — именно он попадёт в белый "
+"список."
+
+#: .\apps\community\forms.py:33
+msgid "Essay"
+msgstr "Эссе"
+
+#: .\apps\community\forms.py:35
+msgid "At least 300 words. Convince the wardens that you are worthy."
+msgstr "Не менее 300 слов. Убедите стражей, что вы этого достойны."
+
+#: .\apps\community\forms.py:47
+msgid ""
+"A Minecraft username is 3-16 characters long and may contain only letters, "
+"digits and underscore."
+msgstr ""
+"Никнейм в Minecraft длиной 3-16 символов может содержать только буквы, цифры "
+"и подчёркивание."
+
+#: .\apps\community\forms.py:59
+#, python-format
+msgid ""
+"The essay must contain at least %(required)s words; yours has %(given)s. The "
+"wardens expect a full story."
+msgstr ""
+"Эссе должно содержать не менее %(required)s слов; в вашем — %(given)s. "
+"Стражи ждут полную историю."
+
+#: .\apps\community\views\views.py:176
+msgid ""
+"You are already an accepted member of the server — the gate is open for you."
+msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
+
+#: .\apps\community\views\views.py:185
+msgid ""
+"Your application is still under review. Wait for the verdict before "
+"submitting another essay."
+msgstr ""
+"Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
+"новое эссе."
+
+#: .\apps\community\views\views.py:194
+msgid ""
+"Before the essay: read the community rules and accept them. The wardens "
+"expect agreement before words."
+msgstr ""
+"Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
+"прежде, чем слов."
+
+#: .\apps\community\views\views.py:212
+msgid ""
+"Application received. The wardens will consider your essay; the verdict "
+"arrives as a change of your role."
+msgstr ""
+"Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
+"вашей роли."
+
+#: .\apps\community\views\views.py:240
+msgid "Unknown review action."
+msgstr "Неизвестное действие проверки."
+
+#: .\apps\community\views\views.py:250
+msgid "This essay is not pending anymore — it has already been reviewed."
+msgstr "Это эссе больше не на рассмотрении — его уже проверили."
+
+#: .\apps\community\views\views.py:262
+#, python-format
+msgid "Essay #%s accepted. The candidate joins the server."
+msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
+
+#: .\apps\community\views\views.py:267
+#, python-format
+msgid "Essay #%s rejected. The candidate may try again."
+msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
+
+#: .\templates\400.html:8 .\templates\403.html:8 .\templates\404.html:8
+msgid "SYSTEM STATUS: Warning"
+msgstr "СТАТУС СИСТЕМЫ: Предупреждение"
+
+#: .\templates\400.html:9
+msgid "Malformed transmission."
+msgstr "Некорректная передача."
+
+#: .\templates\400.html:10
+msgid "Error code: 400"
+msgstr "Код ошибки: 400"
+
+#: .\templates\400.html:12 .\templates\403.html:12 .\templates\404.html:12
+#: .\templates\500.html:12 .\templates\503.html:12
+msgid "Back to Facility"
+msgstr "Вернуться на объект"
+
+#: .\templates\403.html:9
+msgid "Access denied. Clearance insufficient."
+msgstr "Доступ запрещён. Уровня допуска недостаточно."
+
+#: .\templates\403.html:10
+msgid "Error code: 403"
+msgstr "Код ошибки: 403"
+
+#: .\templates\404.html:9
+msgid "Material unavailable."
+msgstr "Материал недоступен."
+
+#: .\templates\404.html:10
+msgid "Error code: 404"
+msgstr "Код ошибки: 404"
+
+#: .\templates\500.html:8
+msgid "SYSTEM STATUS: Critical"
+msgstr "СТАТУС СИСТЕМЫ: Критический"
+
+#: .\templates\500.html:9
+msgid "Facility systems malfunction."
+msgstr "Системы объекта дают сбой."
+
+#: .\templates\500.html:10
+msgid "Error code: 500"
+msgstr "Код ошибки: 500"
+
+#: .\templates\503.html:8
+msgid "SYSTEM STATUS: Offline"
+msgstr "СТАТУС СИСТЕМЫ: Не в сети"
+
+#: .\templates\503.html:9
+msgid "Facility under maintenance."
+msgstr "Объект на техническом обслуживании."
+
+#: .\templates\503.html:10
+msgid "Error code: 503"
+msgstr "Код ошибки: 503"
+
+#: .\templates\accounts\login.html:6
+msgid "Логин"
+msgstr "Логин"
+
+#: .\templates\accounts\login.html:15
+msgid "SYSTEM STATUS: Log in"
+msgstr "СТАТУС СИСТЕМЫ: Вход"
+
+#: .\templates\accounts\login.html:17
+msgid "Material is being authenticated."
+msgstr "Материал проходит аутентификацию."
+
+#: .\templates\accounts\login.html:66
+#: .\templates\accounts\registration.html:103
+msgid "INITIALIZE"
+msgstr "ИНИЦИАЛИЗИРОВАТЬ"
+
+#: .\templates\accounts\login.html:70
+msgid "Forgot your password?"
+msgstr "Забыли пароль?"
+
+#: .\templates\accounts\login.html:73
+msgid "Ещё нет аккаунта?"
+msgstr "Ещё нет аккаунта?"
+
+#: .\templates\accounts\login.html:73
+msgid "Зарегистрироваться"
+msgstr "Зарегистрироваться"
+
+#: .\templates\accounts\password_reset_complete.html:6
+msgid "Password reset complete"
+msgstr "Восстановление пароля завершено"
+
+#: .\templates\accounts\password_reset_complete.html:13
+msgid "SYSTEM STATUS: Access restored"
+msgstr "СТАТУС СИСТЕМЫ: Доступ восстановлен"
+
+#: .\templates\accounts\password_reset_complete.html:15
+msgid "Your password has been changed. You can log in with the new password."
+msgstr "Пароль изменён. Теперь можно войти с новым паролем."
+
+#: .\templates\accounts\password_reset_complete.html:19
+#: .\templates\blank.html:1101 .\templates\community\index.html:75
+msgid "Log in"
+msgstr "Войти"
+
+#: .\templates\accounts\password_reset_confirm.html:7
+msgid "Enter new password"
+msgstr "Новый пароль"
+
+#: .\templates\accounts\password_reset_confirm.html:9
+msgid "Password reset unsuccessful"
+msgstr "Не удалось восстановить пароль"
+
+#: .\templates\accounts\password_reset_confirm.html:18
+msgid "SYSTEM STATUS: New password"
+msgstr "СТАТУС СИСТЕМЫ: Новый пароль"
+
+#: .\templates\accounts\password_reset_confirm.html:20
+msgid "Choose a new password for your account."
+msgstr "Выберите новый пароль для вашей учётной записи."
+
+#: .\templates\accounts\password_reset_confirm.html:60
+msgid "SET PASSWORD"
+msgstr "УСТАНОВИТЬ ПАРОЛЬ"
+
+#: .\templates\accounts\password_reset_confirm.html:65
+msgid "SYSTEM STATUS: Link rejected"
+msgstr "СТАТУС СИСТЕМЫ: Ссылка отклонена"
+
+#: .\templates\accounts\password_reset_confirm.html:67
+msgid "This password reset link is invalid or has already been used."
+msgstr "Ссылка для восстановления пароля недействительна или уже была использована."
+
+#: .\templates\accounts\password_reset_confirm.html:71
+msgid "Request a new link"
+msgstr "Запросить новую ссылку"
+
+#: .\templates\accounts\password_reset_done.html:6
+msgid "Password reset sent"
+msgstr "Ссылка отправлена"
+
+#: .\templates\accounts\password_reset_done.html:13
+msgid "SYSTEM STATUS: Transmission sent"
+msgstr "СТАТУС СИСТЕМЫ: Передача отправлена"
+
+#: .\templates\accounts\password_reset_done.html:15
+msgid "If an account with that email exists, a restore link is on its way."
+msgstr "Если учётная запись с таким email существует, ссылка для восстановления уже в пути."
+
+#: .\templates\accounts\password_reset_done.html:18
+msgid "Check your inbox (and the spam folder). The link works only once."
+msgstr "Проверьте почту (включая папку «Спам»). Ссылка действует только один раз."
+
+#: .\templates\accounts\password_reset_done.html:22
+#: .\templates\accounts\password_reset_form.html:49
+msgid "Back to login"
+msgstr "Вернуться ко входу"
+
+#: .\templates\accounts\password_reset_email.txt:1
+msgid "Hello from Hangar 13."
+msgstr "Здравствуйте из Hangar 13."
+
+#: .\templates\accounts\password_reset_email.txt:3
+#, python-format
+msgid ""
+"A password reset was requested for this address (%(email)s). Follow the link "
+"below to choose a new password:"
+msgstr ""
+"Для этого адреса (%(email)s) запрошено восстановление пароля. Перейдите по "
+"ссылке ниже, чтобы выбрать новый пароль:"
+
+#: .\templates\accounts\password_reset_email.txt:7
+msgid "The link works only once."
+msgstr "Ссылка действует только один раз."
+
+#: .\templates\accounts\password_reset_email.txt:9
+msgid ""
+"If you did not request a reset, no action is needed — your password stays "
+"the same."
+msgstr ""
+"Если вы не запрашивали сброс пароля, ничего делать не нужно — пароль "
+"останется прежним."
+
+#: .\templates\accounts\password_reset_email.txt:11
+msgid "— The Hangar 13 administration"
+msgstr "— Администрация Hangar 13"
+
+#: .\templates\accounts\password_reset_form.html:6
+msgid "Password reset"
+msgstr "Восстановление пароля"
+
+#: .\templates\accounts\password_reset_form.html:13
+msgid "SYSTEM STATUS: Password reset"
+msgstr "СТАТУС СИСТЕМЫ: Восстановление пароля"
+
+#: .\templates\accounts\password_reset_form.html:15
+msgid ""
+"Enter the email tied to your account and a restore link will be sent to it."
+msgstr ""
+"Укажите email, привязанный к вашей учётной записи, и ссылка для "
+"восстановления будет отправлена на него."
+
+#: .\templates\accounts\password_reset_form.html:45
+msgid "SEND LINK"
+msgstr "ОТПРАВИТЬ ССЫЛКУ"
+
+#: .\templates\accounts\password_reset_subject.txt:1
+msgid "Hangar 13 password reset"
+msgstr "Восстановление пароля Hangar 13"
+
+#: .\templates\accounts\registration.html:6
+msgid "Регистрация"
+msgstr "Регистрация"
+
+#: .\templates\accounts\registration.html:15
+msgid "SYSTEM STATUS: Registration"
+msgstr "СТАТУС СИСТЕМЫ: Регистрация"
+
+#: .\templates\accounts\registration.html:17
+msgid "Material is being  created."
+msgstr "Материал создаётся."
+
+#: .\templates\accounts\registration.html:107
+msgid "Уже есть аккаунт?"
+msgstr "Уже есть аккаунт?"
+
+#: .\templates\accounts\registration.html:107
+msgid "Войти"
+msgstr "Войти"
+
+#: .\templates\accounts\user_page.html:18 .\templates\community\index.html:22
+#: .\templates\community\members.html:12 .\templates\community\rules.html:23
+#: .\templates\community\server.html:23
+#: .\templates\community\server_entrance.html:13
+#: .\templates\community\server_review.html:21
+msgid "SYSTEM STATUS: ONLINE"
+msgstr "СТАТУС СИСТЕМЫ: В СЕТИ"
+
+#: .\templates\accounts\user_page.html:20
+msgid "PROFILE TERMINAL"
+msgstr "ТЕРМИНАЛ ПРОФИЛЯ"
+
+#: .\templates\accounts\user_page.html:22
+msgid "REMOTE OPERATOR"
+msgstr "УДАЛЁННЫЙ ОПЕРАТОР"
+
+#: .\templates\accounts\user_page.html:54
+msgid "// IDENTITY RECORD"
+msgstr "// ДОСЬЕ ЛИЧНОСТИ"
+
+#: .\templates\accounts\user_page.html:56
+msgid "USER NAME"
+msgstr "ИМЯ ПОЛЬЗОВАТЕЛЯ"
+
+#: .\templates\accounts\user_page.html:58
+#: .\templates\accounts\user_page.html:118
+msgid "VISIBLE NAME"
+msgstr "ОТОБРАЖАЕМОЕ ИМЯ"
+
+#: .\templates\accounts\user_page.html:60
+msgid "REGISTERED AT"
+msgstr "ДАТА РЕГИСТРАЦИИ"
+
+#: .\templates\accounts\user_page.html:63
+msgid "EMAIL"
+msgstr "EMAIL"
+
+#: .\templates\accounts\user_page.html:74
+msgid "// SETTINGS"
+msgstr "// НАСТРОЙКИ"
+
+#: .\templates\accounts\user_page.html:79
+msgid "LANGUAGE"
+msgstr "ЯЗЫК"
+
+#: .\templates\accounts\user_page.html:81
+msgid "Pick the language of this facility."
+msgstr "Выберите язык этого объекта."
+
+#: .\templates\accounts\user_page.html:95
+#: .\templates\accounts\user_page.html:130
+msgid "Save"
+msgstr "Сохранить"
+
+#: .\templates\accounts\user_page.html:102
+msgid "WINTER DECORATIONS"
+msgstr "ЗИМНЕЕ ОФОРМЛЕНИЕ"
+
+#: .\templates\accounts\user_page.html:104
+msgid "Toggle the seasonal hangar decorations for yourself."
+msgstr "Переключить сезонное оформление ангара для себя."
+
+#: .\templates\accounts\user_page.html:109
+msgid "Toggle the winter decorations for yourself"
+msgstr "Переключить зимнее оформление для себя"
+
+#: .\templates\accounts\user_page.html:110
+msgid "Winter decorations"
+msgstr "Зимнее оформление"
+
+#: .\templates\accounts\user_page.html:111
+msgid "On"
+msgstr "Вкл"
+
+#: .\templates\accounts\user_page.html:111
+msgid "Off"
+msgstr "Выкл"
+
+#: .\templates\accounts\user_page.html:120
+msgid "The name other hangar residents see instead of your login name."
+msgstr "Имя, которое другие жители ангара видят вместо вашего логина."
+
+#: .\templates\accounts\user_page.html:121
+msgid "How often you may change it depends on your rank."
+msgstr "Как часто вы можете его менять, зависит от вашего ранга."
+
+#: .\templates\accounts\user_page.html:129
+msgid "New visible name"
+msgstr "Новое отображаемое имя"
+
+#: .\templates\accounts\user_page.html:134
+#, python-format
+msgid ""
+"Your rank allows changing the visible name every "
+"%(display_name_change.cooldown_days)s "
+"day%(display_name_change.cooldown_days|pluralize)s. The next change is "
+"possible on %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
+msgstr ""
+"Ваш ранг позволяет менять отображаемое имя каждые "
+"%(display_name_change.cooldown_days)s "
+"день%(display_name_change.cooldown_days|pluralize)s. Следующее изменение "
+"возможно %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
+
+#: .\templates\blank.html:1057
+msgid "facility"
+msgstr "объект"
+
+#: .\templates\blank.html:1059
+msgid "home"
+msgstr "главная"
+
+#: .\templates\blank.html:1061
+msgid "my profile"
+msgstr "мой профиль"
+
+#: .\templates\blank.html:1063
+msgid "rules"
+msgstr "правила"
+
+#: .\templates\blank.html:1067
+msgid "community"
+msgstr "сообщество"
+
+#: .\templates\blank.html:1069
+msgid "members"
+msgstr "участники"
+
+#: .\templates\blank.html:1073
+msgid "gtnh"
+msgstr "gtnh"
+
+#: .\templates\blank.html:1075
+msgid "server"
+msgstr "сервер"
+
+#: .\templates\blank.html:1078
+msgid "review"
+msgstr "проверка"
+
+#: .\templates\blank.html:1084
+msgid "support"
+msgstr "поддержка"
+
+#: .\templates\blank.html:1086
+msgid "contact"
+msgstr "связаться"
+
+#: .\templates\blank.html:1087
+msgid "donate"
+msgstr "пожертвовать"
+
+#: .\templates\blank.html:1101 .\templates\community\index.html:76
+msgid "Register"
+msgstr "Зарегистрироваться"
+
+#: .\templates\blank.html:1110
+msgid "Open my profile page"
+msgstr "Открыть страницу моего профиля"
+
+#: .\templates\blank.html:1116
+msgid "Log Out"
+msgstr "Выйти"
+
+#: .\templates\blank.html:1134
+msgid "pending essays await the warden's verdict"
+msgstr "эссе ожидают вердикта стражи"
+
+#: .\templates\blank.html:1136
+msgid "go to review"
+msgstr "перейти к проверке"
+
+#: .\templates\community\index.html:14
+msgid ""
+"You are not worthy. You refused the community rules — the gate stays closed "
+"for you."
+msgstr ""
+"Вы не достойны. Вы отказались от правил сообщества — шлюз для вас закрыт."
+
+#: .\templates\community\index.html:24
+msgid "TRANSMISSION SOURCE: BR1GHTP3SSIMIST"
+msgstr "ИСТОЧНИК ПЕРЕДАЧИ: BR1GHTP3SSIMIST"
+
+#: .\templates\community\index.html:32
+msgid "Welcome,"
+msgstr "Добро пожаловать,"
+
+#: .\templates\community\index.html:32
+msgid "You have entered the community hangar."
+msgstr "Вы вошли в ангар сообщества."
+
+#: .\templates\community\index.html:40
+msgid "// WHAT IS THIS PLACE"
+msgstr "// ЧТО ЭТО ЗА МЕСТО"
+
+#: .\templates\community\index.html:42
+msgid ""
+"Hangar 13 is a community hub built around the YouTube channel "
+"Br1ghtP3ssimist. It is the place where viewers gather: to follow the "
+"channel, discuss what happens in it, and get their hands on the tools and "
+"features the author provides."
+msgstr ""
+"Hangar 13 — это сообщество вокруг YouTube-канала Br1ghtP3ssimist. Это место, "
+"где собираются зрители: следить за каналом, обсуждать происходящее в нём и "
+"получать доступ к инструментам и функциям, которые предоставляет автор."
+
+#: .\templates\community\index.html:45
+msgid ""
+"Some of these facilities are already operational, some are still under "
+"construction. Access may appear, change or disappear without prior notice — "
+"that is how it works around here."
+msgstr ""
+"Некоторые из этих объектов уже работают, некоторые ещё строятся. Доступ "
+"может появляться, меняться или исчезать без предупреждения — так здесь всё "
+"устроено."
+
+#: .\templates\community\index.html:50
+msgid "THE CHANNEL"
+msgstr "КАНАЛ"
+
+#: .\templates\community\index.html:52
+msgid ""
+"Video content by Br1ghtP3ssimist. The main signal this hangar is tuned to."
+msgstr ""
+"Видеоконтент от Br1ghtP3ssimist. Главная частота, на которую настроен этот "
+"ангар."
+
+#: .\templates\community\index.html:56
+msgid "Open YouTube"
+msgstr "Открыть YouTube"
+
+#: .\templates\community\index.html:65
+msgid "// ACCESS POINTS"
+msgstr "// ТОЧКИ ДОСТУПА"
+
+#: .\templates\community\index.html:70
+msgid "PROFILE"
+msgstr "ПРОФИЛЬ"
+
+#: .\templates\community\index.html:72
+msgid ""
+"Get your own identity inside the hangar, or log in with the one you already "
+"carry."
+msgstr ""
+"Получите собственную личность внутри ангара или войдите с той, что у вас уже "
+"есть."
+
+#: .\templates\community\index.html:83
+msgid "TRADING BAY"
+msgstr "ТОРГОВЫЙ ОТСЕК"
+
+#: .\templates\community\index.html:85
+msgid ""
+"Current buy and sell prices for the trading floor. Read the market before "
+"you trade."
+msgstr ""
+"Текущие цены покупки и продажи торговой площадки. Изучите рынок, прежде чем "
+"торговать."
+
+#: .\templates\community\index.html:89
+msgid "Open pricelist"
+msgstr "Открыть прайс-лист"
+
+#: .\templates\community\index.html:97
+msgid "OPEN API"
+msgstr "OPEN API"
+
+#: .\templates\community\index.html:99
+msgid ""
+"The hangar answers to machines too. Browse the public API endpoints and "
+"build your own tools."
+msgstr ""
+"Ангар отвечает и машинам. Просматривайте публичные эндпоинты API и "
+"создавайте собственные инструменты."
+
+#: .\templates\community\index.html:102
+msgid "Browse API"
+msgstr "Просмотреть API"
+
+#: .\templates\community\index.html:109
+msgid "VOTE & MAIL"
+msgstr "ГОЛОСОВАНИЕ И ПОЧТА"
+
+#: .\templates\community\index.html:111
+msgid ""
+"Under construction. The voting panel and the mail terminal will be online "
+"soon."
+msgstr "Строится. Панель голосования и почтовый терминал скоро заработают."
+
+#: .\templates\community\index.html:114
+msgid "Coming soon"
+msgstr "Скоро"
+
+#: .\templates\community\index.html:123
+msgid ""
+"Hangar 13 — a side project built by Br1ghtP3ssimist. No signals were "
+"intercepted during the making of this page."
+msgstr ""
+"Hangar 13 — побочный проект, созданный Br1ghtP3ssimist. Ни один сигнал не "
+"был перехвачен при создании этой страницы."
+
+#: .\templates\community\members.html:14
+msgid "COMMUNITY ROSTER"
+msgstr "СОСТАВ СООБЩЕСТВА"
+
+#: .\templates\community\members.html:20
+msgid "MEMBERS"
+msgstr "УЧАСТНИКИ"
+
+#: .\templates\community\members.html:22
+msgid "Every resident of the hangar, from the first to the newest arrival."
+msgstr "Каждый житель ангара — от первого до последнего прибывшего."
+
+#: .\templates\community\members.html:34
+msgid "Search by name"
+msgstr "Поиск по имени"
+
+#: .\templates\community\members.html:38
+msgid "name or visible name..."
+msgstr "имя или отображаемое имя..."
+
+#: .\templates\community\members.html:42
+msgid "Group"
+msgstr "Группа"
+
+#: .\templates\community\members.html:45
+msgid "All groups"
+msgstr "Все группы"
+
+#: .\templates\community\members.html:55
+msgid "SCAN"
+msgstr "СКАНИРОВАТЬ"
+
+#: .\templates\community\members.html:66
+msgid "// THE ROSTER"
+msgstr "// СОСТАВ"
+
+#: .\templates\community\members.html:68
+msgid "signal count"
+msgstr "сигналов"
+
+#: .\templates\community\members.html:79
+msgid "Open the member page"
+msgstr "Открыть страницу участника"
+
+#: .\templates\community\members.html:91
+msgid "in the community"
+msgstr "в сообществе"
+
+#: .\templates\community\members.html:93
+msgid "registered"
+msgstr "зарегистрирован"
+
+#: .\templates\community\members.html:100
+msgid "NO MEMBERS FOUND"
+msgstr "УЧАСТНИКИ НЕ НАЙДЕНЫ"
+
+#: .\templates\community\members.html:102
+msgid "The scanners came back empty. Try a different name or group."
+msgstr "Сканеры ничего не нашли. Попробуйте другое имя или группу."
+
+#: .\templates\community\members.html:111
+msgid "Roster pages"
+msgstr "Страницы состава"
+
+#: .\templates\community\members.html:115
+msgid "PREV"
+msgstr "НАЗАД"
+
+#: .\templates\community\members.html:119
+msgid "PAGE"
+msgstr "СТРАНИЦА"
+
+#: .\templates\community\members.html:124
+msgid "NEXT"
+msgstr "ДАЛЕЕ"
+
+#: .\templates\community\members.html:132
+msgid "The roster lists members from oldest to newest."
+msgstr "Состав выводит участников от старых к новым."
+
+#: .\templates\community\rules.html:25
+msgid "GATE: RULES & AGREEMENT"
+msgstr "ШЛЮЗ: ПРАВИЛА И СОГЛАСИЕ"
+
+#: .\templates\community\rules.html:31
+msgid "THE RULES"
+msgstr "ПРАВИЛА"
+
+#: .\templates\community\rules.html:33
+msgid ""
+"Read them. Understand them. Then accept — only an accepted candidate may "
+"submit an essay."
+msgstr ""
+"Прочитайте. Поймите. Затем примите — только принявший может отправить эссе."
+
+#: .\templates\community\rules.html:42
+msgid "// COMMUNITY RULES"
+msgstr "// ПРАВИЛА СООБЩЕСТВА"
+
+#: .\templates\community\rules.html:50
+msgid "Respect the crew."
+msgstr "Уважайте экипаж."
+
+#: .\templates\community\rules.html:51
+msgid ""
+"No harassment, insults, hate speech or personal attacks. Disagreements are "
+"allowed; toxicity is not."
+msgstr ""
+"Никаких травли, оскорблений, язык вражды или личных нападок. Несогласие "
+"допустимо; токсичность — нет."
+
+#: .\templates\community\rules.html:54
+msgid "No griefing or raiding."
+msgstr "Запрещены грифинг и рейды."
+
+#: .\templates\community\rules.html:55
+msgid ""
+"Do not destroy, steal from or otherwise sabotage other players or their "
+"builds. The hangar stands together."
+msgstr ""
+"Не разрушайте, не воровите и не саботируйте других игроков или их постройки. "
+"Ангар держится вместе."
+
+#: .\templates\community\rules.html:58
+msgid "Play fair."
+msgstr "Играйте честно."
+
+#: .\templates\community\rules.html:59
+msgid ""
+"No cheating: no X-ray, no hacks, no unauthorized modifications, no "
+"exploiting bugs. Found one? Report it instead of using it."
+msgstr ""
+"Никакого читерства: без X-Ray, без читов, без несанкционированных "
+"модификаций, без использования багов. Нашли баг? Сообщите о нём, а не "
+"используйте."
+
+#: .\templates\community\rules.html:62
+msgid "One honest application."
+msgstr "Одна честная заявка."
+
+#: .\templates\community\rules.html:63
+msgid ""
+"One application at a time, written in your own words. The wardens read every "
+"essay — an honest short story beats a fabricated epic."
+msgstr ""
+"Одна заявка за раз, написанная вашими словами. Стражи читают каждое эссе — "
+"честный короткий рассказ сильнее выдуманного эпоса."
+
+#: .\templates\community\rules.html:66
+msgid "The wardens' word is law."
+msgstr "Слово стражей — закон."
+
+#: .\templates\community\rules.html:67
+msgid ""
+"Their verdicts are final. Arguing with them changes nothing; a better essay "
+"changes everything."
+msgstr ""
+"Их вердикты окончательны. Споры с ними ничего не меняют; лучшее эссе меняет "
+"всё."
+
+#: .\templates\community\rules.html:70
+msgid "Keep the hangar clean."
+msgstr "Держите ангар в чистоте."
+
+#: .\templates\community\rules.html:71
+msgid ""
+"No spam, no NSFW content, no advertising. This is a community hub, not a "
+"billboard."
+msgstr ""
+"Никакого спама, NSFW-контента или рекламы. Это сообщество, а не рекламный "
+"щит."
+
+#: .\templates\community\rules.html:82
+msgid "// THE AGREEMENT"
+msgstr "// СОГЛАСИЕ"
+
+#: .\templates\community\rules.html:86
+msgid ""
+"You have accepted the rules for your current application. The essay form "
+"awaits."
+msgstr "Вы приняли правила для текущей заявки. Форма эссе ожидает."
+
+#: .\templates\community\rules.html:89
+msgid "CONTINUE TO THE APPLICATION"
+msgstr "ПЕРЕЙТИ К ЗАЯВКЕ"
+
+#: .\templates\community\rules.html:93
+msgid ""
+"Accepting the rules opens the essay form. Refusing returns you to the "
+"community — the wardens will not wait for you."
+msgstr ""
+"Принятие правил открывает форму эссе. Отказ возвращает вас в сообщество — "
+"стражи вас не дождутся."
+
+#: .\templates\community\rules.html:98
+msgid "I ACCEPT THE RULES"
+msgstr "Я ПРИНИМАЮ ПРАВИЛА"
+
+#: .\templates\community\rules.html:101
+msgid "I DO NOT ACCEPT"
+msgstr "Я НЕ ПРИНИМАЮ"
+
+#: .\templates\community\rules.html:107
+msgid ""
+"Log in to read the rules as a candidate and accept them before applying."
+msgstr ""
+"Войдите, чтобы прочитать правила как кандидат и принять их перед подачей "
+"заявки."
+
+#: .\templates\community\rules.html:110
+msgid "Log in to apply"
+msgstr "Войти и подать заявку"
+
+#: .\templates\community\rules.html:120
+msgid ""
+"The rules are the same for every candidate. The wardens enforce them without "
+"exception."
+msgstr ""
+"Правила одинаковы для каждого кандидата. Стражи исполняют их без исключений."
+
+#: .\templates\community\server.html:25
+msgid "GATE: GTNH WHITELIST"
+msgstr "ШЛЮЗ: БЕЛЫЙ СПИСОК GTNH"
+
+#: .\templates\community\server.html:33
+msgid ""
+"GregTech: New Horizons. A server beyond the hangar wall — the hardest "
+"progression, the longest road, and the view from the top."
+msgstr ""
+"GregTech: New Horizons. Сервер по ту сторону стены ангара — самый сложный "
+"прогресс, самая долгая дорога и вид с вершины."
+
+#: .\templates\community\server.html:41
+msgid "// THE GATE IS OPEN"
+msgstr "// ШЛЮЗ ОТКРЫТ"
+
+#: .\templates\community\server.html:43
+msgid "You can play on the server. But only if you are worthy."
+msgstr "Вы можете играть на сервере. Но только если вы этого достойны."
+
+#: .\templates\community\server.html:46
+msgid ""
+"The whitelist does not open for everyone who asks. It opens for those who "
+"can prove they belong there. Write an essay — at least 300 words — about why "
+"you are worthy of entry, and tell us the exact Minecraft username you will "
+"play from. The wardens will read your words, and the verdict will arrive as "
+"a change of your role."
+msgstr ""
+"Белый список открывается не каждому, кто просит. Он открывается тем, кто "
+"может доказать, что ему там место. Напишите эссе — не менее 300 слов — о "
+"том, почему вы достойны входа, и укажите точный никнейм в Minecraft, с "
+"которого будете играть. Стражи прочтут ваши слова, и вердикт придёт как "
+"изменение вашей роли."
+
+#: .\templates\community\server.html:49
+msgid ""
+"Denied? The gate does not slam shut. Write a more persuasive essay and try "
+"again — as many times as it takes."
+msgstr ""
+"Отказ? Шлюз не захлопывается. Напишите более убедительное эссе и попробуйте "
+"снова — столько раз, сколько потребуется."
+
+#: .\templates\community\server.html:54
+msgid "THE TRIAL"
+msgstr "ИСПЫТАНИЕ"
+
+#: .\templates\community\server.html:56
+msgid "1. An essay of 300+ words: why are you worthy of the server?"
+msgstr "1. Эссе от 300 слов: почему вы достойны сервера?"
+
+#: .\templates\community\server.html:57
+msgid ""
+"2. Your exact Minecraft username — the one that goes into the whitelist."
+msgstr "2. Ваш точный никнейм в Minecraft — тот, что попадёт в белый список."
+
+#: .\templates\community\server.html:62
+msgid "You are already inside"
+msgstr "Вы уже внутри"
+
+#: .\templates\community\server.html:64
+msgid "Under review"
+msgstr "На рассмотрении"
+
+#: .\templates\community\server.html:67 .\templates\community\server.html:72
+#: .\templates\community\server.html:122
+msgid "Prove your worth"
+msgstr "Докажите своё достоинство"
+
+#: .\templates\community\server.html:84
+msgid "// YOUR APPLICATION"
+msgstr "// ВАША ЗАЯВКА"
+
+#: .\templates\community\server.html:89 .\templates\community\server.html:138
+#: .\templates\community\server_review.html:97
+msgid "ACCEPTED"
+msgstr "ПРИНЯТО"
+
+#: .\templates\community\server.html:91
+msgid ""
+"The wardens have recognized your worth. Your role has been changed — you are "
+"an accepted member of the server. Play well."
+msgstr ""
+"Стражи признали ваше достоинство. Ваша роль изменена — вы принятый участник "
+"сервера. Играйте хорошо."
+
+#: .\templates\community\server.html:94 .\templates\community\server.html:140
+msgid "UNDER REVIEW"
+msgstr "НА РАССМОТРЕНИИ"
+
+#: .\templates\community\server.html:96
+msgid ""
+"Your essay has been received and will be considered. You will see the "
+"verdict as a change of your role. While the wardens read, wait — a second "
+"essay changes nothing."
+msgstr ""
+"Ваше эссе получено и будет рассмотрено. Вердикт вы увидите как изменение "
+"роли. Пока стражи читают, ждите — второе эссе ничего не изменит."
+
+#: .\templates\community\server.html:101 .\templates\community\server.html:136
+msgid "DENIED"
+msgstr "ОТКАЗАНО"
+
+#: .\templates\community\server.html:103
+msgid "YOUR LAST ESSAY"
+msgstr "ВАШЕ ПОСЛЕДНЕЕ ЭССЕ"
+
+#: .\templates\community\server.html:108
+msgid ""
+"The wardens have read your words and found you not yet worthy. This is not "
+"the end: write a more persuasive essay and try again."
+msgstr ""
+"Стражи прочли ваши слова и сочли, что вы пока не достойны. Это не конец: "
+"напишите более убедительное эссе и попробуйте снова."
+
+#: .\templates\community\server.html:110
+msgid ""
+"Your previous application is no longer pending. If you believe the verdict "
+"was wrong, you may submit a new essay."
+msgstr ""
+"Ваша предыдущая заявка больше не на рассмотрении. Если вы считаете, что "
+"вердикт был ошибочным, вы можете отправить новое эссе."
+
+#: .\templates\community\server.html:114
+msgid "Submit a new essay"
+msgstr "Отправить новое эссе"
+
+#: .\templates\community\server.html:117
+msgid "NO APPLICATION YET"
+msgstr "ЗАЯВКИ ПОКА НЕТ"
+
+#: .\templates\community\server.html:119
+msgid "The gate is waiting. Write your essay and step forward."
+msgstr "Шлюз ждёт. Напишите своё эссе и сделайте шаг."
+
+#: .\templates\community\server.html:130
+msgid "YOUR ESSAY ARCHIVE"
+msgstr "АРХИВ ВАШИХ ЭССЕ"
+
+#: .\templates\community\server.html:160
+msgid "Worthiness is not granted — it is proven."
+msgstr "Достоинство не даруют — его доказывают."
+
+#: .\templates\community\server_entrance.html:15
+msgid "GATE: WHITELIST APPLICATION"
+msgstr "ШЛЮЗ: ЗАЯВКА В БЕЛЫЙ СПИСОК"
+
+#: .\templates\community\server_entrance.html:21
+msgid "PROVE YOUR WORTH"
+msgstr "ДОКАЖИТЕ СВОЁ ДОСТОИНСТВО"
+
+#: .\templates\community\server_entrance.html:23
+msgid "Fill the form below. The wardens read every word — make yours count."
+msgstr ""
+"Заполните форму ниже. Стражи читают каждое слово — сделайте своё весомым."
+
+#: .\templates\community\server_entrance.html:31
+msgid "// THE APPLICATION"
+msgstr "// ЗАЯВКА"
+
+#: .\templates\community\server_entrance.html:63
+msgid "words"
+msgstr "слов"
+
+#: .\templates\community\server_entrance.html:75
+msgid "SUBMIT APPLICATION"
+msgstr "ОТПРАВИТЬ ЗАЯВКУ"
+
+#: .\templates\community\server_entrance.html:78
+msgid "BACK TO THE GATE"
+msgstr "НАЗАД К ШЛЮЗУ"
+
+#: .\templates\community\server_entrance.html:88
+msgid ""
+"One application at a time. A denied essay may be rewritten — the gate stays "
+"open for the persistent."
+msgstr ""
+"Одна заявка за раз. Отклонённое эссе можно переписать — шлюз открыт для "
+"настойчивых."
+
+#: .\templates\community\server_review.html:23
+msgid "GATE: WARDEN REVIEW"
+msgstr "ШЛЮЗ: ПРОВЕРКА СТРАЖЕЙ"
+
+#: .\templates\community\server_review.html:28
+msgid "ESSAY REVIEW"
+msgstr "ПРОВЕРКА ЭССЕ"
+
+#: .\templates\community\server_review.html:30
+msgid ""
+"Pending applications awaiting the warden's verdict. Accepting admits the "
+"candidate to the server; rejecting sends them back to the gate."
+msgstr ""
+"Заявки в ожидании вердикта стражи. Принятие допускает кандидата к серверу; "
+"отклонение возвращает его к шлюзу."
+
+#: .\templates\community\server_review.html:51
+msgid "Read the essay"
+msgstr "Прочитать эссе"
+
+#: .\templates\community\server_review.html:59
+msgid "ACCEPT"
+msgstr "ПРИНЯТЬ"
+
+#: .\templates\community\server_review.html:62
+msgid "REJECT"
+msgstr "ОТКЛОНИТЬ"
+
+#: .\templates\community\server_review.html:74
+msgid "NO PENDING ESSAYS"
+msgstr "НЕТ ЭССЕ НА РАССМОТРЕНИИ"
+
+#: .\templates\community\server_review.html:76
+msgid "The queue is empty. Every essay has been judged — for now."
+msgstr "Очередь пуста. Каждое эссе рассмотрено — пока что."
+
+#: .\templates\community\server_review.html:86
+msgid "// REVIEW ARCHIVE"
+msgstr "// АРХИВ ПРОВЕРОК"
+
+#: .\templates\community\server_review.html:88
+msgid ""
+"Essays already judged, newest first — what a candidate wrote and what "
+"verdict it received."
+msgstr ""
+"Эссе, которые уже рассмотрены, сначала новые — что написал кандидат и какой "
+"вердикт получил."
+
+#: .\templates\community\server_review.html:99
+msgid "REJECTED"
+msgstr "ОТКЛОНЕНО"

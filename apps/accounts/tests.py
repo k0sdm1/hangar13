@@ -1,9 +1,11 @@
 import datetime
+import re
 from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core import mail
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -303,3 +305,113 @@ class WinterEventTests(TestCase):
         self.assertContains(response, "createSnow")
         self.assertNotContains(response, "createDust")
         self.assertNotContains(response, "createEmber")
+
+
+class PasswordResetTests(TestCase):
+    """Password recovery by email: request a one-time link, set a new
+    password. Mail is captured by the locmem backend Django swaps in for
+    tests, so mail.outbox holds the reset emails."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="resetuser",
+            email="resetuser@example.com",
+            password="test-pass-123",
+        )
+
+    def _link_from_outbox(self):
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        match = re.search(r"https?://\S+/user/reset/\S+", body)
+        self.assertIsNotNone(match, "reset link missing from the email body")
+        return match.group(0)
+
+    def _request_link(self, email=None):
+        self.client.post(reverse("password_reset"), {"email": email or self.user.email})
+        return self._link_from_outbox()
+
+    def test_reset_form_renders(self):
+        response = self.client.get(reverse("password_reset"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="email"')
+
+    def test_request_sends_link_to_the_address(self):
+        response = self.client.post(
+            reverse("password_reset"), {"email": self.user.email}
+        )
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(mail.outbox[0].to, [self.user.email])
+        self._link_from_outbox()
+
+    def test_unknown_email_does_not_reveal_the_account(self):
+        response = self.client.post(
+            reverse("password_reset"), {"email": "ghost@example.com"}
+        )
+        # Same redirect as for a known address; no mail is sent
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(mail.outbox, [])
+
+    def test_full_reset_flow(self):
+        link = self._request_link()
+        # The first GET moves the token into the session and redirects to
+        # the token-less URL, so the token never leaks via Referer.
+        response = self.client.get(link, follow=False)
+        self.assertEqual(response.status_code, 302)
+        confirm_url = response.url
+
+        response = self.client.get(confirm_url)
+        self.assertContains(response, 'name="new_password1"')
+        # Both password fields get the registration-page visibility toggle
+        self.assertEqual(response.content.count(b'class="password-toggle"'), 2)
+
+        response = self.client.post(
+            confirm_url,
+            {
+                "new_password1": "brand-new-pass-456",
+                "new_password2": "brand-new-pass-456",
+            },
+        )
+        self.assertRedirects(response, reverse("password_reset_complete"))
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("brand-new-pass-456"))
+        self.assertFalse(
+            self.client.login(username="resetuser", password="test-pass-123")
+        )
+        self.assertTrue(
+            self.client.login(username="resetuser", password="brand-new-pass-456")
+        )
+
+    def test_invalid_token_shows_the_error_page(self):
+        response = self.client.get(
+            reverse("password_reset_confirm", args=["not-a-uid", "not-a-token"])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'name="new_password1"')
+        self.assertContains(response, "invalid or has already been used")
+
+    def test_link_is_single_use(self):
+        link = self._request_link()
+        response = self.client.get(link, follow=False)
+        confirm_url = response.url
+        self.client.post(
+            confirm_url,
+            {
+                "new_password1": "brand-new-pass-456",
+                "new_password2": "brand-new-pass-456",
+            },
+        )
+        # Reusing the same link must land on the "invalid" page
+        response = self.client.get(link, follow=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'name="new_password1"')
+
+    def test_email_is_sent_in_the_users_own_language(self):
+        get_user_model().objects.create_user(
+            username="resetuser_ru",
+            email="resetuser_ru@example.com",
+            password="test-pass-123",
+            language="ru-ru",
+        )
+        self._request_link(email="resetuser_ru@example.com")
+        self.assertIn("Здравствуйте из Hangar 13.", mail.outbox[0].body)
