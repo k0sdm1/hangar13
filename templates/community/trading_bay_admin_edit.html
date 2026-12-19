@@ -1,0 +1,376 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Trading Bay Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% if messages %}
+    <div class="app-messages">
+        {% for message in messages %}
+        <p class="app-message app-message--{{ message.tags }}">
+            <span class="sys-sep">//</span> {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: TRADING BAY MANAGER" %}
+        <span class="sys-sep">//</span>
+        {% translate "EDIT ENTRY" %}
+    </p>
+
+    <section class="row mb-4">
+        <div class="col-12">
+            <h1 class="hero-title">{% translate "EDIT TRADING BAY ENTRY" %}</h1>
+            <p class="hero-sub">
+                {% translate "Adjust the entry below and save. Uncheck ENABLED to take it offline — the trading API stops serving it, but it stays listed in the console until you bring it back online." %}
+            </p>
+        </div>
+    </section>
+
+    {# The edit form for one entry: every field the console stores, plus the enabled switch #}
+    <section class="row">
+        <div class="col-12 col-lg-6">
+            <article class="feature-card tb-form-card">
+                <h3 class="card-title">
+                    {% if kind == "solid" %}
+                        {% translate "SOLID ITEM" %}
+                    {% else %}
+                        {% translate "FLUID" %}
+                    {% endif %}
+                    <span class="section-count">// {{ item.name }} [#{{ item.pk }}]</span>
+                </h3>
+                <form method="post" action="" class="tb-form">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="tb-field tb-field--switch">
+                                <label class="tb-switch" for="{{ field.id_for_label }}">
+                                    <span class="tb-switch-label">{{ field.label }}</span>
+                                    {{ field }}
+                                    <span class="tb-switch-readout">
+                                        <span class="tb-switch-state tb-switch-state--on">{% translate "ONLINE" %}</span>
+                                        <span class="tb-switch-state tb-switch-state--off">{% translate "OFFLINE" %}</span>
+                                    </span>
+                                </label>
+                                {% for error in field.errors %}
+                                <p class="tb-error">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="tb-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                <p class="tb-error">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% if form.non_field_errors %}
+                    <p class="tb-error">{{ form.non_field_errors }}</p>
+                    {% endif %}
+                    <div class="tb-form-actions">
+                        <button class="btn tb-submit" type="submit">{% translate "SAVE CHANGES" %}</button>
+                        <a class="btn tb-cancel" href="{% url 'community:trading_bay_admin' %}">{% translate "BACK TO CONSOLE" %}</a>
+                    </div>
+                </form>
+            </article>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .section-count {
+        color: var(--metal-grey);
+        font-size: 0.75rem;
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    .tb-form-card {
+        height: 100%;
+    }
+
+    .tb-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .tb-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .tb-field label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--metal-grey);
+    }
+
+    .tb-field input,
+    .tb-field select,
+    .tb-field textarea {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        color: #ddd;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.75rem;
+        width: 100%;
+    }
+
+    .tb-field--switch {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.8rem;
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.35);
+        padding: 0.6rem 0.8rem;
+    }
+
+    .tb-switch {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        width: 100%;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .tb-switch-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--metal-grey);
+    }
+
+    .tb-switch-readout {
+        margin-left: auto;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.5rem;
+        letter-spacing: 1px;
+    }
+
+    .tb-switch-state--on,
+    .tb-switch-state--off {
+        display: none;
+    }
+
+    .tb-switch input[type="checkbox"]:checked ~ .tb-switch-readout .tb-switch-state--on {
+        display: inline;
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+    }
+
+    .tb-switch input[type="checkbox"]:not(:checked) ~ .tb-switch-readout .tb-switch-state--off {
+        display: inline;
+        color: #ff4444;
+        text-shadow: 0 0 6px rgba(255, 68, 68, 0.5);
+    }
+
+    .tb-switch input[type="checkbox"] {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+        flex: 0 0 auto;
+        position: relative;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        cursor: pointer;
+        border: 2px solid var(--metal-shadow);
+        background:
+            radial-gradient(circle at 3px 3px, var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at calc(100% - 3px) 3px, var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at 3px calc(100% - 3px), var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at calc(100% - 3px) calc(100% - 3px), var(--metal-grey) 0 1px, transparent 2px),
+            linear-gradient(165deg, #262626 0%, #141414 100%);
+        box-shadow: 0 0 0 1px #111, inset 0 1px 4px rgba(0, 0, 0, 0.9);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tb-switch input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background-color: #401111;
+        border: 1px solid #111;
+        box-shadow: inset 0 0 3px #000;
+        transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tb-switch input[type="checkbox"]:checked::after {
+        background-color: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green), 0 0 2px var(--neon-green), inset 0 0 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .tb-switch input[type="checkbox"]:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .tb-switch input[type="checkbox"]:focus-visible {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35), 0 0 0 1px #111;
+    }
+
+    .tb-switch input[type="checkbox"]:active {
+        transform: translateY(1px);
+    }
+
+    .tb-field input:focus,
+    .tb-field select:focus,
+    .tb-field textarea:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .tb-error {
+        color: #ff4444;
+        font-size: 0.65rem;
+        margin: 0;
+    }
+
+    .tb-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+
+    .tb-submit {
+        font-size: 0.65rem;
+        padding: 8px 16px;
+        border-color: var(--neon-green) !important;
+        color: var(--neon-green) !important;
+    }
+
+    .tb-cancel {
+        font-size: 0.65rem;
+        padding: 8px 16px;
+        border-color: var(--amber) !important;
+        color: var(--amber) !important;
+        text-decoration: none;
+    }
+
+    .tb-cancel:hover {
+        color: #111 !important;
+        background-color: var(--amber);
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

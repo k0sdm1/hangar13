@@ -65,16 +65,27 @@ class EssayForm(forms.ModelForm):
 
 
 class TradingBaySolidItemForm(forms.ModelForm):
-    """Adding a solid trading bay item from the hangar admin console."""
+    """Adding or editing a solid trading bay item from the hangar admin
+    console. The enabled checkbox doubles as the re-enable switch: an
+    unchecked entry stays in the database but drops out of the pricelist."""
 
     class Meta:
         model = TradingBaySolidItem
-        fields = ["name", "mod_id", "item_name", "metadata", "buy_price", "sell_price"]
+        fields = [
+            "name",
+            "mod_id",
+            "item_name",
+            "metadata",
+            "buy_price",
+            "sell_price",
+            "is_enabled",
+        ]
 
 
 class TradingBayFluidItemForm(forms.ModelForm):
-    """Adding a fluid trading bay item from the hangar admin console."""
+    """Adding or editing a fluid trading bay item from the hangar admin
+    console; see TradingBaySolidItemForm for the enabled checkbox."""
 
     class Meta:
         model = TradingBayFluidItem
-        fields = ["name", "fluid_name", "buy_price", "sell_price"]
+        fields = ["name", "fluid_name", "buy_price", "sell_price", "is_enabled"]

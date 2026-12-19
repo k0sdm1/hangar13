@@ -622,7 +622,9 @@ class TradingBayAdminTests(TestCase):
         self.assertContains(response, "Molten Tin")
         self.assertContains(response, "molten.tin")
 
-    def test_disabled_items_are_hidden_from_the_console(self):
+    def test_disabled_items_are_listed_in_the_console_with_their_status(self):
+        # The console is the only place a disabled entry can be seen and
+        # brought back online, so it must list them too, marked OFFLINE.
         TradingBaySolidItem.objects.create(
             name="Disabled Ingot",
             buy_price=1.0,
@@ -639,10 +641,21 @@ class TradingBayAdminTests(TestCase):
             fluid_name="disabled.fluid",
             is_enabled=False,
         )
+        TradingBaySolidItem.objects.create(
+            name="Live Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+        )
         self.client.force_login(self.admin)
         response = self.client.get(reverse("community:trading_bay_admin"))
-        self.assertNotContains(response, "Disabled Ingot")
-        self.assertNotContains(response, "disabled.fluid")
+        self.assertContains(response, "Disabled Ingot")
+        self.assertContains(response, "disabled.fluid")
+        self.assertContains(response, "Live Ingot")
+        self.assertContains(response, "tb-status--off")
+        self.assertContains(response, "tb-status--on")
 
     def test_disabled_items_remain_visible_in_the_django_admin(self):
         # The default manager hides disabled items; the Django admin is
@@ -678,6 +691,7 @@ class TradingBayAdminTests(TestCase):
                 "solid-metadata": "6",
                 "solid-buy_price": "1.5",
                 "solid-sell_price": "3.0",
+                "solid-is_enabled": "on",
             },
         )
         self.assertRedirects(response, reverse("community:trading_bay_admin"))
@@ -695,11 +709,13 @@ class TradingBayAdminTests(TestCase):
                 "fluid-fluid_name": "molten.redstone",
                 "fluid-buy_price": "0.25",
                 "fluid-sell_price": "0.75",
+                "fluid-is_enabled": "on",
             },
         )
         self.assertRedirects(response, reverse("community:trading_bay_admin"))
         item = TradingBayFluidItem.objects.get()
         self.assertEqual(item.fluid_name, "molten.redstone")
+        self.assertTrue(item.is_enabled)
 
     def test_invalid_solid_item_is_not_saved(self):
         self.client.force_login(self.admin)
@@ -729,6 +745,7 @@ class TradingBayAdminTests(TestCase):
                 "fluid-fluid_name": "molten.iron",
                 "fluid-buy_price": "1.0",
                 "fluid-sell_price": "2.0",
+                "fluid-is_enabled": "on",
             },
         )
         data = self.client.get(reverse("api-community-get-pricelist")).json()
@@ -919,6 +936,179 @@ class TradingBayAdminTests(TestCase):
         self.assertContains(response, 'name="fluid_name"')
         self.assertContains(response, "No fluids match the current filters.")
         self.assertNotContains(response, "NO MATCHES")
+
+    # --- editing entries ---
+
+    def _edit_url(self, kind, item):
+        return reverse(
+            "community:trading_bay_admin_edit",
+            kwargs={"kind": kind, "item_pk": item.pk},
+        )
+
+    def make_solid(self, name="Tin Ingot", **kwargs):
+        return TradingBaySolidItem.objects.create(
+            name=name,
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=3,
+            **kwargs,
+        )
+
+    def test_edit_page_requires_login(self):
+        item = self.make_solid()
+        edit_url = self._edit_url("solid", item)
+        response = self.client.get(edit_url)
+        self.assertRedirects(response, f"{reverse('login')}?next={edit_url}")
+
+    def test_edit_page_is_gated_on_hangar_admin_priority(self):
+        item = self.make_solid()
+        self.client.force_login(self.commoner)
+        response = self.client.get(self._edit_url("solid", item))
+        self.assertEqual(response.status_code, 403)
+
+    def test_unknown_kind_is_404(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse(
+                "community:trading_bay_admin_edit",
+                kwargs={"kind": "gas", "item_pk": 1},
+            )
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_missing_item_is_404(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse(
+                "community:trading_bay_admin_edit",
+                kwargs={"kind": "solid", "item_pk": 999},
+            )
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_edit_page_prefills_the_current_values(self):
+        item = self.make_solid(name="Prefill Ingot")
+        self.client.force_login(self.admin)
+        response = self.client.get(self._edit_url("solid", item))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "community/trading_bay_admin_edit.html")
+        self.assertContains(response, "Prefill Ingot")
+        self.assertEqual(response.context["form"].initial["name"], "Prefill Ingot")
+
+    def test_admin_can_edit_a_solid_item(self):
+        item = self.make_solid()
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            self._edit_url("solid", item),
+            {
+                "solid-name": "Renamed Ingot",
+                "solid-mod_id": "ic2",
+                "solid-item_name": "gt.metaitem.02",
+                "solid-metadata": "7",
+                "solid-buy_price": "4.0",
+                "solid-sell_price": "8.0",
+                "solid-is_enabled": "on",
+            },
+        )
+        self.assertRedirects(response, reverse("community:trading_bay_admin"))
+        item.refresh_from_db()
+        self.assertEqual(item.name, "Renamed Ingot")
+        self.assertEqual(item.mod_id, "ic2")
+        self.assertEqual(item.item_name, "gt.metaitem.02")
+        self.assertEqual(item.metadata, 7)
+        self.assertEqual(item.buy_price, 4.0)
+        self.assertEqual(item.sell_price, 8.0)
+
+    def test_edit_form_works_for_fluids_too(self):
+        fluid = TradingBayFluidItem.objects.create(
+            name="Molten Tin",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="molten.tin",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            self._edit_url("fluid", fluid),
+            {
+                "fluid-name": "Molten Titanium",
+                "fluid-fluid_name": "molten.titanium",
+                "fluid-buy_price": "0.75",
+                "fluid-sell_price": "1.5",
+                "fluid-is_enabled": "on",
+            },
+        )
+        self.assertRedirects(response, reverse("community:trading_bay_admin"))
+        fluid.refresh_from_db()
+        self.assertEqual(fluid.name, "Molten Titanium")
+        self.assertEqual(fluid.fluid_name, "molten.titanium")
+
+    def test_disabled_item_can_be_brought_back_online_through_the_edit_form(self):
+        item = self.make_solid(name="Offline Ingot", is_enabled=False)
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            self._edit_url("solid", item),
+            {
+                "solid-name": "Offline Ingot",
+                "solid-mod_id": "gregtech",
+                "solid-item_name": "gt.metaitem.01",
+                "solid-metadata": "3",
+                "solid-buy_price": "1.0",
+                "solid-sell_price": "2.0",
+                "solid-is_enabled": "on",
+            },
+        )
+        self.assertRedirects(response, reverse("community:trading_bay_admin"))
+        item.refresh_from_db()
+        self.assertTrue(item.is_enabled)
+        # Back online: the pricelist API serves it again.
+        data = self.client.get(reverse("api-community-get-pricelist")).json()
+        self.assertEqual(len(data["data"]["goods"]["items"]), 1)
+
+    def test_edit_form_can_take_an_item_offline(self):
+        item = self.make_solid()
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            self._edit_url("solid", item),
+            {
+                "solid-name": "Tin Ingot",
+                "solid-mod_id": "gregtech",
+                "solid-item_name": "gt.metaitem.01",
+                "solid-metadata": "3",
+                "solid-buy_price": "1.0",
+                "solid-sell_price": "2.0",
+            },
+        )
+        self.assertRedirects(response, reverse("community:trading_bay_admin"))
+        item.refresh_from_db()
+        self.assertFalse(item.is_enabled)
+        # Offline: gone from the pricelist API.
+        data = self.client.get(reverse("api-community-get-pricelist")).json()
+        self.assertEqual(data["data"]["goods"]["items"], [])
+
+    def test_disabled_item_is_editable_from_the_console(self):
+        # The edit link must exist for disabled entries too — that is
+        # how an admin gets them back online.
+        item = self.make_solid(name="Offline Ingot", is_enabled=False)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("community:trading_bay_admin"))
+        self.assertContains(response, self._edit_url("solid", item))
+        edit_response = self.client.get(self._edit_url("solid", item))
+        self.assertEqual(edit_response.status_code, 200)
+
+    def test_console_offers_an_edit_link_for_every_entry(self):
+        solid = self.make_solid(name="Solid Link")
+        fluid = TradingBayFluidItem.objects.create(
+            name="Fluid Link",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="fluid.link",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("community:trading_bay_admin"))
+        self.assertContains(response, self._edit_url("solid", solid))
+        self.assertContains(response, self._edit_url("fluid", fluid))
 
 
 class TradingBayBrowseTests(TestCase):

@@ -27,7 +27,7 @@
         <div class="col-12">
             <h1 class="hero-title">{% translate "TRADING BAY MANAGER" %}</h1>
             <p class="hero-sub">
-                {% translate "Everything the trading API serves, straight from the database. Search and sort the inventory above, or create new entries at the bottom — each one is inherited from the TradingBayItem base." %}
+                {% translate "Everything stored in the database, straight from the tables — including disabled entries, which stay listed here so they can be edited and brought back online. Search and sort the inventory, open any entry with EDIT, or create new entries at the bottom." %}
             </p>
         </div>
     </section>
@@ -37,7 +37,7 @@
         <div class="col-12">
             <h2 class="section-title">{% translate "// INVENTORY" %}</h2>
             <p class="section-sub">
-                {% translate "What the trading API currently serves. Every list is searched and sorted independently." %}
+                {% translate "Every entry in the database, enabled and disabled alike. Disabled entries are marked OFFLINE and hidden from the trading API until you enable them again." %}
             </p>
 
             <details class="tb-list" open>
@@ -85,12 +85,14 @@
                                         <th>{% translate "Meta" %}</th>
                                         <th>{% translate "Buy" %}</th>
                                         <th>{% translate "Sell" %}</th>
+                                        <th>{% translate "Status" %}</th>
+                                        <th>{% translate "Actions" %}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {% if not solid_items %}
                                     <tr>
-                                        <td class="tb-empty" colspan="6">
+                                        <td class="tb-empty" colspan="8">
                                             {% translate "No solid items match the current filters." %}
                                         </td>
                                     </tr>
@@ -103,6 +105,17 @@
                                             <td>{{ item.metadata }}</td>
                                             <td class="tb-price tb-buy">{% if item.buy_price %}{{ item.buy_price }}{% else %}[-]{% endif %}</td>
                                             <td class="tb-price tb-sell">{% if item.sell_price %}{{ item.sell_price }}{% else %}[-]{% endif %}</td>
+                                            <td>
+                                                {% if item.is_enabled %}
+                                                <span class="tb-status tb-status--on">{% translate "ONLINE" %}</span>
+                                                {% else %}
+                                                <span class="tb-status tb-status--off">{% translate "OFFLINE" %}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a class="tb-edit-link"
+                                                   href="{% url 'community:trading_bay_admin_edit' kind='solid' item_pk=item.pk %}">{% translate "EDIT" %}</a>
+                                            </td>
                                         </tr>
                                         {% endfor %}
                                     {% endif %}
@@ -159,6 +172,8 @@
                                         </th>
                                         <th>{% translate "Buy" %}</th>
                                         <th>{% translate "Sell" %}</th>
+                                        <th>{% translate "Status" %}</th>
+                                        <th>{% translate "Actions" %}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -168,11 +183,22 @@
                                         <td>{{ item.fluid_name }}</td>
                                         <td class="tb-price tb-buy">{% if item.buy_price %}{{ item.buy_price }}{% else %}[-]{% endif %}</td>
                                         <td class="tb-price tb-sell">{% if item.sell_price %}{{ item.sell_price }}{% else %}[-]{% endif %}</td>
+                                        <td>
+                                            {% if item.is_enabled %}
+                                            <span class="tb-status tb-status--on">{% translate "ONLINE" %}</span>
+                                            {% else %}
+                                            <span class="tb-status tb-status--off">{% translate "OFFLINE" %}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a class="tb-edit-link"
+                                               href="{% url 'community:trading_bay_admin_edit' kind='fluid' item_pk=item.pk %}">{% translate "EDIT" %}</a>
+                                        </td>
                                     </tr>
                                     {% endfor %}
                                     {% if not fluid_items %}
                                     <tr>
-                                        <td class="tb-empty" colspan="4">
+                                        <td class="tb-empty" colspan="6">
                                             {% translate "No fluids match the current filters." %}
                                         </td>
                                     </tr>
@@ -208,13 +234,29 @@
                     {% csrf_token %}
                     <input type="hidden" name="add_type" value="solid">
                     {% for field in solid_form %}
-                    <div class="tb-field">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% for error in field.errors %}
-                        <p class="tb-error">{{ error }}</p>
-                        {% endfor %}
-                    </div>
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="tb-field tb-field--switch">
+                                <label class="tb-switch" for="{{ field.id_for_label }}">
+                                    <span class="tb-switch-label">{{ field.label }}</span>
+                                    {{ field }}
+                                    <span class="tb-switch-readout">
+                                        <span class="tb-switch-state tb-switch-state--on">{% translate "ONLINE" %}</span>
+                                        <span class="tb-switch-state tb-switch-state--off">{% translate "OFFLINE" %}</span>
+                                    </span>
+                                </label>
+                                {% for error in field.errors %}
+                                <p class="tb-error">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="tb-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                <p class="tb-error">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     {% endfor %}
                     {% if solid_form.non_field_errors %}
                     <p class="tb-error">{{ solid_form.non_field_errors }}</p>
@@ -230,13 +272,29 @@
                     {% csrf_token %}
                     <input type="hidden" name="add_type" value="fluid">
                     {% for field in fluid_form %}
-                    <div class="tb-field">
-                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                        {{ field }}
-                        {% for error in field.errors %}
-                        <p class="tb-error">{{ error }}</p>
-                        {% endfor %}
-                    </div>
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <div class="tb-field tb-field--switch">
+                                <label class="tb-switch" for="{{ field.id_for_label }}">
+                                    <span class="tb-switch-label">{{ field.label }}</span>
+                                    {{ field }}
+                                    <span class="tb-switch-readout">
+                                        <span class="tb-switch-state tb-switch-state--on">{% translate "ONLINE" %}</span>
+                                        <span class="tb-switch-state tb-switch-state--off">{% translate "OFFLINE" %}</span>
+                                    </span>
+                                </label>
+                                {% for error in field.errors %}
+                                <p class="tb-error">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="tb-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                <p class="tb-error">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     {% endfor %}
                     {% if fluid_form.non_field_errors %}
                     <p class="tb-error">{{ fluid_form.non_field_errors }}</p>
@@ -535,6 +593,44 @@
         color: var(--neon-green);
     }
 
+    .tb-status {
+        display: inline-block;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.45rem;
+        letter-spacing: 1px;
+        padding: 4px 6px;
+        border: 2px solid;
+    }
+
+    .tb-status--on {
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+    }
+
+    .tb-status--off {
+        color: #ff4444;
+        border-color: #ff4444;
+        text-shadow: 0 0 6px rgba(255, 68, 68, 0.5);
+    }
+
+    .tb-edit-link {
+        display: inline-block;
+        font-size: 0.6rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--amber);
+        border: 2px solid var(--amber);
+        padding: 4px 10px;
+    }
+
+    .tb-edit-link:hover {
+        background-color: var(--amber);
+        color: #111;
+        box-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+    }
+
     .tb-form-card {
         height: 100%;
     }
@@ -581,6 +677,111 @@
         color: #ff4444;
         font-size: 0.65rem;
         margin: 0;
+    }
+
+    .tb-field--switch {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.8rem;
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.35);
+        padding: 0.6rem 0.8rem;
+    }
+
+    .tb-switch {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        width: 100%;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .tb-switch-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--metal-grey);
+    }
+
+    .tb-switch-readout {
+        margin-left: auto;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.5rem;
+        letter-spacing: 1px;
+    }
+
+    .tb-switch-state--on,
+    .tb-switch-state--off {
+        display: none;
+    }
+
+    .tb-switch input[type="checkbox"]:checked ~ .tb-switch-readout .tb-switch-state--on {
+        display: inline;
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+    }
+
+    .tb-switch input[type="checkbox"]:not(:checked) ~ .tb-switch-readout .tb-switch-state--off {
+        display: inline;
+        color: #ff4444;
+        text-shadow: 0 0 6px rgba(255, 68, 68, 0.5);
+    }
+
+    .tb-switch input[type="checkbox"] {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+        flex: 0 0 auto;
+        position: relative;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        cursor: pointer;
+        border: 2px solid var(--metal-shadow);
+        background:
+            radial-gradient(circle at 3px 3px, var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at calc(100% - 3px) 3px, var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at 3px calc(100% - 3px), var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at calc(100% - 3px) calc(100% - 3px), var(--metal-grey) 0 1px, transparent 2px),
+            linear-gradient(165deg, #262626 0%, #141414 100%);
+        box-shadow: 0 0 0 1px #111, inset 0 1px 4px rgba(0, 0, 0, 0.9);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tb-switch input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background-color: #401111;
+        border: 1px solid #111;
+        box-shadow: inset 0 0 3px #000;
+        transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tb-switch input[type="checkbox"]:checked::after {
+        background-color: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green), 0 0 2px var(--neon-green), inset 0 0 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .tb-switch input[type="checkbox"]:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .tb-switch input[type="checkbox"]:focus-visible {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35), 0 0 0 1px #111;
+    }
+
+    .tb-switch input[type="checkbox"]:active {
+        transform: translateY(1px);
     }
 
     .tb-submit {

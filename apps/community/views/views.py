@@ -6,6 +6,7 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -307,14 +308,17 @@ TRADING_BAY_SORTS = {
 }
 
 
-def _trading_bay_inventory(request):
+def _trading_bay_inventory(request, include_disabled=False):
     """Per-column search and single-direction price sorting for the
     trading bay screens, shared by the admin console and the public
     browse page: every searchable column has its own GET parameter
     (solid_name/solid_mod/solid_item, fluid_name/fluid_fluid), empty
     ones are ignored and filled ones narrow the list further; the sort
     picks one price direction, anything else falls back to insertion
-    order."""
+    order. include_disabled is for the admin console only: it reads
+    through all_objects so disabled entries stay listed there and can
+    be edited or re-enabled, while the public page keeps the
+    enabled-only default manager."""
     solid_filters = {
         "name": request.GET.get("solid_name", "").strip(),
         "mod_id": request.GET.get("solid_mod", "").strip(),
@@ -327,11 +331,22 @@ def _trading_bay_inventory(request):
     solid_sort_key = request.GET.get("solid_sort", "")
     fluid_sort_key = request.GET.get("fluid_sort", "")
 
-    solid_items = TradingBaySolidItem.objects.all()
+    solid_manager = (
+        TradingBaySolidItem.all_objects
+        if include_disabled
+        else TradingBaySolidItem.objects
+    )
+    fluid_manager = (
+        TradingBayFluidItem.all_objects
+        if include_disabled
+        else TradingBayFluidItem.objects
+    )
+
+    solid_items = solid_manager.all()
     for field, value in solid_filters.items():
         if value:
             solid_items = solid_items.filter(**{f"{field}__icontains": value})
-    fluid_items = TradingBayFluidItem.objects.all()
+    fluid_items = fluid_manager.all()
     for field, value in fluid_filters.items():
         if value:
             fluid_items = fluid_items.filter(**{f"{field}__icontains": value})
@@ -355,16 +370,18 @@ def _trading_bay_inventory(request):
 
 @login_required
 def trading_bay_admin(request):
-    """Trading bay manager for hangar admins. It shows what the trading
-    API currently serves — every solid item and fluid stored in the
-    database — and offers forms to add new entries (both kinds inherit
-    from the abstract TradingBayItem). Access is gated on the same
-    high-priority role as the essay-review console
-    (GroupMetadata.priority >= SERVER_REVIEW_PRIORITY). Each inventory
-    list is searched and sorted independently: every searchable column
-    has its own GET parameter (solid_name/solid_mod/solid_item,
-    fluid_name/fluid_fluid), empty ones are ignored and filled ones are
-    combined; the sort picks a single price direction."""
+    """Trading bay manager for hangar admins. It lists everything stored
+    in the database — enabled entries and disabled ones alike, each with
+    its status — and offers forms to add new entries (both kinds inherit
+    from the abstract TradingBayItem). Disabled entries stay visible
+    here precisely so they can be opened in the edit form and brought
+    back online; the pricelist API and the public page keep hiding them.
+    Access is gated on the same high-priority role as the essay-review
+    console (GroupMetadata.priority >= SERVER_REVIEW_PRIORITY). Each
+    inventory list is searched and sorted independently: every
+    searchable column has its own GET parameter (solid_name/solid_mod/
+    solid_item, fluid_name/fluid_fluid), empty ones are ignored and
+    filled ones are combined; the sort picks a single price direction."""
     if not _is_hangar_admin(request.user):
         raise PermissionDenied
 
@@ -395,10 +412,55 @@ def trading_bay_admin(request):
         else:
             messages.error(request, _("Unknown item type."))
 
-    context = _trading_bay_inventory(request)
+    # include_disabled: the console must also see the offline entries,
+    # otherwise there would be no way to re-enable them from here.
+    context = _trading_bay_inventory(request, include_disabled=True)
     context["solid_form"] = solid_form
     context["fluid_form"] = fluid_form
     return render(request, "community/trading_bay_admin.html", context)
+
+
+# The trading bay kinds an edit URL can name: model plus form. The
+# console links each inventory row to
+# /community/trading-bay/admin/edit/<kind>/<pk>/.
+TRADING_BAY_KINDS = {
+    "solid": (TradingBaySolidItem, TradingBaySolidItemForm),
+    "fluid": (TradingBayFluidItem, TradingBayFluidItemForm),
+}
+
+
+@login_required
+def trading_bay_admin_edit(request, kind, item_pk):
+    """Edit form for a single trading bay entry, opened from the EDIT
+    link in the console inventory. Disabled entries are editable too —
+    the inventory reads through all_objects — so the ENABLED checkbox
+    on this form is the way to bring an offline entry back online (and
+    to take an online one offline again). Access uses the same
+    hangar-admin gate as the console itself."""
+    if not _is_hangar_admin(request.user):
+        raise PermissionDenied
+    if kind not in TRADING_BAY_KINDS:
+        raise Http404
+    model, form_class = TRADING_BAY_KINDS[kind]
+    item = get_object_or_404(model.all_objects, pk=item_pk)
+
+    if request.method == "POST":
+        form = form_class(request.POST, instance=item, prefix=kind)
+        if form.is_valid():
+            item = form.save()
+            messages.success(
+                request,
+                _("Trading bay entry updated: %(name)s") % {"name": item.name},
+            )
+            return redirect("community:trading_bay_admin")
+    else:
+        form = form_class(instance=item, prefix=kind)
+
+    return render(
+        request,
+        "community/trading_bay_admin_edit.html",
+        {"item": item, "kind": kind, "form": form},
+    )
 
 
 def trading_bay(request):
