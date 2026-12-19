@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 15:40+0300\n"
+"POT-Creation-Date: 2026-12-20 00:38+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -110,12 +110,28 @@ msgstr ""
 "Эссе должно содержать не менее %(required)s слов; в вашем — %(given)s. "
 "Стражи ждут полную историю."
 
-#: .\apps\community\views\views.py:177
+#: .\apps\community\models.py:121
+msgid "ID мода из которого идет предмет"
+msgstr ""
+
+#: .\apps\community\models.py:124
+msgid "Имя (код) предмета"
+msgstr "Имя (код) предмета"
+
+#: .\apps\community\models.py:127
+msgid "meta (damage) предмета"
+msgstr ""
+
+#: .\apps\community\models.py:151
+msgid "Техническое название жидкости"
+msgstr ""
+
+#: .\apps\community\views\views.py:183
 msgid ""
 "You are already an accepted member of the server — the gate is open for you."
 msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
 
-#: .\apps\community\views\views.py:186
+#: .\apps\community\views\views.py:192
 msgid ""
 "Your application is still under review. Wait for the verdict before "
 "submitting another essay."
@@ -123,7 +139,7 @@ msgstr ""
 "Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
 "новое эссе."
 
-#: .\apps\community\views\views.py:195
+#: .\apps\community\views\views.py:201
 msgid ""
 "Before the essay: read the community rules and accept them. The wardens "
 "expect agreement before words."
@@ -131,7 +147,7 @@ msgstr ""
 "Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
 "прежде, чем слов."
 
-#: .\apps\community\views\views.py:213
+#: .\apps\community\views\views.py:219
 msgid ""
 "Application received. The wardens will consider your essay; the verdict "
 "arrives as a change of your role."
@@ -139,23 +155,37 @@ msgstr ""
 "Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
 "вашей роли."
 
-#: .\apps\community\views\views.py:241
+#: .\apps\community\views\views.py:251
 msgid "Unknown review action."
 msgstr "Неизвестное действие проверки."
 
-#: .\apps\community\views\views.py:251
+#: .\apps\community\views\views.py:261
 msgid "This essay is not pending anymore — it has already been reviewed."
 msgstr "Это эссе больше не на рассмотрении — его уже проверили."
 
-#: .\apps\community\views\views.py:263
+#: .\apps\community\views\views.py:273
 #, python-format
 msgid "Essay #%s accepted. The candidate joins the server."
 msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
 
-#: .\apps\community\views\views.py:268
+#: .\apps\community\views\views.py:278
 #, python-format
 msgid "Essay #%s rejected. The candidate may try again."
 msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
+
+#: .\apps\community\views\views.py:382
+#, python-format
+msgid "Solid item added to the trading bay: %(name)s"
+msgstr "Твёрдый предмет добавлен в торговый отсек: %(name)s"
+
+#: .\apps\community\views\views.py:392
+#, python-format
+msgid "Fluid added to the trading bay: %(name)s"
+msgstr "Жидкость добавлена в торговый отсек: %(name)s"
+
+#: .\apps\community\views\views.py:396
+msgid "Unknown item type."
+msgstr "Неизвестный тип предмета."
 
 #: .\templates\400.html:8 .\templates\403.html:8 .\templates\404.html:8
 msgid "SYSTEM STATUS: Warning"
@@ -256,7 +286,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1110 .\templates\community\index.html:75
+#: .\templates\blank.html:1111 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -398,6 +428,8 @@ msgstr "Войти"
 #: .\templates\community\rules.html:23 .\templates\community\server.html:23
 #: .\templates\community\server_entrance.html:13
 #: .\templates\community\server_review.html:21
+#: .\templates\community\trading_bay.html:11
+#: .\templates\community\trading_bay_admin.html:21
 msgid "SYSTEM STATUS: ONLINE"
 msgstr "СТАТУС СИСТЕМЫ: В СЕТИ"
 
@@ -552,35 +584,39 @@ msgstr ""
 msgid "ImEx"
 msgstr ""
 
-#: .\templates\blank.html:1093
+#: .\templates\blank.html:1090
+msgid "trading bay"
+msgstr "торговый отсек"
+
+#: .\templates\blank.html:1094
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1095
+#: .\templates\blank.html:1096
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1096
+#: .\templates\blank.html:1097
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1110 .\templates\community\index.html:76
+#: .\templates\blank.html:1111 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1119
+#: .\templates\blank.html:1120
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1125
+#: .\templates\blank.html:1126
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:1143
+#: .\templates\blank.html:1144
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:1145
+#: .\templates\blank.html:1146
 msgid "go to review"
 msgstr "перейти к проверке"
 
@@ -660,6 +696,7 @@ msgstr ""
 "есть."
 
 #: .\templates\community\index.html:83
+#: .\templates\community\trading_bay.html:18
 msgid "TRADING BAY"
 msgstr "ТОРГОВЫЙ ОТСЕК"
 
@@ -800,6 +837,7 @@ msgid "DOSSIER"
 msgstr "ДОСЬЕ"
 
 #: .\templates\community\projects\hangar13.html:28
+#: .\templates\community\projects\pessimistic_things.html:28
 msgid "// THE PROJECT"
 msgstr "// ПРОЕКТ"
 
@@ -824,23 +862,24 @@ msgstr ""
 
 #: .\templates\community\projects\hangar13.html:38
 #: .\templates\community\projects\imex.html:38
-#: .\templates\community\projects\pessimistic_things.html:38
+#: .\templates\community\projects\pessimistic_things.html:45
 msgid "FILE CARD"
 msgstr "УЧЁТНАЯ КАРТА"
 
 #: .\templates\community\projects\hangar13.html:40
 #: .\templates\community\projects\imex.html:40
-#: .\templates\community\projects\pessimistic_things.html:40
+#: .\templates\community\projects\pessimistic_things.html:47
 msgid "STATUS"
 msgstr "СТАТУС"
 
 #: .\templates\community\projects\hangar13.html:40
+#: .\templates\community\projects\pessimistic_things.html:47
 msgid "ACTIVE"
 msgstr "АКТИВЕН"
 
 #: .\templates\community\projects\hangar13.html:41
 #: .\templates\community\projects\imex.html:41
-#: .\templates\community\projects\pessimistic_things.html:41
+#: .\templates\community\projects\pessimistic_things.html:48
 msgid "CODE"
 msgstr "КОД"
 
@@ -849,12 +888,10 @@ msgid "BUILT WITH"
 msgstr "СОБРАНО НА"
 
 #: .\templates\community\projects\imex.html:28
-#: .\templates\community\projects\pessimistic_things.html:28
 msgid "// SEALED"
 msgstr "// ЗАПЕЧАТАНО"
 
 #: .\templates\community\projects\imex.html:30
-#: .\templates\community\projects\pessimistic_things.html:30
 msgid ""
 "This dossier has not been transmitted yet. The keeper is still classifying "
 "the project — the file will be filed here once the clearance is granted."
@@ -863,7 +900,6 @@ msgstr ""
 "будет здесь, когда будет выдан допуск."
 
 #: .\templates\community\projects\imex.html:33
-#: .\templates\community\projects\pessimistic_things.html:33
 msgid ""
 "In the meantime, the manifest page holds the short entry, and menu > "
 "projects keeps the door open."
@@ -872,9 +908,38 @@ msgstr ""
 "держит дверь открытой."
 
 #: .\templates\community\projects\imex.html:40
-#: .\templates\community\projects\pessimistic_things.html:40
 msgid "CLASSIFICATION PENDING"
 msgstr "ОЖИДАЕТ КЛАССИФИКАЦИИ"
+
+#: .\templates\community\projects\pessimistic_things.html:30
+msgid ""
+"An addon for GTNH which adds various pessimistic things for some quality of "
+"life for the plaeyr."
+msgstr ""
+
+#: .\templates\community\projects\pessimistic_things.html:33
+msgid "Features:"
+msgstr ""
+
+#: .\templates\community\projects\pessimistic_things.html:35
+msgid "Time in a Diamond - accelerator of tile entities;"
+msgstr ""
+
+#: .\templates\community\projects\pessimistic_things.html:36
+msgid "Flight inertia supressor - disables flight inertia;"
+msgstr ""
+
+#: .\templates\community\projects\pessimistic_things.html:37
+msgid "Forgiving void - falling into the void teleports you above the ground;"
+msgstr ""
+
+#: .\templates\community\projects\pessimistic_things.html:38
+msgid "Advanced crop - grow plants faster without penalties;"
+msgstr ""
+
+#: .\templates\community\projects\pessimistic_things.html:39
+msgid "Set of throwels - manipulate seeds on the field."
+msgstr ""
 
 #: .\templates\community\projects_about.html:14
 msgid "SECTION: PROJECTS"
@@ -909,8 +974,8 @@ msgid ""
 "This page is the manifest only: a short entry per project. The full dossier "
 "of every project lives behind the menu."
 msgstr ""
-"Эта страница — только реестр: короткая запись на каждый проект. Полное "
-"досье каждого проекта живёт за меню."
+"Эта страница — только реестр: короткая запись на каждый проект. Полное досье "
+"каждого проекта живёт за меню."
 
 #: .\templates\community\projects_about.html:49
 msgid ""
@@ -1294,3 +1359,198 @@ msgstr ""
 #: .\templates\community\server_review.html:99
 msgid "REJECTED"
 msgstr "ОТКЛОНЕНО"
+
+#: .\templates\community\trading_bay.html:13
+msgid "GATE: TRADING BAY"
+msgstr "ШЛЮЗ: ТОРГОВЫЙ ОТСЕК"
+
+#: .\templates\community\trading_bay.html:20
+msgid ""
+"The live pricelist served by the trading API, straight from the database. "
+"Search by name, mod or item, sort by buy or sell price — every list is "
+"searched and sorted independently."
+msgstr ""
+"Живой прайс-лист, который отдаёт торговый API, прямо из базы данных. "
+"Ищите по названию, моду или предмету, сортируйте по цене покупки или "
+"продажи — каждый список ищется и сортируется независимо."
+
+#: .\templates\community\trading_bay.html:28
+#: .\templates\community\trading_bay_admin.html:38
+msgid "// INVENTORY"
+msgstr "// ИНВЕНТАРЬ"
+
+#: .\templates\community\trading_bay.html:30
+#: .\templates\community\trading_bay_admin.html:40
+msgid ""
+"What the trading API currently serves. Every list is searched and sorted "
+"independently."
+msgstr ""
+"То, что сейчас отдаёт торговый API. Каждый список ищется и сортируется "
+"независимо."
+
+#: .\templates\community\trading_bay.html:35
+#: .\templates\community\trading_bay_admin.html:45
+msgid "SOLID ITEMS"
+msgstr "ТВЁРДЫЕ ПРЕДМЕТЫ"
+
+#: .\templates\community\trading_bay.html:42
+#: .\templates\community\trading_bay.html:116
+#: .\templates\community\trading_bay_admin.html:52
+#: .\templates\community\trading_bay_admin.html:137
+msgid "INSERTION ORDER"
+msgstr "ПОРЯДОК ДОБАВЛЕНИЯ"
+
+#: .\templates\community\trading_bay.html:43
+#: .\templates\community\trading_bay.html:117
+#: .\templates\community\trading_bay_admin.html:53
+#: .\templates\community\trading_bay_admin.html:138
+msgid "BUY ASC"
+msgstr "ПОКУПКА ↑"
+
+#: .\templates\community\trading_bay.html:44
+#: .\templates\community\trading_bay.html:118
+#: .\templates\community\trading_bay_admin.html:54
+#: .\templates\community\trading_bay_admin.html:139
+msgid "BUY DESC"
+msgstr "ПОКУПКА ↓"
+
+#: .\templates\community\trading_bay.html:45
+#: .\templates\community\trading_bay.html:119
+#: .\templates\community\trading_bay_admin.html:55
+#: .\templates\community\trading_bay_admin.html:140
+msgid "SELL ASC"
+msgstr "ПРОДАЖА ↑"
+
+#: .\templates\community\trading_bay.html:46
+#: .\templates\community\trading_bay.html:120
+#: .\templates\community\trading_bay_admin.html:56
+#: .\templates\community\trading_bay_admin.html:141
+msgid "SELL DESC"
+msgstr "ПРОДАЖА ↓"
+
+#: .\templates\community\trading_bay.html:48
+#: .\templates\community\trading_bay.html:122
+#: .\templates\community\trading_bay_admin.html:58
+#: .\templates\community\trading_bay_admin.html:143
+msgid "SEARCH"
+msgstr "ПОИСК"
+
+#: .\templates\community\trading_bay.html:57
+#: .\templates\community\trading_bay.html:63
+#: .\templates\community\trading_bay.html:69
+#: .\templates\community\trading_bay.html:131
+#: .\templates\community\trading_bay.html:137
+#: .\templates\community\trading_bay_admin.html:71
+#: .\templates\community\trading_bay_admin.html:77
+#: .\templates\community\trading_bay_admin.html:83
+#: .\templates\community\trading_bay_admin.html:153
+#: .\templates\community\trading_bay_admin.html:159
+msgid "filter"
+msgstr "фильтр"
+
+#: .\templates\community\trading_bay.html:58
+#: .\templates\community\trading_bay.html:132
+#: .\templates\community\trading_bay_admin.html:72
+#: .\templates\community\trading_bay_admin.html:154
+msgid "Name"
+msgstr "Название"
+
+#: .\templates\community\trading_bay.html:64
+#: .\templates\community\trading_bay_admin.html:78
+msgid "Mod"
+msgstr "Мод"
+
+#: .\templates\community\trading_bay.html:70
+#: .\templates\community\trading_bay_admin.html:84
+msgid "Item"
+msgstr "Предмет"
+
+#: .\templates\community\trading_bay.html:72
+#: .\templates\community\trading_bay_admin.html:86
+msgid "Meta"
+msgstr "Мета"
+
+#: .\templates\community\trading_bay.html:73
+#: .\templates\community\trading_bay.html:140
+#: .\templates\community\trading_bay_admin.html:87
+#: .\templates\community\trading_bay_admin.html:162
+msgid "Buy"
+msgstr "Покупка"
+
+#: .\templates\community\trading_bay.html:74
+#: .\templates\community\trading_bay.html:141
+#: .\templates\community\trading_bay_admin.html:88
+#: .\templates\community\trading_bay_admin.html:163
+msgid "Sell"
+msgstr "Продажа"
+
+#: .\templates\community\trading_bay.html:82
+#: .\templates\community\trading_bay_admin.html:95
+msgid "No solid items match the current filters."
+msgstr "Ни один твёрдый предмет не соответствует текущим фильтрам."
+
+#: .\templates\community\trading_bay.html:84
+msgid "The trading bay holds no solid items yet."
+msgstr "В торговом отсеке пока нет твёрдых предметов."
+
+#: .\templates\community\trading_bay.html:109
+#: .\templates\community\trading_bay_admin.html:130
+msgid "FLUIDS"
+msgstr "ЖИДКОСТИ"
+
+#: .\templates\community\trading_bay.html:138
+#: .\templates\community\trading_bay_admin.html:160
+msgid "Fluid"
+msgstr "Жидкость"
+
+#: .\templates\community\trading_bay.html:149
+#: .\templates\community\trading_bay_admin.html:178
+msgid "No fluids match the current filters."
+msgstr "Ни одна жидкость не соответствует текущим фильтрам."
+
+#: .\templates\community\trading_bay.html:151
+msgid "The trading bay holds no fluids yet."
+msgstr "В торговом отсеке пока нет жидкостей."
+
+#: .\templates\community\trading_bay_admin.html:23
+msgid "GATE: TRADING BAY ADMIN"
+msgstr "ШЛЮЗ: ТОРГОВЫЙ ОТСЕК — АДМИН"
+
+#: .\templates\community\trading_bay_admin.html:28
+msgid "TRADING BAY MANAGER"
+msgstr "МЕНЕДЖЕР ТОРГОВОГО ОТСЕКА"
+
+#: .\templates\community\trading_bay_admin.html:30
+msgid ""
+"Everything the trading API serves, straight from the database. Search and "
+"sort the inventory above, or create new entries at the bottom — each one is "
+"inherited from the TradingBayItem base."
+msgstr ""
+"Всё, что отдаёт торговый API, прямо из базы данных. Ищите и сортируйте "
+"инвентарь выше или создавайте новые записи внизу — каждая из них наследуется "
+"от базовой TradingBayItem."
+
+#: .\templates\community\trading_bay_admin.html:187
+msgid "NO FLUIDS"
+msgstr "НЕТ ЖИДКОСТЕЙ"
+
+#: .\templates\community\trading_bay_admin.html:189
+msgid "The trading bay holds no fluids yet. Create the first one below."
+msgstr "В торговом отсеке пока нет жидкостей. Создайте первую ниже."
+
+#: .\templates\community\trading_bay_admin.html:204
+msgid "// CREATE NEW ITEMS"
+msgstr "// СОЗДАТЬ НОВЫЕ ПРЕДМЕТЫ"
+
+#: .\templates\community\trading_bay_admin.html:208
+msgid "ADD SOLID ITEM"
+msgstr "ДОБАВИТЬ ТВЁРДЫЙ ПРЕДМЕТ"
+
+#: .\templates\community\trading_bay_admin.html:224
+msgid "ADD ITEM"
+msgstr "ДОБАВИТЬ ПРЕДМЕТ"
+
+#: .\templates\community\trading_bay_admin.html:230
+#: .\templates\community\trading_bay_admin.html:246
+msgid "ADD FLUID"
+msgstr "ДОБАВИТЬ ЖИДКОСТЬ"

@@ -4,7 +4,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-from apps.community.models import Essay
+from apps.community.models import Essay, TradingBayFluidItem, TradingBaySolidItem
 
 # The gate accepts only real Minecraft nicknames: 3-16 symbols,
 # letters, digits and underscore.
@@ -62,3 +62,19 @@ class EssayForm(forms.ModelForm):
                 % {"required": MIN_ESSAY_WORDS, "given": words}
             )
         return text
+
+
+class TradingBaySolidItemForm(forms.ModelForm):
+    """Adding a solid trading bay item from the hangar admin console."""
+
+    class Meta:
+        model = TradingBaySolidItem
+        fields = ["name", "mod_id", "item_name", "metadata", "buy_price", "sell_price"]
+
+
+class TradingBayFluidItemForm(forms.ModelForm):
+    """Adding a fluid trading bay item from the hangar admin console."""
+
+    class Meta:
+        model = TradingBayFluidItem
+        fields = ["name", "fluid_name", "buy_price", "sell_price"]

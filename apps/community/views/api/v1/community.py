@@ -1,92 +1,25 @@
+from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.community.models import TradingBayFluidItem, TradingBaySolidItem
+
 
 def get_goods():
+    """The trading bay pricelist, populated from the database: solid
+    items (TradingBaySolidItem) and fluids (TradingBayFluidItem) exactly
+    as the hangar admins stored them. Each model renders its own payload
+    via to_dict()."""
     return {
-        "timestamp": 1690000000000,
+        "timestamp": int(timezone.now().timestamp() * 1000),
         "vat": 22,
         "items": [
-            {
-                "modId": "gregtech",
-                "itemName": "gt.metaitem.01",
-                "metadata": 11316,
-                "buyPrice": 10,
-                "sellPrice": 0,
-            },
-            {
-                "modId": "minecraft",
-                "itemName": "egg",
-                "metadata": 0,
-                "buyPrice": 0,
-                "sellPrice": 50,
-            },
-            # {
-            #     "modId": "minecraft",
-            #     "itemName": "wheat",
-            #     "metadata": 0,
-            #     "buyPrice": 0,
-            #     "sellPrice": 25,
-            # },
-            # {
-            #     "modId": "minecraft",
-            #     "itemName": "log",
-            #     "metadata": 1,
-            #     "buyPrice": 0,
-            #     "sellPrice": 30,
-            # },
-            # {
-            #     "modId": "gregtech",
-            #     "itemName": "gt.metaitem.01",
-            #     "metadata": 11317,
-            #     "buyPrice": 11317,
-            #     "sellPrice": 64.00
-            # },
-            # {
-            #     "modId": "gregtech",
-            #     "itemName": "gt.metaitem.01",
-            #     "metadata": 11318,
-            #     "buyPrice": 11318,
-            #     "sellPrice": 64.00
-            # },
-            # {
-            #     "modId": "gregtech",
-            #     "itemName": "gt.metaitem.01",
-            #     "metadata": 11319,
-            #     "buyPrice": 11,
-            #     "sellPrice": 64.00
-            # },
-            # {
-            #     "modId": "gregtech",
-            #     "itemName": "gt.metaitem.01",
-            #     "metadata": 11320,
-            #     "buyPrice": 11320,
-            #     "sellPrice": 64.00
-            # },
-            # {
-            #     "modId": "gregtech",
-            #     "itemName": "gt.metaitem.01",
-            #     "metadata": 11321,
-            #     "buyPrice": 11321,
-            #     "sellPrice": 64.00
-            # },
-            # # {
-            # #     "modId": "gregtech",
-            # #     "itemName": "gt.metaitem.01",
-            # #     "metadata": 11332,
-            # #     "buyPrice": 11332,
-            # #     "sellPrice": 64.00
-            # },
-            # {
-            #     "modId": "gregtech",
-            #     "itemName": "gt.metaitem.01",
-            #     "metadata": 11323,
-            #     "buyPrice": 11323,
-            #     "sellPrice": 64.00
-            # }
+            item.to_dict() for item in TradingBaySolidItem.objects.order_by("pk")
         ],
-        "fluids": [{"fluidName": "molten.epoxid", "buyPrice": 2.00, "sellPrice": 0.50}],
+        "fluids": [
+            fluid.to_dict() for fluid in TradingBayFluidItem.objects.order_by("pk")
+        ],
     }
 
 

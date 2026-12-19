@@ -1,0 +1,607 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Trading Bay Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% if messages %}
+    <div class="app-messages">
+        {% for message in messages %}
+        <p class="app-message app-message--{{ message.tags }}">
+            <span class="sys-sep">//</span> {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: TRADING BAY ADMIN" %}
+    </p>
+
+    <section class="row mb-4">
+        <div class="col-12">
+            <h1 class="hero-title">{% translate "TRADING BAY MANAGER" %}</h1>
+            <p class="hero-sub">
+                {% translate "Everything the trading API serves, straight from the database. Search and sort the inventory above, or create new entries at the bottom — each one is inherited from the TradingBayItem base." %}
+            </p>
+        </div>
+    </section>
+
+    {# Inventory: current objects, each list collapsible, searchable and sortable #}
+    <section class="row mb-4">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// INVENTORY" %}</h2>
+            <p class="section-sub">
+                {% translate "What the trading API currently serves. Every list is searched and sorted independently." %}
+            </p>
+
+            <details class="tb-list" open>
+                <summary>
+                    {% translate "SOLID ITEMS" %}
+                    <span class="section-count">[{{ solid_items|length }}]</span>
+                </summary>
+                <div class="tb-list-body">
+                    <form method="get" action="">
+                        <div class="tb-controls">
+                            <select class="tb-sort" name="solid_sort" onchange="this.form.submit()">
+                                <option value="">{% translate "INSERTION ORDER" %}</option>
+                                <option value="buy_asc" {% if solid_sort == "buy_asc" %}selected{% endif %}>{% translate "BUY ASC" %}</option>
+                                <option value="buy_desc" {% if solid_sort == "buy_desc" %}selected{% endif %}>{% translate "BUY DESC" %}</option>
+                                <option value="sell_asc" {% if solid_sort == "sell_asc" %}selected{% endif %}>{% translate "SELL ASC" %}</option>
+                                <option value="sell_desc" {% if solid_sort == "sell_desc" %}selected{% endif %}>{% translate "SELL DESC" %}</option>
+                            </select>
+                            <button class="btn tb-search-btn" type="submit">{% translate "SEARCH" %}</button>
+                        </div>
+                        {% comment %}
+                        {% if solid_items or solid_name or solid_mod or solid_item %}
+                        {% endcomment %}
+                        <div class="tb-table-wrap">
+                            <table class="tb-table">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input class="tb-col-search" type="text" name="solid_name"
+                                                   value="{{ solid_name }}"
+                                                   placeholder="{% translate 'filter' %}">
+                                            <span class="tb-th-label">{% translate "Name" %}</span>
+                                        </th>
+                                        <th>
+                                            <input class="tb-col-search" type="text" name="solid_mod"
+                                                   value="{{ solid_mod }}"
+                                                   placeholder="{% translate 'filter' %}">
+                                            <span class="tb-th-label">{% translate "Mod" %}</span>
+                                        </th>
+                                        <th>
+                                            <input class="tb-col-search" type="text" name="solid_item"
+                                                   value="{{ solid_item }}"
+                                                   placeholder="{% translate 'filter' %}">
+                                            <span class="tb-th-label">{% translate "Item" %}</span>
+                                        </th>
+                                        <th>{% translate "Meta" %}</th>
+                                        <th>{% translate "Buy" %}</th>
+                                        <th>{% translate "Sell" %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if not solid_items %}
+                                    <tr>
+                                        <td class="tb-empty" colspan="6">
+                                            {% translate "No solid items match the current filters." %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                        {% for item in solid_items %}
+                                        <tr>
+                                            <td class="tb-name">{{ item.name }}</td>
+                                            <td>{{ item.mod_id }}</td>
+                                            <td>{{ item.item_name }}</td>
+                                            <td>{{ item.metadata }}</td>
+                                            <td class="tb-price tb-buy">{% if item.buy_price %}{{ item.buy_price }}{% else %}[-]{% endif %}</td>
+                                            <td class="tb-price tb-sell">{% if item.sell_price %}{{ item.sell_price }}{% else %}[-]{% endif %}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% comment %}
+                        {% else %}
+                        <div class="feature-card">
+                            <h3 class="card-title">{% translate "NO SOLID ITEMS" %}</h3>
+                            <p class="card-text">
+                                {% translate "The trading bay holds no solid items yet. Create the first one below." %}
+                            </p>
+                        </div>
+                        {% endif %}
+                        {% endcomment %}
+                    </form>
+                </div>
+            </details>
+
+            <details class="tb-list" open>
+                <summary>
+                    {% translate "FLUIDS" %}
+                    <span class="section-count">[{{ fluid_items|length }}]</span>
+                </summary>
+                <div class="tb-list-body">
+                    <form method="get" action="">
+                        <div class="tb-controls">
+                            <select class="tb-sort" name="fluid_sort" onchange="this.form.submit()">
+                                <option value="">{% translate "INSERTION ORDER" %}</option>
+                                <option value="buy_asc" {% if fluid_sort == "buy_asc" %}selected{% endif %}>{% translate "BUY ASC" %}</option>
+                                <option value="buy_desc" {% if fluid_sort == "buy_desc" %}selected{% endif %}>{% translate "BUY DESC" %}</option>
+                                <option value="sell_asc" {% if fluid_sort == "sell_asc" %}selected{% endif %}>{% translate "SELL ASC" %}</option>
+                                <option value="sell_desc" {% if fluid_sort == "sell_desc" %}selected{% endif %}>{% translate "SELL DESC" %}</option>
+                            </select>
+                            <button class="btn tb-search-btn" type="submit">{% translate "SEARCH" %}</button>
+                        </div>
+                        {% if fluid_items or fluid_name or fluid_fluid %}
+                        <div class="tb-table-wrap">
+                            <table class="tb-table">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input class="tb-col-search" type="text" name="fluid_name"
+                                                   value="{{ fluid_name }}"
+                                                   placeholder="{% translate 'filter' %}">
+                                            <span class="tb-th-label">{% translate "Name" %}</span>
+                                        </th>
+                                        <th>
+                                            <input class="tb-col-search" type="text" name="fluid_fluid"
+                                                   value="{{ fluid_fluid }}"
+                                                   placeholder="{% translate 'filter' %}">
+                                            <span class="tb-th-label">{% translate "Fluid" %}</span>
+                                        </th>
+                                        <th>{% translate "Buy" %}</th>
+                                        <th>{% translate "Sell" %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in fluid_items %}
+                                    <tr>
+                                        <td class="tb-name">{{ item.name }}</td>
+                                        <td>{{ item.fluid_name }}</td>
+                                        <td class="tb-price tb-buy">{% if item.buy_price %}{{ item.buy_price }}{% else %}[-]{% endif %}</td>
+                                        <td class="tb-price tb-sell">{% if item.sell_price %}{{ item.sell_price }}{% else %}[-]{% endif %}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if not fluid_items %}
+                                    <tr>
+                                        <td class="tb-empty" colspan="4">
+                                            {% translate "No fluids match the current filters." %}
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="feature-card">
+                            <h3 class="card-title">{% translate "NO FLUIDS" %}</h3>
+                            <p class="card-text">
+                                {% translate "The trading bay holds no fluids yet. Create the first one below." %}
+                            </p>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <hr class="tb-divider">
+
+    {# Creation: the add forms, kept separate from the inventory lists #}
+    <section class="row gy-3">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// CREATE NEW ITEMS" %}</h2>
+        </div>
+        <div class="col-12 col-lg-6">
+            <article class="feature-card tb-form-card">
+                <h3 class="card-title">{% translate "ADD SOLID ITEM" %}</h3>
+                <form method="post" action="{% url 'community:trading_bay_admin' %}" class="tb-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="add_type" value="solid">
+                    {% for field in solid_form %}
+                    <div class="tb-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <p class="tb-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    {% if solid_form.non_field_errors %}
+                    <p class="tb-error">{{ solid_form.non_field_errors }}</p>
+                    {% endif %}
+                    <button class="btn tb-submit" type="submit">{% translate "ADD ITEM" %}</button>
+                </form>
+            </article>
+        </div>
+        <div class="col-12 col-lg-6">
+            <article class="feature-card tb-form-card">
+                <h3 class="card-title">{% translate "ADD FLUID" %}</h3>
+                <form method="post" action="{% url 'community:trading_bay_admin' %}" class="tb-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="add_type" value="fluid">
+                    {% for field in fluid_form %}
+                    <div class="tb-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <p class="tb-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    {% if fluid_form.non_field_errors %}
+                    <p class="tb-error">{{ fluid_form.non_field_errors }}</p>
+                    {% endif %}
+                    <button class="btn tb-submit" type="submit">{% translate "ADD FLUID" %}</button>
+                </form>
+            </article>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .section-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 0.8rem;
+    }
+
+    .section-sub {
+        color: var(--metal-grey);
+        font-size: 0.72rem;
+        line-height: 1.7;
+        margin-bottom: 1.1rem;
+    }
+
+    .section-count {
+        color: var(--metal-grey);
+        font-size: 0.75rem;
+    }
+
+    .tb-divider {
+        border: none;
+        border-top: 2px dashed var(--metal-shadow);
+        margin: 2rem 0;
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    .tb-list {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        box-shadow: 3px 3px 0 #000;
+        margin-bottom: 1.2rem;
+    }
+
+    .tb-list:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .tb-list > summary {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        cursor: pointer;
+        list-style: none;
+        padding: 0.9rem 1.1rem;
+        color: var(--amber);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        user-select: none;
+    }
+
+    .tb-list > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .tb-list > summary::before {
+        content: "[+]";
+        color: var(--metal-grey);
+        font-size: 0.75rem;
+    }
+
+    .tb-list[open] > summary::before {
+        content: "[-]";
+    }
+
+    .tb-list > summary .section-count {
+        margin-left: auto;
+    }
+
+    .tb-list-body {
+        padding: 0 1.1rem 1.1rem;
+    }
+
+    .tb-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.6rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .tb-sort {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        color: #ddd;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.72rem;
+    }
+
+    .tb-sort:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .tb-search-btn {
+        font-size: 0.65rem;
+        padding: 6px 14px;
+        border-color: var(--amber) !important;
+        color: var(--amber) !important;
+    }
+
+    .tb-table-wrap {
+        overflow-x: auto;
+        border: 2px solid var(--metal-shadow);
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .tb-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: rgba(20, 20, 20, 0.8);
+        font-size: 0.72rem;
+    }
+
+    .tb-table th {
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--amber);
+        padding: 0.7rem 0.9rem;
+        border-bottom: 2px solid var(--metal-shadow);
+        white-space: nowrap;
+    }
+
+    .tb-col-search {
+        display: block;
+        width: 100%;
+        min-width: 90px;
+        box-sizing: border-box;
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        color: #ddd;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.65rem;
+        margin-bottom: 0.45rem;
+    }
+
+    .tb-col-search:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .tb-col-search::placeholder {
+        color: var(--metal-grey);
+        opacity: 0.8;
+    }
+
+    .tb-th-label {
+        display: block;
+    }
+
+    .tb-table td {
+        padding: 0.6rem 0.9rem;
+        color: #bbb;
+        border-bottom: 1px solid var(--metal-shadow);
+        white-space: nowrap;
+    }
+
+    .tb-table tbody tr:hover {
+        background-color: rgba(57, 255, 20, 0.05);
+    }
+
+    .tb-empty {
+        text-align: center;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 1.4rem 0.9rem;
+        white-space: normal;
+    }
+
+    .tb-name {
+        color: var(--neon-green);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .tb-price {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.55rem;
+    }
+
+    .tb-buy {
+        color: #ff4444;
+    }
+
+    .tb-sell {
+        color: var(--neon-green);
+    }
+
+    .tb-form-card {
+        height: 100%;
+    }
+
+    .tb-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .tb-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .tb-field label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--metal-grey);
+    }
+
+    .tb-field input,
+    .tb-field select,
+    .tb-field textarea {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        color: #ddd;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.75rem;
+        width: 100%;
+    }
+
+    .tb-field input:focus,
+    .tb-field select:focus,
+    .tb-field textarea:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .tb-error {
+        color: #ff4444;
+        font-size: 0.65rem;
+        margin: 0;
+    }
+
+    .tb-submit {
+        align-self: flex-start;
+        font-size: 0.65rem;
+        padding: 8px 16px;
+        border-color: var(--neon-green) !important;
+        color: var(--neon-green) !important;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,5 +1,7 @@
 # Create your models here.
+from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils.translation import gettext as _
 
 # Special group marking a user as an accepted server player. Granted by
 # signals when an essay is approved; members must not apply again.
@@ -86,3 +88,96 @@ class Project(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class TradingBayItemManager(models.Manager):
+    """Default manager for trading bay items: serves only the entries
+    the hangar admins have enabled. A disabled item stays in the
+    database (so it can be re-enabled later) but never appears in a
+    queryset — the pricelist API, the console and the public page all
+    read through it. Management screens that must also see the disabled
+    ones use all_objects."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(is_enabled=True)
+
+
+class TradingBayItem(models.Model):
+    """
+    Предмет торговли в Trading Bay.
+    """
+
+    name = models.CharField(
+        verbose_name="Имя объекта",
+    )
+    buy_price = models.FloatField(
+        verbose_name="Цена покупки", validators=[MinValueValidator(0.0)]
+    )
+    sell_price = models.FloatField(
+        verbose_name="Цена продажи", validators=[MinValueValidator(0.0)]
+    )
+    is_enabled = models.BooleanField(
+        verbose_name="Включён",
+        default=True,
+    )
+
+    # ruff DJ012: a plain models.Manager() counts as a field and must
+    # precede custom manager declarations.
+    all_objects = models.Manager()
+    objects = TradingBayItemManager()
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return f"{self.name} [+{self.sell_price}/-{self.buy_price}]"
+
+
+class TradingBaySolidItem(TradingBayItem):
+    """
+    Модель предмета торговли для  Trading Bay.
+    """
+
+    mod_id = models.CharField(
+        verbose_name=_("ID мода из которого идет предмет"),
+    )
+    item_name = models.CharField(
+        verbose_name=_("Имя (код) предмета"),
+    )
+    metadata = models.IntegerField(
+        verbose_name=_("meta (damage) предмета"),
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+
+    def to_dict(self):
+        """
+        Для API.
+        """
+        return {
+            "modId": self.mod_id,
+            "itemName": self.item_name,
+            "metadata": self.metadata,
+            "buyPrice": self.buy_price,
+            "sellPrice": self.sell_price,
+        }
+
+
+class TradingBayFluidItem(TradingBayItem):
+    """
+    Модель жидкости торговли для  Trading Bay.
+    """
+
+    fluid_name = models.CharField(
+        verbose_name=_("Техническое название жидкости"),
+    )
+
+    def to_dict(self):
+        """
+        Для API.
+        """
+        return {
+            "fluidName": self.fluid_name,
+            "buyPrice": self.buy_price,
+            "sellPrice": self.sell_price,
+        }

@@ -1,6 +1,11 @@
 from django.contrib import admin
 
-from apps.community.models import Essay, Project
+from apps.community.models import (
+    Essay,
+    Project,
+    TradingBaySolidItem,
+    TradingBayFluidItem,
+)
 
 
 @admin.register(Essay)
@@ -17,3 +22,43 @@ class ProjectAdmin(admin.ModelAdmin):
     list_display = ("title", "code", "template")
     search_fields = ("title", "code")
     ordering = ("pk",)
+
+
+@admin.register(TradingBaySolidItem)
+class TradingBaySolidItemAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "mod_id",
+        "item_name",
+        "metadata",
+        "buy_price",
+        "sell_price",
+        "is_enabled",
+    )
+    list_filter = ("mod_id", "is_enabled")
+    search_fields = ("name", "mod_id", "item_name")
+    ordering = ("mod_id", "item_name", "metadata")
+    list_per_page = 50
+
+    def get_queryset(self, request):
+        # The default manager hides disabled items; the management
+        # screen must still list them so they can be re-enabled.
+        return TradingBaySolidItem.all_objects.all()
+
+
+@admin.register(TradingBayFluidItem)
+class TradingBayFluidItemAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "fluid_name",
+        "buy_price",
+        "sell_price",
+        "is_enabled",
+    )
+    list_filter = ("is_enabled",)
+    search_fields = ("name", "fluid_name")
+    ordering = ("name",)
+    list_per_page = 50
+
+    def get_queryset(self, request):
+        return TradingBayFluidItem.all_objects.all()

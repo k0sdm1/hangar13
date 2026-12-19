@@ -1,0 +1,13 @@
+# Replaces .flake8: flake8-django is unmaintained and incompatible with
+# Python 3.14; ruff re-implements its rules natively (DJ*).
+line-length = 100
+
+exclude = [
+    "**/migrations",
+    "**/static",
+    "**/media",
+]
+
+[lint]
+select = ["E", "W", "F", "DJ"]
+ignore = ["E203"]

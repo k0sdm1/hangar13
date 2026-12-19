@@ -12,12 +12,18 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import CustomUser
-from apps.community.forms import EssayForm
+from apps.community.forms import (
+    EssayForm,
+    TradingBayFluidItemForm,
+    TradingBaySolidItemForm,
+)
 from apps.community.models import (
     SERVER_PLAYER_GROUP,
     SERVER_REVIEW_PRIORITY,
     Essay,
     Project,
+    TradingBayFluidItem,
+    TradingBaySolidItem,
 )
 
 
@@ -220,7 +226,11 @@ def server_entrance(request):
     return render(request, "community/server_entrance.html", {"form": form})
 
 
-def _can_review_essays(user):
+def _is_hangar_admin(user):
+    """High-priority gate for the admin consoles: the user belongs to a
+    group whose GroupMetadata.priority is at or above SERVER_REVIEW_PRIORITY
+    (the hangar-admin tier). Shared by the essay-review warden console and
+    the trading bay manager, so both open for exactly the same roles."""
     return user.groups.filter(metadata__priority__gte=SERVER_REVIEW_PRIORITY).exists()
 
 
@@ -232,7 +242,7 @@ def server_review(request):
     flips the essay to APPROVED — the post_save signal then grants the
     Server Player role. Handling the actual Minecraft whitelist is a
     separate task and is not done here."""
-    if not _can_review_essays(request.user):
+    if not _is_hangar_admin(request.user):
         raise PermissionDenied
 
     if request.method == "POST":
@@ -283,6 +293,124 @@ def server_review(request):
         request,
         "community/server_review.html",
         {"essays": essays, "reviewed_essays": reviewed_essays},
+    )
+
+
+# Price sortings offered by the trading bay console: exactly one price
+# direction at a time (buy/sell, asc/desc); any other value — including
+# none — falls back to insertion order.
+TRADING_BAY_SORTS = {
+    "buy_asc": "buy_price",
+    "buy_desc": "-buy_price",
+    "sell_asc": "sell_price",
+    "sell_desc": "-sell_price",
+}
+
+
+def _trading_bay_inventory(request):
+    """Per-column search and single-direction price sorting for the
+    trading bay screens, shared by the admin console and the public
+    browse page: every searchable column has its own GET parameter
+    (solid_name/solid_mod/solid_item, fluid_name/fluid_fluid), empty
+    ones are ignored and filled ones narrow the list further; the sort
+    picks one price direction, anything else falls back to insertion
+    order."""
+    solid_filters = {
+        "name": request.GET.get("solid_name", "").strip(),
+        "mod_id": request.GET.get("solid_mod", "").strip(),
+        "item_name": request.GET.get("solid_item", "").strip(),
+    }
+    fluid_filters = {
+        "name": request.GET.get("fluid_name", "").strip(),
+        "fluid_name": request.GET.get("fluid_fluid", "").strip(),
+    }
+    solid_sort_key = request.GET.get("solid_sort", "")
+    fluid_sort_key = request.GET.get("fluid_sort", "")
+
+    solid_items = TradingBaySolidItem.objects.all()
+    for field, value in solid_filters.items():
+        if value:
+            solid_items = solid_items.filter(**{f"{field}__icontains": value})
+    fluid_items = TradingBayFluidItem.objects.all()
+    for field, value in fluid_filters.items():
+        if value:
+            fluid_items = fluid_items.filter(**{f"{field}__icontains": value})
+
+    return {
+        "solid_items": solid_items.order_by(
+            TRADING_BAY_SORTS.get(solid_sort_key, "pk")
+        ),
+        "fluid_items": fluid_items.order_by(
+            TRADING_BAY_SORTS.get(fluid_sort_key, "pk")
+        ),
+        "solid_name": solid_filters["name"],
+        "solid_mod": solid_filters["mod_id"],
+        "solid_item": solid_filters["item_name"],
+        "fluid_name": fluid_filters["name"],
+        "fluid_fluid": fluid_filters["fluid_name"],
+        "solid_sort": solid_sort_key,
+        "fluid_sort": fluid_sort_key,
+    }
+
+
+@login_required
+def trading_bay_admin(request):
+    """Trading bay manager for hangar admins. It shows what the trading
+    API currently serves — every solid item and fluid stored in the
+    database — and offers forms to add new entries (both kinds inherit
+    from the abstract TradingBayItem). Access is gated on the same
+    high-priority role as the essay-review console
+    (GroupMetadata.priority >= SERVER_REVIEW_PRIORITY). Each inventory
+    list is searched and sorted independently: every searchable column
+    has its own GET parameter (solid_name/solid_mod/solid_item,
+    fluid_name/fluid_fluid), empty ones are ignored and filled ones are
+    combined; the sort picks a single price direction."""
+    if not _is_hangar_admin(request.user):
+        raise PermissionDenied
+
+    solid_form = TradingBaySolidItemForm(prefix="solid")
+    fluid_form = TradingBayFluidItemForm(prefix="fluid")
+
+    if request.method == "POST":
+        add_type = request.POST.get("add_type")
+        if add_type == "solid":
+            solid_form = TradingBaySolidItemForm(request.POST, prefix="solid")
+            if solid_form.is_valid():
+                item = solid_form.save()
+                messages.success(
+                    request,
+                    _("Solid item added to the trading bay: %(name)s")
+                    % {"name": item.name},
+                )
+                return redirect("community:trading_bay_admin")
+        elif add_type == "fluid":
+            fluid_form = TradingBayFluidItemForm(request.POST, prefix="fluid")
+            if fluid_form.is_valid():
+                item = fluid_form.save()
+                messages.success(
+                    request,
+                    _("Fluid added to the trading bay: %(name)s") % {"name": item.name},
+                )
+                return redirect("community:trading_bay_admin")
+        else:
+            messages.error(request, _("Unknown item type."))
+
+    context = _trading_bay_inventory(request)
+    context["solid_form"] = solid_form
+    context["fluid_form"] = fluid_form
+    return render(request, "community/trading_bay_admin.html", context)
+
+
+def trading_bay(request):
+    """Single menu entry point for the trading bay, open to everyone:
+    hangar admins (the same high-priority tier that opens the
+    essay-review console) are forwarded to the manager console with its
+    add forms, everyone else — anonymous visitors included — lands on
+    the browse-only pricelist page."""
+    if request.user.is_authenticated and _is_hangar_admin(request.user):
+        return trading_bay_admin(request)
+    return render(
+        request, "community/trading_bay.html", _trading_bay_inventory(request)
     )
 
 

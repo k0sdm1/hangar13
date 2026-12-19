@@ -4,7 +4,13 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.models import GroupMetadata
-from apps.community.models import SERVER_PLAYER_GROUP, Essay, Project
+from apps.community.models import (
+    SERVER_PLAYER_GROUP,
+    Essay,
+    Project,
+    TradingBayFluidItem,
+    TradingBaySolidItem,
+)
 from apps.community.views.views import RULES_AGREEMENT_SESSION_KEY
 
 User = get_user_model()
@@ -494,3 +500,521 @@ class ProjectPagesTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "community/projects/imex.html")
+
+
+class TradingBayPricelistTests(TestCase):
+    """The trading bay API is populated from the database: every solid
+    item and fluid the admins stored shows up in the pricelist payload."""
+
+    def setUp(self):
+        self.solid = TradingBaySolidItem.objects.create(
+            name="Iron Ingot",
+            buy_price=1.0,
+            sell_price=2.5,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=2,
+        )
+        self.fluid = TradingBayFluidItem.objects.create(
+            name="Molten Epoxy",
+            buy_price=0.5,
+            sell_price=1.25,
+            fluid_name="molten.epoxid",
+        )
+
+    def test_pricelist_serves_items_from_the_database(self):
+        response = self.client.get(reverse("api-community-get-pricelist"))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertFalse(data["errors"])
+        goods = data["data"]["goods"]
+        self.assertEqual(len(goods["items"]), 1)
+        self.assertEqual(goods["items"][0], self.solid.to_dict())
+        self.assertEqual(len(goods["fluids"]), 1)
+        self.assertEqual(goods["fluids"][0], self.fluid.to_dict())
+
+    def test_pricelist_is_empty_without_items(self):
+        TradingBaySolidItem.objects.all().delete()
+        TradingBayFluidItem.objects.all().delete()
+        response = self.client.get(reverse("api-community-get-pricelist"))
+        goods = response.json()["data"]["goods"]
+        self.assertEqual(goods["items"], [])
+        self.assertEqual(goods["fluids"], [])
+
+    def test_new_items_are_enabled_by_default(self):
+        self.assertTrue(self.solid.is_enabled)
+        self.assertTrue(self.fluid.is_enabled)
+
+    def test_disabled_items_are_not_served_by_the_api(self):
+        TradingBaySolidItem.objects.create(
+            name="Disabled Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+            is_enabled=False,
+        )
+        TradingBayFluidItem.objects.create(
+            name="Disabled Fluid",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="disabled.fluid",
+            is_enabled=False,
+        )
+        response = self.client.get(reverse("api-community-get-pricelist"))
+        goods = response.json()["data"]["goods"]
+        self.assertEqual(len(goods["items"]), 1)
+        self.assertEqual(goods["items"][0], self.solid.to_dict())
+        self.assertEqual(len(goods["fluids"]), 1)
+        self.assertEqual(goods["fluids"][0], self.fluid.to_dict())
+
+
+class TradingBayAdminTests(TestCase):
+    """The trading bay manager: priority-gated view of everything in the
+    database plus forms to add new solid items and fluids."""
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin", password="test-pass-123", email="admin@example.com"
+        )
+        admin_group = Group.objects.create(name="Hangar Admin")
+        GroupMetadata.objects.create(group=admin_group, priority=9000, is_special=True)
+        self.admin.groups.add(admin_group)
+
+        self.commoner = User.objects.create_user(
+            username="commoner",
+            password="test-pass-123",
+            email="commoner@example.com",
+        )
+
+    def test_requires_login(self):
+        response = self.client.get(reverse("community:trading_bay_admin"))
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('community:trading_bay_admin')}",
+        )
+
+    def test_user_without_priority_gets_403(self):
+        self.client.force_login(self.commoner)
+        response = self.client.get(reverse("community:trading_bay_admin"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_sees_everything_in_the_database(self):
+        TradingBaySolidItem.objects.create(
+            name="Tin Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=3,
+        )
+        TradingBayFluidItem.objects.create(
+            name="Molten Tin",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="molten.tin",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("community:trading_bay_admin"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Tin Ingot")
+        self.assertContains(response, "Molten Tin")
+        self.assertContains(response, "molten.tin")
+
+    def test_disabled_items_are_hidden_from_the_console(self):
+        TradingBaySolidItem.objects.create(
+            name="Disabled Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+            is_enabled=False,
+        )
+        TradingBayFluidItem.objects.create(
+            name="Disabled Fluid",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="disabled.fluid",
+            is_enabled=False,
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("community:trading_bay_admin"))
+        self.assertNotContains(response, "Disabled Ingot")
+        self.assertNotContains(response, "disabled.fluid")
+
+    def test_disabled_items_remain_visible_in_the_django_admin(self):
+        # The default manager hides disabled items; the Django admin is
+        # where they get toggled back on, so it must still list them.
+        TradingBaySolidItem.objects.create(
+            name="Disabled Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+            is_enabled=False,
+        )
+        root = User.objects.create_superuser(
+            username="root", password="test-pass-123", email="root@example.com"
+        )
+        self.client.force_login(root)
+        response = self.client.get(
+            reverse("admin:community_tradingbaysoliditem_changelist")
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Disabled Ingot")
+
+    def test_admin_can_add_a_solid_item(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("community:trading_bay_admin"),
+            {
+                "add_type": "solid",
+                "solid-name": "Copper Ingot",
+                "solid-mod_id": "gregtech",
+                "solid-item_name": "gt.metaitem.01",
+                "solid-metadata": "6",
+                "solid-buy_price": "1.5",
+                "solid-sell_price": "3.0",
+            },
+        )
+        self.assertRedirects(response, reverse("community:trading_bay_admin"))
+        item = TradingBaySolidItem.objects.get()
+        self.assertEqual(item.name, "Copper Ingot")
+        self.assertEqual(item.metadata, 6)
+
+    def test_admin_can_add_a_fluid(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("community:trading_bay_admin"),
+            {
+                "add_type": "fluid",
+                "fluid-name": "Molten Redstone",
+                "fluid-fluid_name": "molten.redstone",
+                "fluid-buy_price": "0.25",
+                "fluid-sell_price": "0.75",
+            },
+        )
+        self.assertRedirects(response, reverse("community:trading_bay_admin"))
+        item = TradingBayFluidItem.objects.get()
+        self.assertEqual(item.fluid_name, "molten.redstone")
+
+    def test_invalid_solid_item_is_not_saved(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("community:trading_bay_admin"),
+            {
+                "add_type": "solid",
+                "solid-name": "",
+                "solid-mod_id": "gregtech",
+                "solid-item_name": "gt.metaitem.01",
+                "solid-metadata": "not-a-number",
+                "solid-buy_price": "-1",
+                "solid-sell_price": "3.0",
+            },
+        )
+        # Form re-rendered with validation errors, nothing persisted.
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(TradingBaySolidItem.objects.count(), 0)
+
+    def test_item_added_via_the_console_shows_up_in_the_api(self):
+        self.client.force_login(self.admin)
+        self.client.post(
+            reverse("community:trading_bay_admin"),
+            {
+                "add_type": "fluid",
+                "fluid-name": "Molten Iron",
+                "fluid-fluid_name": "molten.iron",
+                "fluid-buy_price": "1.0",
+                "fluid-sell_price": "2.0",
+            },
+        )
+        data = self.client.get(reverse("api-community-get-pricelist")).json()
+        self.assertEqual(data["data"]["goods"]["fluids"][0]["fluidName"], "molten.iron")
+
+    def test_menu_link_visible_to_everyone(self):
+        # The single trading bay entry point sits in the menu for every
+        # visitor; who gets which screen is decided by the view.
+        trading_bay_url = reverse("community:trading_bay")
+
+        response = self.client.get(reverse("community:index"))
+        self.assertContains(response, trading_bay_url)
+
+        self.client.force_login(self.commoner)
+        response = self.client.get(reverse("community:index"))
+        self.assertContains(response, trading_bay_url)
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("community:index"))
+        self.assertContains(response, trading_bay_url)
+
+    def _solid_names(self, **params):
+        response = self.client.get(reverse("community:trading_bay_admin"), params)
+        self.assertEqual(response.status_code, 200)
+        return [item.name for item in response.context["solid_items"]]
+
+    def test_solid_search_matches_each_column_separately(self):
+        TradingBaySolidItem.objects.create(
+            name="Tin Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=3,
+        )
+        TradingBaySolidItem.objects.create(
+            name="Copper Ingot",
+            buy_price=1.5,
+            sell_price=3.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=6,
+        )
+        self.client.force_login(self.admin)
+        # Match by mod id covers both items, by item name as well.
+        self.assertEqual(len(self._solid_names(solid_mod="gregtech")), 2)
+        self.assertEqual(len(self._solid_names(solid_item="metaitem")), 2)
+        # Match by name covers only one of them.
+        self.assertEqual(self._solid_names(solid_name="copper"), ["Copper Ingot"])
+        # Empty filters are ignored.
+        self.assertEqual(
+            self._solid_names(solid_name="", solid_mod="", solid_item=""),
+            self._solid_names(),
+        )
+
+    def test_solid_search_combines_filled_filters(self):
+        TradingBaySolidItem.objects.create(
+            name="Copper Ingot",
+            buy_price=1.5,
+            sell_price=3.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=6,
+        )
+        TradingBaySolidItem.objects.create(
+            name="Copper Plate",
+            buy_price=1.5,
+            sell_price=3.0,
+            mod_id="ic2",
+            item_name="gt.metaitem.02",
+            metadata=7,
+        )
+        self.client.force_login(self.admin)
+        # Both filters filled: an item must match every one of them.
+        self.assertEqual(
+            self._solid_names(solid_name="copper", solid_mod="gregtech"),
+            ["Copper Ingot"],
+        )
+        # One filled filter alone still matches on its own.
+        self.assertEqual(len(self._solid_names(solid_mod="gregtech")), 1)
+        # A filled filter that matches nothing collapses the whole list.
+        self.assertEqual(
+            self._solid_names(solid_name="copper", solid_mod="nonexistent"),
+            [],
+        )
+
+    def test_fluid_search_matches_name_and_fluid_name(self):
+        TradingBayFluidItem.objects.create(
+            name="Molten Tin",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="molten.tin",
+        )
+        TradingBayFluidItem.objects.create(
+            name="Honeypot",
+            buy_price=2.0,
+            sell_price=4.0,
+            fluid_name="honey",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("community:trading_bay_admin"), {"fluid_name": "molten"}
+        )
+        self.assertEqual(
+            [item.name for item in response.context["fluid_items"]],
+            ["Molten Tin"],
+        )
+        response = self.client.get(
+            reverse("community:trading_bay_admin"), {"fluid_fluid": "honey"}
+        )
+        self.assertEqual(
+            [item.name for item in response.context["fluid_items"]],
+            ["Honeypot"],
+        )
+        # Filled filters combine: nothing matches all three at once.
+        response = self.client.get(
+            reverse("community:trading_bay_admin"),
+            {"fluid_name": "molten", "fluid_fluid": "honey"},
+        )
+        self.assertEqual(list(response.context["fluid_items"]), [])
+
+    def test_price_sorting_picks_one_direction_at_a_time(self):
+        for name, buy, sell in [("A", 3.0, 10.0), ("B", 1.0, 30.0), ("C", 2.0, 20.0)]:
+            TradingBaySolidItem.objects.create(
+                name=name,
+                buy_price=buy,
+                sell_price=sell,
+                mod_id="gregtech",
+                item_name="gt.metaitem.01",
+                metadata=0,
+            )
+        self.client.force_login(self.admin)
+        self.assertEqual(self._solid_names(solid_sort="buy_asc"), ["B", "C", "A"])
+        self.assertEqual(self._solid_names(solid_sort="buy_desc"), ["A", "C", "B"])
+        self.assertEqual(self._solid_names(solid_sort="sell_asc"), ["A", "C", "B"])
+        self.assertEqual(self._solid_names(solid_sort="sell_desc"), ["B", "C", "A"])
+
+    def test_unknown_sort_value_falls_back_to_insertion_order(self):
+        TradingBaySolidItem.objects.create(
+            name="A",
+            buy_price=5.0,
+            sell_price=1.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+        )
+        TradingBaySolidItem.objects.create(
+            name="B",
+            buy_price=1.0,
+            sell_price=5.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+        )
+        self.client.force_login(self.admin)
+        self.assertEqual(self._solid_names(solid_sort="sell_upwards"), ["A", "B"])
+
+    def test_search_with_no_hits_keeps_table_and_shows_empty_message(self):
+        TradingBaySolidItem.objects.create(
+            name="Tin Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=3,
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("community:trading_bay_admin"), {"solid_name": "zzz"}
+        )
+        # The table (headers and per-column filter inputs) stays rendered
+        # so the admin can search again without a reload.
+        self.assertContains(response, 'name="solid_name"')
+        self.assertContains(response, "No solid items match the current filters.")
+        self.assertNotContains(response, "NO MATCHES")
+
+    def test_fluid_search_with_no_hits_keeps_table_and_shows_empty_message(self):
+        TradingBayFluidItem.objects.create(
+            name="Molten Tin",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="molten.tin",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("community:trading_bay_admin"), {"fluid_name": "zzz"}
+        )
+        self.assertContains(response, 'name="fluid_name"')
+        self.assertContains(response, "No fluids match the current filters.")
+        self.assertNotContains(response, "NO MATCHES")
+
+
+class TradingBayBrowseTests(TestCase):
+    """The public pricelist page: the single trading bay entry point
+    forwards everyone without hangar-admin priority to a browse-only
+    view of the database — no add forms, no manager wording."""
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin", password="test-pass-123", email="admin@example.com"
+        )
+        admin_group = Group.objects.create(name="Hangar Admin")
+        GroupMetadata.objects.create(group=admin_group, priority=9000, is_special=True)
+        self.admin.groups.add(admin_group)
+
+        self.commoner = User.objects.create_user(
+            username="commoner",
+            password="test-pass-123",
+            email="commoner@example.com",
+        )
+
+        TradingBaySolidItem.objects.create(
+            name="Tin Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=3,
+        )
+        TradingBayFluidItem.objects.create(
+            name="Molten Tin",
+            buy_price=0.5,
+            sell_price=1.0,
+            fluid_name="molten.tin",
+        )
+
+    def test_anonymous_visitors_can_browse_the_pricelist(self):
+        response = self.client.get(reverse("community:trading_bay"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "community/trading_bay.html")
+        self.assertContains(response, "Tin Ingot")
+        self.assertContains(response, "molten.tin")
+
+    def test_disabled_items_are_hidden_from_the_public_page(self):
+        TradingBaySolidItem.objects.create(
+            name="Disabled Ingot",
+            buy_price=1.0,
+            sell_price=2.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=0,
+            is_enabled=False,
+        )
+        response = self.client.get(reverse("community:trading_bay"))
+        self.assertContains(response, "Tin Ingot")
+        self.assertNotContains(response, "Disabled Ingot")
+
+    def test_commoner_gets_the_browse_page_without_creation_forms(self):
+        self.client.force_login(self.commoner)
+        response = self.client.get(reverse("community:trading_bay"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "community/trading_bay.html")
+        self.assertContains(response, "Tin Ingot")
+        # No manager console features leak to common users.
+        self.assertNotContains(response, "TRADING BAY MANAGER")
+        self.assertNotContains(response, "ADD SOLID ITEM")
+        self.assertNotContains(response, 'name="add_type"')
+
+    def test_admin_entry_point_forwards_to_the_manager_console(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("community:trading_bay"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "community/trading_bay_admin.html")
+        self.assertContains(response, "TRADING BAY MANAGER")
+        self.assertContains(response, 'name="add_type"')
+
+    def test_browse_page_searches_and_sorts_like_the_console(self):
+        TradingBaySolidItem.objects.create(
+            name="Copper Ingot",
+            buy_price=1.5,
+            sell_price=3.0,
+            mod_id="gregtech",
+            item_name="gt.metaitem.01",
+            metadata=6,
+        )
+        self.client.force_login(self.commoner)
+        response = self.client.get(
+            reverse("community:trading_bay"), {"solid_name": "copper"}
+        )
+        self.assertEqual(
+            [item.name for item in response.context["solid_items"]], ["Copper Ingot"]
+        )
+        response = self.client.get(
+            reverse("community:trading_bay"), {"solid_sort": "buy_asc"}
+        )
+        self.assertEqual(
+            [item.name for item in response.context["solid_items"]],
+            ["Tin Ingot", "Copper Ingot"],
+        )
