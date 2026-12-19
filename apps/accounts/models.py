@@ -70,10 +70,6 @@ class CustomUser(AbstractUser):
     )
 
     @property
-    async def aget_group(self):  # async var
-        return await self.groups.all().order_by("-metadata__priority").afirst()
-
-    @property
     def get_group(self):  # sync var
         return self.groups.all().order_by("-metadata__priority").first()
 

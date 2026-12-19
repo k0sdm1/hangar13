@@ -20,7 +20,7 @@ from apps.community.models import (
 )
 
 
-async def index(request):
+def index(request):
     context = {
         "username": (
             request.user.username if request.user.is_authenticated else "stranger"
@@ -41,8 +41,7 @@ def rules(request):
     application. A candidate must read the rules and accept them before
     the essay form opens: accepting stores the agreement in the session
     for the current application, refusing returns the candidate to the
-    community page. Sync view: the session flag and the messages block
-    must stay off the async path."""
+    community page."""
     if request.method == "POST":
         if request.POST.get("action") == "accept":
             request.session[RULES_AGREEMENT_SESSION_KEY] = True

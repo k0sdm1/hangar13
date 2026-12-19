@@ -1,4 +1,3 @@
-from asgiref.sync import sync_to_async
 from django.utils import translation
 from django.conf import settings
 
@@ -21,23 +20,16 @@ class LanguagePreferenceMiddleware:
 
 class UserRoleMiddleware:
     """Resolve the user's top role group once per request and stash it on
-    request.user_role, so the user_role context processor never touches
-    the database during template rendering. Template rendering happens
-    inside the view's event loop for async views, where sync ORM access
-    raises SynchronousOnlyOperation.
+    request.user_role, so the user_role context processor and the header
+    template never query the database during rendering.
     """
-
-    # Async-only middleware: Django adapts the handler chain for async
-    # callables on both the WSGI and ASGI paths.
-    sync_capable = False
-    async_capable = True
 
     def __init__(self, get_response):
         self.get_response = get_response
 
-    async def __call__(self, request):
-        request.user_role = await sync_to_async(self._resolve_user_role)(request)
-        response = await self.get_response(request)
+    def __call__(self, request):
+        request.user_role = self._resolve_user_role(request)
+        response = self.get_response(request)
         return response
 
     @staticmethod

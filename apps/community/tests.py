@@ -408,8 +408,6 @@ class PendingEssayNotificationTests(TestCase):
         self.make_essay(username="First")
         self.make_essay(username="Second")
         self.client.force_login(self.reviewer)
-        # The index view is async: rendering must survive the sync ORM
-        # access the middleware performs before the view runs.
         response = self.client.get(reverse("community:index"))
         self.assertEqual(response.context["pending_essays_count"], 2)
         self.assertContains(response, 'class="review-alert"')

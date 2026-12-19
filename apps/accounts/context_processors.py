@@ -78,9 +78,8 @@ def language_menu(request):
 def user_role(request):
     """Expose the user's top role group as a badge for the profile
     dropdown. The value is resolved and stashed on the request by
-    UserRoleMiddleware; this processor must not query the database
-    itself, because async views render on the event loop where sync
-    ORM access raises SynchronousOnlyOperation.
+    UserRoleMiddleware, so this processor and the header templates never
+    query the database during rendering.
     Groups with GroupMetadata.priority > 0 are considered higher-ranked
     and get a decorated badge; the initial Commoner (priority 0) stays
     plain."""
