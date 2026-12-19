@@ -6,7 +6,7 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -17,6 +17,7 @@ from apps.community.models import (
     SERVER_PLAYER_GROUP,
     SERVER_REVIEW_PRIORITY,
     Essay,
+    Project,
 )
 
 
@@ -283,6 +284,26 @@ def server_review(request):
         "community/server_review.html",
         {"essays": essays, "reviewed_essays": reviewed_essays},
     )
+
+
+def projects_about(request):
+    """Общая страница о проектах: краткая запись на каждый проект из
+    базы и указание, где брать полные детали. Сами детали живут на
+    отдельных страницах project_detail — их состав и шаблон заданы
+    записью в базе."""
+    return render(
+        request,
+        "community/projects_about.html",
+        {"projects": Project.objects.order_by("pk")},
+    )
+
+
+def project_detail(request, project_code):
+    """Детальная страница одного проекта. Шаблон выбирается из базы
+    (поле template записи), поэтому каждый проект рисуется собственным
+    досье; неизвестный код — честный 404."""
+    project = get_object_or_404(Project, code=project_code)
+    return render(request, project.template, {"project": project})
 
 
 def page_400(request, exception):

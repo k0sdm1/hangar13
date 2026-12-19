@@ -50,3 +50,39 @@ class Essay(models.Model):
 
     def __str__(self):
         return f"Essay #{self.pk} from {self.user} ({self.status})"
+
+
+class Project(models.Model):
+    """Проект, о котором рассказывается на сайте. Детальная страница —
+    собственный HTML-шаблон, путь к которому хранится в базе: view
+    project_detail находит проект по коду и рендерит указанный здесь
+    шаблон, поэтому новый проект — это строка в базе плюс файл шаблона,
+    без изменений в URLs."""
+
+    code = models.SlugField(
+        unique=True,
+        max_length=50,
+        verbose_name="Код проекта",
+        help_text="Идентификатор в адресе /community/projects/<code>/ и в меню.",
+    )
+    title = models.CharField(
+        max_length=100,
+        verbose_name="Название проекта",
+    )
+    summary = models.TextField(
+        blank=True,
+        verbose_name="Краткое описание",
+        help_text="Пара предложений для страницы «About projects».",
+    )
+    template = models.CharField(
+        max_length=200,
+        verbose_name="Шаблон детальной страницы",
+        help_text="Путь к HTML-шаблону, например community/projects/hangar13.html.",
+    )
+
+    class Meta:
+        verbose_name = "Проект"
+        verbose_name_plural = "Проекты"
+
+    def __str__(self):
+        return self.title

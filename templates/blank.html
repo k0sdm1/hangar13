@@ -1072,6 +1072,15 @@
                         </div>
                     </div>
                     <div class="menu-item">
+                        <span class="menu-item-label">{% translate "projects" %}</span>
+                        <div class="menu-panel">
+                            <a class="menu-panel-link" href="{% url 'community:about_projects' %}">{% translate "About projects" %}</a>
+                            <a class="menu-panel-link" href="{% url 'community:project_detail' project_code='hangar13' %}">{% translate "Hangar-13" %}</a>
+                            <a class="menu-panel-link" href="{% url 'community:project_detail' project_code='pessimistic_things' %}">{% translate "Pessimistic Things" %}</a>
+                            <a class="menu-panel-link" href="{% url 'community:project_detail' project_code='imex' %}">{% translate "ImEx" %}</a>
+                        </div>
+                    </div>
+                    <div class="menu-item">
                         <span class="menu-item-label">{% translate "support" %}</span>
                         <div class="menu-panel">
                             <a class="menu-panel-link" href="#">{% translate "contact" %}</a>

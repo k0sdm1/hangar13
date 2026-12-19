@@ -1,0 +1,61 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Projects{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "SECTION: PROJECTS" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "PROJECTS" %}</h1>
+            <p class="hero-sub">
+                {% translate "Things built in the hangar between transmissions. Some are alive, some are shelved — all of them are logged here." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- The manifest -->
+    <section class="row gy-4 mb-4">
+        <div class="col-lg-8">
+            <h2 class="section-title">{% translate "// THE MANIFEST" %}</h2>
+            {% for project in projects %}
+            <div class="feature-card mb-3">
+                <h3 class="card-title">{{ project.title }}</h3>
+                <p class="card-text">{{ project.summary }}</p>
+            </div>
+            {% empty %}
+            <p>
+                {% translate "The hangar is quiet — no projects on the manifest yet." %}
+            </p>
+            {% endfor %}
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-card h-100 d-flex flex-column">
+                <h3 class="card-title">{% translate "HOW TO READ THIS PAGE" %}</h3>
+                <p class="card-text">
+                    {% translate "This page is the manifest only: a short entry per project. The full dossier of every project lives behind the menu." %}
+                </p>
+                <p class="card-text">
+                    {% translate "Open the menu, find the PROJECTS section, and pick the project whose file you want to read. Each one opens its own dossier." %}
+                </p>
+                <div class="mt-auto">
+                    <p class="card-text">
+                        {% translate "menu" %} &gt; {% translate "projects" %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

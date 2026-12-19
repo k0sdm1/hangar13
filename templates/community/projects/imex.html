@@ -1,0 +1,48 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "DOSSIER" %}: {{ project.code|upper }}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{{ project.title }}</h1>
+            <p class="hero-sub">{{ project.summary }}</p>
+        </div>
+    </section>
+
+    <!-- Sealed dossier -->
+    <section class="row gy-4 mb-4">
+        <div class="col-lg-8">
+            <h2 class="section-title">{% translate "// SEALED" %}</h2>
+            <p>
+                {% translate "This dossier has not been transmitted yet. The keeper is still classifying the project — the file will be filed here once the clearance is granted." %}
+            </p>
+            <p>
+                {% translate "In the meantime, the manifest page holds the short entry, and menu > projects keeps the door open." %}
+            </p>
+        </div>
+        <div class="col-lg-4">
+            <div class="feature-card h-100">
+                <h3 class="card-title">{% translate "FILE CARD" %}</h3>
+                <p class="card-text">
+                    {% translate "STATUS" %}: {% translate "CLASSIFICATION PENDING" %}<br>
+                    {% translate "CODE" %}: {{ project.code }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

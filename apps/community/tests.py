@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.models import GroupMetadata
-from apps.community.models import SERVER_PLAYER_GROUP, Essay
+from apps.community.models import SERVER_PLAYER_GROUP, Essay, Project
 from apps.community.views.views import RULES_AGREEMENT_SESSION_KEY
 
 User = get_user_model()
@@ -455,3 +455,42 @@ class PendingEssayNotificationTests(TestCase):
         self.assertEqual(response.context["pending_essays_count"], 0)
         self.assertNotContains(response, 'class="review-alert"')
         self.assertNotContains(response, 'class="menu-badge"')
+
+
+class ProjectPagesTests(TestCase):
+    """The projects system: the about page lists the database entries
+    with their short summaries, and each detail page renders the
+    template referenced by its own record."""
+
+    def test_about_page_lists_every_project(self):
+        response = self.client.get(reverse("community:about_projects"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Hangar-13")
+        self.assertContains(response, "Pessimistic Things")
+        self.assertContains(response, "ImEx")
+
+    def test_detail_page_renders(self):
+        response = self.client.get(
+            reverse("community:project_detail", kwargs={"project_code": "hangar13"})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Hangar-13")
+
+    def test_unknown_project_code_is_404(self):
+        response = self.client.get(
+            reverse("community:project_detail", kwargs={"project_code": "nope"})
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_template_is_chosen_from_the_database(self):
+        Project.objects.create(
+            code="test-project",
+            title="Test Project",
+            summary="A test entry.",
+            template="community/projects/imex.html",
+        )
+        response = self.client.get(
+            reverse("community:project_detail", kwargs={"project_code": "test-project"})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "community/projects/imex.html")

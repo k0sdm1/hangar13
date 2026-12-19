@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 04:31+0300\n"
+"POT-Creation-Date: 2026-12-19 15:40+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -110,12 +110,12 @@ msgstr ""
 "Эссе должно содержать не менее %(required)s слов; в вашем — %(given)s. "
 "Стражи ждут полную историю."
 
-#: .\apps\community\views\views.py:176
+#: .\apps\community\views\views.py:177
 msgid ""
 "You are already an accepted member of the server — the gate is open for you."
 msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
 
-#: .\apps\community\views\views.py:185
+#: .\apps\community\views\views.py:186
 msgid ""
 "Your application is still under review. Wait for the verdict before "
 "submitting another essay."
@@ -123,7 +123,7 @@ msgstr ""
 "Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
 "новое эссе."
 
-#: .\apps\community\views\views.py:194
+#: .\apps\community\views\views.py:195
 msgid ""
 "Before the essay: read the community rules and accept them. The wardens "
 "expect agreement before words."
@@ -131,7 +131,7 @@ msgstr ""
 "Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
 "прежде, чем слов."
 
-#: .\apps\community\views\views.py:212
+#: .\apps\community\views\views.py:213
 msgid ""
 "Application received. The wardens will consider your essay; the verdict "
 "arrives as a change of your role."
@@ -139,20 +139,20 @@ msgstr ""
 "Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
 "вашей роли."
 
-#: .\apps\community\views\views.py:240
+#: .\apps\community\views\views.py:241
 msgid "Unknown review action."
 msgstr "Неизвестное действие проверки."
 
-#: .\apps\community\views\views.py:250
+#: .\apps\community\views\views.py:251
 msgid "This essay is not pending anymore — it has already been reviewed."
 msgstr "Это эссе больше не на рассмотрении — его уже проверили."
 
-#: .\apps\community\views\views.py:262
+#: .\apps\community\views\views.py:263
 #, python-format
 msgid "Essay #%s accepted. The candidate joins the server."
 msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
 
-#: .\apps\community\views\views.py:267
+#: .\apps\community\views\views.py:268
 #, python-format
 msgid "Essay #%s rejected. The candidate may try again."
 msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
@@ -256,7 +256,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1101 .\templates\community\index.html:75
+#: .\templates\blank.html:1110 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -276,19 +276,20 @@ msgstr "СТАТУС СИСТЕМЫ: Новый пароль"
 msgid "Choose a new password for your account."
 msgstr "Выберите новый пароль для вашей учётной записи."
 
-#: .\templates\accounts\password_reset_confirm.html:60
+#: .\templates\accounts\password_reset_confirm.html:70
 msgid "SET PASSWORD"
 msgstr "УСТАНОВИТЬ ПАРОЛЬ"
 
-#: .\templates\accounts\password_reset_confirm.html:65
+#: .\templates\accounts\password_reset_confirm.html:75
 msgid "SYSTEM STATUS: Link rejected"
 msgstr "СТАТУС СИСТЕМЫ: Ссылка отклонена"
 
-#: .\templates\accounts\password_reset_confirm.html:67
+#: .\templates\accounts\password_reset_confirm.html:77
 msgid "This password reset link is invalid or has already been used."
-msgstr "Ссылка для восстановления пароля недействительна или уже была использована."
+msgstr ""
+"Ссылка для восстановления пароля недействительна или уже была использована."
 
-#: .\templates\accounts\password_reset_confirm.html:71
+#: .\templates\accounts\password_reset_confirm.html:81
 msgid "Request a new link"
 msgstr "Запросить новую ссылку"
 
@@ -302,11 +303,14 @@ msgstr "СТАТУС СИСТЕМЫ: Передача отправлена"
 
 #: .\templates\accounts\password_reset_done.html:15
 msgid "If an account with that email exists, a restore link is on its way."
-msgstr "Если учётная запись с таким email существует, ссылка для восстановления уже в пути."
+msgstr ""
+"Если учётная запись с таким email существует, ссылка для восстановления уже "
+"в пути."
 
 #: .\templates\accounts\password_reset_done.html:18
 msgid "Check your inbox (and the spam folder). The link works only once."
-msgstr "Проверьте почту (включая папку «Спам»). Ссылка действует только один раз."
+msgstr ""
+"Проверьте почту (включая папку «Спам»). Ссылка действует только один раз."
 
 #: .\templates\accounts\password_reset_done.html:22
 #: .\templates\accounts\password_reset_form.html:49
@@ -386,8 +390,12 @@ msgid "Войти"
 msgstr "Войти"
 
 #: .\templates\accounts\user_page.html:18 .\templates\community\index.html:22
-#: .\templates\community\members.html:12 .\templates\community\rules.html:23
-#: .\templates\community\server.html:23
+#: .\templates\community\members.html:12
+#: .\templates\community\projects\hangar13.html:12
+#: .\templates\community\projects\imex.html:12
+#: .\templates\community\projects\pessimistic_things.html:12
+#: .\templates\community\projects_about.html:12
+#: .\templates\community\rules.html:23 .\templates\community\server.html:23
 #: .\templates\community\server_entrance.html:13
 #: .\templates\community\server_review.html:21
 msgid "SYSTEM STATUS: ONLINE"
@@ -524,35 +532,55 @@ msgstr "сервер"
 msgid "review"
 msgstr "проверка"
 
-#: .\templates\blank.html:1084
+#: .\templates\blank.html:1084 .\templates\community\projects_about.html:53
+msgid "projects"
+msgstr "проекты"
+
+#: .\templates\blank.html:1086
+msgid "About projects"
+msgstr "О проектах"
+
+#: .\templates\blank.html:1087
+msgid "Hangar-13"
+msgstr ""
+
+#: .\templates\blank.html:1088
+msgid "Pessimistic Things"
+msgstr ""
+
+#: .\templates\blank.html:1089
+msgid "ImEx"
+msgstr ""
+
+#: .\templates\blank.html:1093
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1086
+#: .\templates\blank.html:1095
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1087
+#: .\templates\blank.html:1096
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1101 .\templates\community\index.html:76
+#: .\templates\blank.html:1110 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1110
+#: .\templates\blank.html:1119
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1116
+#: .\templates\blank.html:1125
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:1134
+#: .\templates\blank.html:1143
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:1136
+#: .\templates\blank.html:1145
 msgid "go to review"
 msgstr "перейти к проверке"
 
@@ -764,6 +792,137 @@ msgstr "ДАЛЕЕ"
 #: .\templates\community\members.html:132
 msgid "The roster lists members from oldest to newest."
 msgstr "Состав выводит участников от старых к новым."
+
+#: .\templates\community\projects\hangar13.html:14
+#: .\templates\community\projects\imex.html:14
+#: .\templates\community\projects\pessimistic_things.html:14
+msgid "DOSSIER"
+msgstr "ДОСЬЕ"
+
+#: .\templates\community\projects\hangar13.html:28
+msgid "// THE PROJECT"
+msgstr "// ПРОЕКТ"
+
+#: .\templates\community\projects\hangar13.html:30
+msgid ""
+"The facility you are reading this from. Hangar 13 is a community site built "
+"on Django: the member roster, the community rules, the GTNH whitelist gate "
+"with its essay trial, and error pages that speak in the voice of the "
+"facility itself."
+msgstr ""
+"Объект, с которого вы читаете это. Hangar 13 — сайт сообщества на Django: "
+"список участников, правила сообщества, шлюз белого списка GTNH с его "
+"испытанием эссе и страницы ошибок, говорящие голосом самого объекта."
+
+#: .\templates\community\projects\hangar13.html:33
+msgid ""
+"A side project — kept alive between transmissions, dressed for the winter "
+"season, and translated into Russian for half of the crew."
+msgstr ""
+"Боковой проект — живущий между передачами, наряженный к зиме и переведённый "
+"на русский для половины экипажа."
+
+#: .\templates\community\projects\hangar13.html:38
+#: .\templates\community\projects\imex.html:38
+#: .\templates\community\projects\pessimistic_things.html:38
+msgid "FILE CARD"
+msgstr "УЧЁТНАЯ КАРТА"
+
+#: .\templates\community\projects\hangar13.html:40
+#: .\templates\community\projects\imex.html:40
+#: .\templates\community\projects\pessimistic_things.html:40
+msgid "STATUS"
+msgstr "СТАТУС"
+
+#: .\templates\community\projects\hangar13.html:40
+msgid "ACTIVE"
+msgstr "АКТИВЕН"
+
+#: .\templates\community\projects\hangar13.html:41
+#: .\templates\community\projects\imex.html:41
+#: .\templates\community\projects\pessimistic_things.html:41
+msgid "CODE"
+msgstr "КОД"
+
+#: .\templates\community\projects\hangar13.html:42
+msgid "BUILT WITH"
+msgstr "СОБРАНО НА"
+
+#: .\templates\community\projects\imex.html:28
+#: .\templates\community\projects\pessimistic_things.html:28
+msgid "// SEALED"
+msgstr "// ЗАПЕЧАТАНО"
+
+#: .\templates\community\projects\imex.html:30
+#: .\templates\community\projects\pessimistic_things.html:30
+msgid ""
+"This dossier has not been transmitted yet. The keeper is still classifying "
+"the project — the file will be filed here once the clearance is granted."
+msgstr ""
+"Это досье ещё не передано. Хранитель всё ещё классифицирует проект — файл "
+"будет здесь, когда будет выдан допуск."
+
+#: .\templates\community\projects\imex.html:33
+#: .\templates\community\projects\pessimistic_things.html:33
+msgid ""
+"In the meantime, the manifest page holds the short entry, and menu > "
+"projects keeps the door open."
+msgstr ""
+"А пока короткая запись находится на странице реестра, а меню > проекты "
+"держит дверь открытой."
+
+#: .\templates\community\projects\imex.html:40
+#: .\templates\community\projects\pessimistic_things.html:40
+msgid "CLASSIFICATION PENDING"
+msgstr "ОЖИДАЕТ КЛАССИФИКАЦИИ"
+
+#: .\templates\community\projects_about.html:14
+msgid "SECTION: PROJECTS"
+msgstr "РАЗДЕЛ: ПРОЕКТЫ"
+
+#: .\templates\community\projects_about.html:20
+msgid "PROJECTS"
+msgstr "ПРОЕКТЫ"
+
+#: .\templates\community\projects_about.html:22
+msgid ""
+"Things built in the hangar between transmissions. Some are alive, some are "
+"shelved — all of them are logged here."
+msgstr ""
+"То, что построено в ангаре между передачами. Одни проекты живы, другие "
+"отложены на полку — все записаны здесь."
+
+#: .\templates\community\projects_about.html:30
+msgid "// THE MANIFEST"
+msgstr "// РЕЕСТР"
+
+#: .\templates\community\projects_about.html:38
+msgid "The hangar is quiet — no projects on the manifest yet."
+msgstr "В ангаре тихо — в реестре пока нет проектов."
+
+#: .\templates\community\projects_about.html:44
+msgid "HOW TO READ THIS PAGE"
+msgstr "КАК ЧИТАТЬ ЭТУ СТРАНИЦУ"
+
+#: .\templates\community\projects_about.html:46
+msgid ""
+"This page is the manifest only: a short entry per project. The full dossier "
+"of every project lives behind the menu."
+msgstr ""
+"Эта страница — только реестр: короткая запись на каждый проект. Полное "
+"досье каждого проекта живёт за меню."
+
+#: .\templates\community\projects_about.html:49
+msgid ""
+"Open the menu, find the PROJECTS section, and pick the project whose file "
+"you want to read. Each one opens its own dossier."
+msgstr ""
+"Откройте меню, найдите раздел ПРОЕКТЫ и выберите проект, чьё дело хотите "
+"прочитать. Каждый открывает своё досье."
+
+#: .\templates\community\projects_about.html:53
+msgid "menu"
+msgstr "меню"
 
 #: .\templates\community\rules.html:25
 msgid "GATE: RULES & AGREEMENT"
