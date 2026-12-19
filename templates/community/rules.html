@@ -1,0 +1,307 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+
+{% block title %}Hangar 13 // Rules{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% if messages %}
+    <div class="app-messages">
+        {% for message in messages %}
+        <p class="app-message app-message--{{ message.tags }}">
+            <span class="sys-sep">//</span> {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Status line -->
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: RULES & AGREEMENT" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "THE RULES" %}</h1>
+            <p class="hero-sub">
+                {% translate "Read them. Understand them. Then accept — only an accepted candidate may submit an essay." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- The rules -->
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <div class="feature-card rules-card">
+                <h2 class="section-title">{% translate "// COMMUNITY RULES" %}</h2>
+                {% comment %}
+                PLACEHOLDER RULES — replace the list items below with the
+                real community rules when the owner writes them.
+                {% endcomment %}
+                <ol class="rules-list">
+                    <li>
+                        <span class="rule-name">{% translate "Respect the crew." %}</span>
+                        {% translate "No harassment, insults, hate speech or personal attacks. Disagreements are allowed; toxicity is not." %}
+                    </li>
+                    <li>
+                        <span class="rule-name">{% translate "No griefing or raiding." %}</span>
+                        {% translate "Do not destroy, steal from or otherwise sabotage other players or their builds. The hangar stands together." %}
+                    </li>
+                    <li>
+                        <span class="rule-name">{% translate "Play fair." %}</span>
+                        {% translate "No cheating: no X-ray, no hacks, no unauthorized modifications, no exploiting bugs. Found one? Report it instead of using it." %}
+                    </li>
+                    <li>
+                        <span class="rule-name">{% translate "One honest application." %}</span>
+                        {% translate "One application at a time, written in your own words. The wardens read every essay — an honest short story beats a fabricated epic." %}
+                    </li>
+                    <li>
+                        <span class="rule-name">{% translate "The wardens' word is law." %}</span>
+                        {% translate "Their verdicts are final. Arguing with them changes nothing; a better essay changes everything." %}
+                    </li>
+                    <li>
+                        <span class="rule-name">{% translate "Keep the hangar clean." %}</span>
+                        {% translate "No spam, no NSFW content, no advertising. This is a community hub, not a billboard." %}
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- The agreement -->
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <div class="feature-card agreement-card">
+                <h2 class="section-title">{% translate "// THE AGREEMENT" %}</h2>
+                {% if user.is_authenticated %}
+                    {% if agreed %}
+                    <p class="agreement-note">
+                        {% translate "You have accepted the rules for your current application. The essay form awaits." %}
+                    </p>
+                    <a class="btn rules-accept" href="{% url 'community:server_entrance' %}">
+                        {% translate "CONTINUE TO THE APPLICATION" %}
+                    </a>
+                    {% else %}
+                    <p class="agreement-note">
+                        {% translate "Accepting the rules opens the essay form. Refusing returns you to the community — the wardens will not wait for you." %}
+                    </p>
+                    <form method="post" action="{% url 'community:rules' %}" class="agreement-form">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="accept" class="btn rules-accept">
+                            {% translate "I ACCEPT THE RULES" %}
+                        </button>
+                        <button type="submit" name="action" value="deny" class="btn rules-deny">
+                            {% translate "I DO NOT ACCEPT" %}
+                        </button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                <p class="agreement-note">
+                    {% translate "Log in to read the rules as a candidate and accept them before applying." %}
+                </p>
+                <a class="btn" href="{% url 'login' %}?next={% url 'community:server_entrance' %}">
+                    {% translate "Log in to apply" %}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer note -->
+    <p class="sys-line">
+        <span class="sys-sep">//</span>
+        {% translate "The rules are the same for every candidate. The wardens enforce them without exception." %}
+    </p>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.9rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .rules-card {
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    .agreement-card {
+        max-width: 860px;
+        margin: 0 auto;
+    }
+
+    .rules-list {
+        margin: 0;
+        padding-left: 1.4rem;
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .rules-list li {
+        margin-bottom: 1rem;
+    }
+
+    .rule-name {
+        display: block;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 0 #000;
+        margin-bottom: 0.35rem;
+    }
+
+    .agreement-note {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+        margin-bottom: 1.2rem;
+    }
+
+    .agreement-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .rules-accept {
+        font-size: 0.7rem;
+        padding: 12px 20px;
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .rules-accept:hover {
+        box-shadow: 3px 3px 0 #000, 0 0 12px rgba(57, 255, 20, 0.35);
+    }
+
+    .rules-deny {
+        font-size: 0.7rem;
+        padding: 12px 20px;
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    .rules-deny:hover {
+        box-shadow: 3px 3px 0 #000, 0 0 12px rgba(255, 68, 68, 0.35);
+    }
+
+    .agreement-card .btn {
+        margin-top: 0;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--info {
+        border-color: var(--amber);
+        color: var(--amber);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+        .rules-list {
+            padding-left: 1.1rem;
+        }
+    }
+</style>
+{% endblock %}

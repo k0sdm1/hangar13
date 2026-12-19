@@ -5,6 +5,7 @@ from django.urls import reverse
 
 from apps.accounts.models import GroupMetadata
 from apps.community.models import SERVER_PLAYER_GROUP, Essay
+from apps.community.views.views import RULES_AGREEMENT_SESSION_KEY
 
 User = get_user_model()
 
@@ -16,6 +17,12 @@ class ServerWhitelistTests(TestCase):
         self.user = User.objects.create_user(
             username="candidate", password="test-pass-123"
         )
+
+    def agree_rules(self):
+        """Pass the rules gate: set the session flag the entrance checks."""
+        session = self.client.session
+        session[RULES_AGREEMENT_SESSION_KEY] = True
+        session.save()
 
     def test_server_page_is_public(self):
         response = self.client.get(reverse("community:server"))
@@ -30,6 +37,7 @@ class ServerWhitelistTests(TestCase):
 
     def test_short_essay_is_rejected(self):
         self.client.force_login(self.user)
+        self.agree_rules()
         response = self.client.post(
             reverse("community:server_entrance"),
             {"minecraft_username": "Candidate", "text": "too short"},
@@ -40,6 +48,7 @@ class ServerWhitelistTests(TestCase):
 
     def test_invalid_minecraft_username_is_rejected(self):
         self.client.force_login(self.user)
+        self.agree_rules()
         response = self.client.post(
             reverse("community:server_entrance"),
             {"minecraft_username": "bad name!", "text": WORTHY_ESSAY},
@@ -49,6 +58,7 @@ class ServerWhitelistTests(TestCase):
 
     def test_valid_application_creates_essay_and_redirects(self):
         self.client.force_login(self.user)
+        self.agree_rules()
         response = self.client.post(
             reverse("community:server_entrance"),
             {"minecraft_username": "Candidate", "text": WORTHY_ESSAY},
@@ -61,6 +71,7 @@ class ServerWhitelistTests(TestCase):
 
     def test_pending_application_blocks_new_one(self):
         self.client.force_login(self.user)
+        self.agree_rules()
         url = reverse("community:server_entrance")
         self.client.post(url, {"minecraft_username": "Candidate", "text": WORTHY_ESSAY})
         response = self.client.post(
@@ -71,6 +82,7 @@ class ServerWhitelistTests(TestCase):
 
     def test_approval_grants_server_player_role(self):
         self.client.force_login(self.user)
+        self.agree_rules()
         url = reverse("community:server_entrance")
         self.client.post(url, {"minecraft_username": "Candidate", "text": WORTHY_ESSAY})
         essay = Essay.objects.get()
@@ -87,6 +99,7 @@ class ServerWhitelistTests(TestCase):
 
     def test_server_page_renders_in_every_state(self):
         self.client.force_login(self.user)
+        self.agree_rules()
         url = reverse("community:server")
         entrance = reverse("community:server_entrance")
 
@@ -119,6 +132,7 @@ class ServerWhitelistTests(TestCase):
         url = reverse("community:server")
         entrance = reverse("community:server_entrance")
 
+        self.agree_rules()
         self.client.post(
             entrance, {"minecraft_username": "OldName", "text": WORTHY_ESSAY}
         )
@@ -126,6 +140,7 @@ class ServerWhitelistTests(TestCase):
         essay.status = Essay.Status.REJECTED
         essay.save()
 
+        self.agree_rules()
         self.client.post(
             entrance, {"minecraft_username": "NewName", "text": WORTHY_ESSAY}
         )
@@ -140,13 +155,100 @@ class ServerWhitelistTests(TestCase):
     def test_rejected_candidate_can_submit_again(self):
         self.client.force_login(self.user)
         url = reverse("community:server_entrance")
+        self.agree_rules()
         self.client.post(url, {"minecraft_username": "Candidate", "text": WORTHY_ESSAY})
         essay = Essay.objects.get()
         essay.status = Essay.Status.REJECTED
         essay.save()
 
+        # The agreement was consumed by the first application, so the
+        # rejected candidate must accept the rules again.
+        self.agree_rules()
         response = self.client.post(
             url, {"minecraft_username": "Candidate", "text": WORTHY_ESSAY}
+        )
+        self.assertRedirects(response, reverse("community:server"))
+        self.assertEqual(Essay.objects.count(), 2)
+
+
+class RulesAgreementTests(TestCase):
+    """The rules page is the gate in front of the whitelist application:
+    a candidate must accept the rules before the essay form opens. The
+    agreement lasts for one application — submitting an essay consumes
+    it, so every new application is agreed once and only once."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="candidate", password="test-pass-123"
+        )
+
+    def test_rules_page_renders_for_anonymous(self):
+        response = self.client.get(reverse("community:rules"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "COMMUNITY RULES")
+        # Anonymous visitors cannot agree; they get a login prompt instead.
+        self.assertNotContains(response, "I ACCEPT THE RULES")
+        self.assertContains(response, reverse("login"))
+
+    def test_entrance_redirects_to_rules_without_agreement(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("community:server_entrance"))
+        self.assertRedirects(response, reverse("community:rules"))
+
+    def test_accept_rules_opens_the_essay_form(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("community:rules"), {"action": "accept"})
+        self.assertRedirects(response, reverse("community:server_entrance"))
+        response = self.client.get(reverse("community:server_entrance"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "PROVE YOUR WORTH")
+
+    def test_refuse_rules_returns_to_the_community_page(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("community:rules"), {"action": "deny"})
+        self.assertRedirects(response, f"{reverse('community:index')}?rules=denied")
+        response = self.client.get(response.url)
+        self.assertContains(response, "not worthy")
+
+    def test_accepted_rules_page_offers_the_essay_form(self):
+        self.client.force_login(self.user)
+        session = self.client.session
+        session[RULES_AGREEMENT_SESSION_KEY] = True
+        session.save()
+        response = self.client.get(reverse("community:rules"))
+        self.assertContains(response, reverse("community:server_entrance"))
+
+    def test_agreement_is_consumed_by_the_application(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("community:rules"), {"action": "accept"})
+        self.client.post(
+            reverse("community:server_entrance"),
+            {"minecraft_username": "Candidate", "text": WORTHY_ESSAY},
+        )
+        # The agreement was given for this application only; submitting
+        # the essay consumes it.
+        self.assertNotIn(RULES_AGREEMENT_SESSION_KEY, self.client.session)
+
+    def test_new_application_after_denial_requires_fresh_agreement(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse("community:rules"), {"action": "accept"})
+        self.client.post(
+            reverse("community:server_entrance"),
+            {"minecraft_username": "Candidate", "text": WORTHY_ESSAY},
+        )
+        essay = Essay.objects.get()
+        essay.status = Essay.Status.REJECTED
+        essay.save()
+
+        # The gate sends the rejected candidate back to the rules.
+        response = self.client.get(reverse("community:server_entrance"))
+        self.assertRedirects(response, reverse("community:rules"))
+
+        # A fresh agreement opens the form again.
+        self.client.post(reverse("community:rules"), {"action": "accept"})
+        response = self.client.post(
+            reverse("community:server_entrance"),
+            {"minecraft_username": "Candidate", "text": WORTHY_ESSAY},
         )
         self.assertRedirects(response, reverse("community:server"))
         self.assertEqual(Essay.objects.count(), 2)
@@ -274,3 +376,84 @@ class ServerReviewTests(TestCase):
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("community:server"))
         self.assertContains(response, review_url)
+
+
+class PendingEssayNotificationTests(TestCase):
+    """The site-wide alert that keeps reviewers from missing pending
+    essays: banner on every page plus the count pill on the menu link."""
+
+    def setUp(self):
+        self.reviewer = User.objects.create_user(
+            username="warden", password="test-pass-123", email="warden@example.com"
+        )
+        warden_group = Group.objects.create(name="Warden")
+        GroupMetadata.objects.create(group=warden_group, priority=9000, is_special=True)
+        self.reviewer.groups.add(warden_group)
+
+        self.candidate = User.objects.create_user(
+            username="candidate",
+            password="test-pass-123",
+            email="candidate@example.com",
+        )
+
+    def make_essay(self, username="Candidate", status=Essay.Status.CREATED):
+        return Essay.objects.create(
+            user=self.candidate,
+            minecraft_username=username,
+            text=WORTHY_ESSAY,
+            status=status,
+        )
+
+    def test_reviewer_sees_alert_with_count(self):
+        self.make_essay(username="First")
+        self.make_essay(username="Second")
+        self.client.force_login(self.reviewer)
+        # The index view is async: rendering must survive the sync ORM
+        # access the middleware performs before the view runs.
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_essays_count"], 2)
+        self.assertContains(response, 'class="review-alert"')
+
+    def test_alert_absent_when_queue_empty(self):
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_essays_count"], 0)
+        self.assertNotContains(response, 'class="review-alert"')
+
+    def test_alert_hidden_from_non_reviewers(self):
+        self.make_essay()
+        self.client.force_login(self.candidate)
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_essays_count"], 0)
+        self.assertNotContains(response, 'class="review-alert"')
+
+    def test_alert_hidden_for_anonymous(self):
+        self.make_essay()
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_essays_count"], 0)
+        self.assertNotContains(response, 'class="review-alert"')
+
+    def test_alert_hidden_on_the_review_page_itself(self):
+        self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:server_review"))
+        self.assertEqual(response.context["pending_essays_count"], 1)
+        self.assertNotContains(response, 'class="review-alert"')
+
+    def test_menu_badge_shows_pending_count(self):
+        self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:index"))
+        self.assertContains(response, '<span class="menu-badge">1</span>')
+
+    def test_alert_disappears_after_last_essay_reviewed(self):
+        essay = self.make_essay()
+        self.client.force_login(self.reviewer)
+        self.client.post(
+            reverse("community:server_review"),
+            {"essay_id": essay.pk, "action": "reject"},
+        )
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_essays_count"], 0)
+        self.assertNotContains(response, 'class="review-alert"')
+        self.assertNotContains(response, 'class="menu-badge"')

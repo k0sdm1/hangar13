@@ -90,6 +90,8 @@ MIDDLEWARE = [
     # Resolves the user's role group for the header badge before rendering,
     # so templates never hit the database (breaks async views otherwise).
     "accounts.middleware.UserRoleMiddleware",
+    # Stashes the pending-essay count for reviewers (same async-safety rule).
+    "apps.community.middleware.PendingEssaysMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -109,6 +111,7 @@ TEMPLATES = [
                 "apps.accounts.context_processors.language_menu",
                 "apps.accounts.context_processors.user_role",
                 "apps.accounts.context_processors.winter_event",
+                "apps.community.context_processors.pending_essays",
             ],
         },
     },

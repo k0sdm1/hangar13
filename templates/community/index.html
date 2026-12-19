@@ -7,6 +7,15 @@
 {% block content %}
 <div class="container">
 
+    {% if request.GET.rules %}
+    <div class="app-messages">
+        <p class="app-message app-message--error">
+            <span class="sys-sep">//</span>
+            {% translate "You are not worthy. You refused the community rules — the gate stays closed for you." %}
+        </p>
+    </div>
+    {% endif %}
+
     <!-- Status line -->
     <p class="sys-line">
         <span class="sys-dot online"></span>
@@ -200,6 +209,35 @@
         padding: 8px 14px;
         margin-top: 0.5rem;
         margin-right: 0.5rem;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--info {
+        border-color: var(--amber);
+        color: var(--amber);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
     }
 
     @media (max-width: 576px) {

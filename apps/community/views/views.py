@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
 from django.shortcuts import render, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -28,8 +29,30 @@ async def index(request):
     return render(request, "community/index.html", context)
 
 
-async def rules(request):
-    return redirect("community:index")
+# The rules agreement gates the whitelist application: accepting the
+# rules on the rules page sets this session flag, and the entrance view
+# checks it before showing the essay form. The flag is consumed when an
+# essay is submitted, so every application is agreed once and only once.
+RULES_AGREEMENT_SESSION_KEY = "gtnh_rules_agreed"
+
+
+def rules(request):
+    """Community rules — and the agreement gate in front of the whitelist
+    application. A candidate must read the rules and accept them before
+    the essay form opens: accepting stores the agreement in the session
+    for the current application, refusing returns the candidate to the
+    community page. Sync view: the session flag and the messages block
+    must stay off the async path."""
+    if request.method == "POST":
+        if request.POST.get("action") == "accept":
+            request.session[RULES_AGREEMENT_SESSION_KEY] = True
+            return redirect("community:server_entrance")
+        return redirect(f"{reverse('community:index')}?rules=denied")
+    return render(
+        request,
+        "community/rules.html",
+        {"agreed": bool(request.session.get(RULES_AGREEMENT_SESSION_KEY))},
+    )
 
 
 MEMBERS_PER_PAGE = 20
@@ -165,6 +188,15 @@ def server_entrance(request):
             ),
         )
         return redirect("community:server")
+    if not request.session.get(RULES_AGREEMENT_SESSION_KEY):
+        messages.info(
+            request,
+            _(
+                "Before the essay: read the community rules and accept them. "
+                "The wardens expect agreement before words."
+            ),
+        )
+        return redirect("community:rules")
 
     if request.method == "POST":
         form = EssayForm(request.POST)
@@ -172,6 +204,9 @@ def server_entrance(request):
             essay = form.save(commit=False)
             essay.user = request.user
             essay.save()
+            # The agreement was given for this application only; the next
+            # one starts with a fresh read of the rules.
+            request.session.pop(RULES_AGREEMENT_SESSION_KEY, None)
             messages.success(
                 request,
                 _(
