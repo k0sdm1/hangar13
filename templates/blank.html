@@ -759,7 +759,9 @@
             animation: review-alert-blink 1.6s ease-in-out infinite;
         }
         .radio-btn {
-            font-family: 'Press Start 2P';
+            /* The pixel font has no play/stop glyphs; the symbol fallback
+               keeps the button faces crisp and monochrome. */
+            font-family: 'Press Start 2P', 'Segoe UI Symbol', sans-serif;
             font-size: 0.55rem;
             line-height: 1;
             text-transform: uppercase;
@@ -813,7 +815,8 @@
             min-width: 0;
             overflow: hidden;
             white-space: nowrap;
-            text-overflow: ellipsis;
+            /* No text-overflow: the marquee scrolls the overflow instead,
+               and ellipsis dots would consume window characters. */
         }
         /* Timeline row: seek bar + time readout */
         .radio-seek-row {
@@ -1330,12 +1333,16 @@
                         <span class="radio-ch" id="radioCh">CH.01</span>
                         <span class="radio-title" id="radioTitle"></span>
                     </span>
+                    {# Button faces are universal media symbols — no #}
+                    {# translation needed; tooltip/aria-label carry it. #}
                     <button type="button" class="radio-btn" id="radioToggle"
                             data-label-play="{% translate 'Play' %}"
                             data-label-stop="{% translate 'Stop' %}"
-                            title="{% translate 'Play' %}">{% translate "Play" %}</button>
+                            title="{% translate 'Play' %}"
+                            aria-label="{% translate 'Play' %}">▶</button>
                     <button type="button" class="radio-btn" id="radioNext"
-                            title="{% translate 'Next' %}">{% translate "Next" %}</button>
+                            title="{% translate 'Next' %}"
+                            aria-label="{% translate 'Next' %}">▶▶</button>
                     <input type="range" class="radio-range radio-vol" id="radioVolume"
                            min="0" max="100" value="100" step="1"
                            title="{% translate 'Volume' %}"
@@ -1402,6 +1409,7 @@
         // id and the title shown on the readout.
         const HANGAR_RADIO_TRACKS = [
             { id: "zlQI4j8LCLU", title: "A Winter That Kills" },
+            { id: "19wG6MYRAaI", title: "Intrusive thoughts very long name shoul not fit" },
         ];
 
         (function () {
@@ -1424,6 +1432,10 @@
 
             const LABEL_PLAY = toggleBtn.dataset.labelPlay;
             const LABEL_STOP = toggleBtn.dataset.labelStop;
+            // Universal media symbols for the button faces — they need no
+            // translation; the translated label goes to title/aria-label.
+            const SYMBOL_PLAY = "▶";
+            const SYMBOL_STOP = "■";
             const LABEL_COLLAPSE = collapseBtn.dataset.labelCollapse;
             const LABEL_EXPAND = collapseBtn.dataset.labelExpand;
 
@@ -1478,9 +1490,21 @@
 
             // --- readout with a char-by-char marquee for overlong titles ---
 
+            // Separator that slides in between the end of a looping title
+            // and its start, so the wrap reads as a pause, not a collision.
+            const MARQUEE_GAP = "   ";
+
             function renderTitle() {
+                if (marqueeIdx === 0) {
+                    titleEl.textContent = currentTitle;
+                    return;
+                }
+                // A fixed-width window slides one character forward through
+                // the title and wraps back to the start at the end. The
+                // readout box clips the overflow, so only the window shows.
+                const loop = currentTitle + MARQUEE_GAP;
                 titleEl.textContent =
-                    marqueeIdx > 0 ? "..." + currentTitle.slice(marqueeIdx) : currentTitle;
+                    loop.slice(marqueeIdx) + loop.slice(0, marqueeIdx);
             }
 
             function titleOverflows() {
@@ -1503,10 +1527,13 @@
                 if (radioEl.classList.contains("collapsed")) return;
                 if (reducedMotion) return;
                 if (!titleOverflows()) return;
-                // One character per second, looping back to the start.
+                // One character per second; after the gap has passed the
+                // window wraps back to the start of the title.
                 marqueeTimer = setInterval(() => {
                     marqueeIdx++;
-                    if (marqueeIdx >= currentTitle.length) marqueeIdx = 0;
+                    if (marqueeIdx >= currentTitle.length + MARQUEE_GAP.length) {
+                        marqueeIdx = 0;
+                    }
                     renderTitle();
                 }, 1000);
             }
@@ -1561,14 +1588,18 @@
 
             // --- player lifecycle ---
 
-            function setLabel(label) {
-                toggleBtn.textContent = label;
+            // The face is a symbol (language-neutral); the localized label
+            // only feeds the tooltip and the accessible name.
+            function setLabel(symbol, label) {
+                toggleBtn.textContent = symbol;
                 toggleBtn.title = label;
+                toggleBtn.setAttribute("aria-label", label);
             }
 
             function setPlayingUI(playing) {
                 radioEl.classList.toggle("playing", playing);
-                setLabel(playing ? LABEL_STOP : LABEL_PLAY);
+                setLabel(playing ? SYMBOL_STOP : SYMBOL_PLAY,
+                         playing ? LABEL_STOP : LABEL_PLAY);
             }
 
             function ensureApi() {
@@ -1582,7 +1613,7 @@
                     apiInjected = false;
                     loading = false;
                     wantPlay = false;
-                    setLabel(LABEL_PLAY);
+                    setLabel(SYMBOL_PLAY, LABEL_PLAY);
                 };
                 document.head.appendChild(script);
             }
@@ -1663,7 +1694,7 @@
                     // Cancel the pending start
                     loading = false;
                     wantPlay = false;
-                    setLabel(LABEL_PLAY);
+                    setLabel(SYMBOL_PLAY, LABEL_PLAY);
                     return;
                 }
                 if (!player || !playerReady) {
@@ -1671,7 +1702,7 @@
                     // retry after a load error): queue the play.
                     loading = true;
                     wantPlay = true;
-                    setLabel("...");
+                    setLabel("...", "...");
                     ensureApi();
                     return;
                 }
