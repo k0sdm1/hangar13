@@ -1,3 +1,14 @@
+# Unit tests for the apps.community app. They cover the GTNH whitelist
+# flow (rules gate, essay application, warden review, the reviewer
+# notification), the community pages (about/projects), the trading bay
+# (pricelist API, admin console, public browse page) and the radio API
+# behind the header player.
+#
+# Run this suite per app: `manage.py test apps.community`. Both apps
+# ship a top-level tests.py and the project inserts apps/ into sys.path,
+# so one combined run trips a tests-module import collision — that
+# error is a layout quirk, not a failing test.
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
@@ -17,11 +28,20 @@ from apps.community.views.views import RULES_AGREEMENT_SESSION_KEY
 
 User = get_user_model()
 
+# Exactly MIN_ESSAY_WORDS (300) words joined with spaces — the minimum
+# the essay form accepts, reused wherever a test needs a valid essay.
 WORTHY_ESSAY = " ".join(["word"] * 300)
 
 
 class ServerWhitelistTests(TestCase):
+    """The GTNH whitelist application: the public landing page, the
+    login/rules gates in front of the essay form, one application at a
+    time, and the status screens shown back to the candidate."""
+
     def setUp(self):
+        """A plain candidate: an account ready to log in, no groups, no
+        essays — a clean slate every test in these classes starts
+        from."""
         self.user = User.objects.create_user(
             username="candidate", password="test-pass-123"
         )
@@ -33,10 +53,17 @@ class ServerWhitelistTests(TestCase):
         session.save()
 
     def test_server_page_is_public(self):
+        """The whitelist landing page is reachable without logging in:
+        a 200 (not a redirect to login) proves the view carries no
+        @login_required, so anonymous visitors can read the gate
+        description before registering."""
         response = self.client.get(reverse("community:server"))
         self.assertEqual(response.status_code, 200)
 
     def test_entrance_requires_login(self):
+        """The essay form itself is protected: an anonymous visitor is
+        bounced to the login page, and next= points back at the
+        entrance so signing in lands them straight on the form."""
         response = self.client.get(reverse("community:server_entrance"))
         self.assertRedirects(
             response,
@@ -44,6 +71,10 @@ class ServerWhitelistTests(TestCase):
         )
 
     def test_short_essay_is_rejected(self):
+        """The form enforces MIN_ESSAY_WORDS (300). A two-word text
+        fails validation, so the form is re-rendered with the error
+        (status 200, the message mentions the 300-word minimum) and no
+        Essay row is created — the candidate simply tries again."""
         self.client.force_login(self.user)
         self.agree_rules()
         response = self.client.post(
@@ -55,6 +86,10 @@ class ServerWhitelistTests(TestCase):
         self.assertEqual(Essay.objects.count(), 0)
 
     def test_invalid_minecraft_username_is_rejected(self):
+        """clean_minecraft_username enforces the classic MC naming rule
+        (^[A-Za-z0-9_]{3,16}$): "bad name!" contains a space and a
+        punctuation mark, so the form fails validation and nothing is
+        saved even though the essay text itself is valid."""
         self.client.force_login(self.user)
         self.agree_rules()
         response = self.client.post(
@@ -65,6 +100,10 @@ class ServerWhitelistTests(TestCase):
         self.assertEqual(Essay.objects.count(), 0)
 
     def test_valid_application_creates_essay_and_redirects(self):
+        """The happy path: a valid username plus a 300-word essay saves
+        an Essay owned by the candidate in CREATED status, then the
+        view redirects to the landing page where the "under review"
+        state now shows up."""
         self.client.force_login(self.user)
         self.agree_rules()
         response = self.client.post(
@@ -78,6 +117,10 @@ class ServerWhitelistTests(TestCase):
         self.assertEqual(essay.status, Essay.Status.CREATED)
 
     def test_pending_application_blocks_new_one(self):
+        """One application at a time: the entrance view finds a CREATED
+        essay already on file and redirects instead of showing the
+        form, so the second POST creates nothing — the count stays 1
+        and the candidate is told to wait for the verdict."""
         self.client.force_login(self.user)
         self.agree_rules()
         url = reverse("community:server_entrance")
@@ -89,6 +132,11 @@ class ServerWhitelistTests(TestCase):
         self.assertEqual(Essay.objects.count(), 1)
 
     def test_approval_grants_server_player_role(self):
+        """The verdict is delivered by the post_save signal on Essay:
+        saving an instance whose status is APPROVED grants the
+        candidate the special "Server Player" group. The test flips
+        the status directly on the model because the signal — not the
+        review view — owns the role grant."""
         self.client.force_login(self.user)
         self.agree_rules()
         url = reverse("community:server_entrance")
@@ -99,6 +147,9 @@ class ServerWhitelistTests(TestCase):
         self.assertTrue(self.user.groups.filter(name=SERVER_PLAYER_GROUP).exists())
 
     def test_member_cannot_apply_again(self):
+        """An already-approved member is stopped at the entrance: the
+        view detects the Server Player group and redirects to the
+        landing page, so membership blocks any further application."""
         group, _ = Group.objects.get_or_create(name=SERVER_PLAYER_GROUP)
         self.user.groups.add(group)
         self.client.force_login(self.user)
@@ -106,6 +157,11 @@ class ServerWhitelistTests(TestCase):
         self.assertRedirects(response, reverse("community:server"))
 
     def test_server_page_renders_in_every_state(self):
+        """The landing page reflects the application state step by
+        step, so the test walks one essay through every status and
+        checks the matching screen: none -> "NO APPLICATION YET",
+        CREATED -> "UNDER REVIEW", REJECTED -> "DENIED", APPROVED ->
+        "ACCEPTED"."""
         self.client.force_login(self.user)
         self.agree_rules()
         url = reverse("community:server")
@@ -136,6 +192,12 @@ class ServerWhitelistTests(TestCase):
         self.assertContains(response, "ACCEPTED")
 
     def test_essay_archive_lists_all_essays_newest_first(self):
+        """The archive lists every essay of the candidate, newest
+        first. "Newest first" is verified with string indexes —
+        "NewName" must occur before "OldName" in the HTML — and both
+        status classes (essay-entry--rejected / --created) must be
+        rendered. The second application needs a fresh rules
+        agreement because submitting one consumes it."""
         self.client.force_login(self.user)
         url = reverse("community:server")
         entrance = reverse("community:server_entrance")
@@ -161,6 +223,10 @@ class ServerWhitelistTests(TestCase):
         self.assertLess(content.index("NewName"), content.index("OldName"))
 
     def test_rejected_candidate_can_submit_again(self):
+        """A denied candidate is not locked out forever: once the essay
+        is REJECTED the entrance opens again, and — after agreeing to
+        the rules afresh, the first submission having consumed the
+        agreement — a second essay is saved (count becomes 2)."""
         self.client.force_login(self.user)
         url = reverse("community:server_entrance")
         self.agree_rules()
@@ -186,11 +252,18 @@ class RulesAgreementTests(TestCase):
     it, so every new application is agreed once and only once."""
 
     def setUp(self):
+        """A plain candidate: an account ready to log in, no groups, no
+        essays — a clean slate every test in these classes starts
+        from."""
         self.user = User.objects.create_user(
             username="candidate", password="test-pass-123"
         )
 
     def test_rules_page_renders_for_anonymous(self):
+        """The rules page is public, but an anonymous visitor cannot
+        accept: the accept button is not rendered and a login link is
+        shown instead, because an agreement only makes sense from a
+        logged-in candidate."""
         response = self.client.get(reverse("community:rules"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "COMMUNITY RULES")
@@ -199,11 +272,19 @@ class RulesAgreementTests(TestCase):
         self.assertContains(response, reverse("login"))
 
     def test_entrance_redirects_to_rules_without_agreement(self):
+        """The gate in action: a logged-in candidate without the
+        session agreement flag is redirected from the essay form to
+        the rules page — no essay can be written before the rules are
+        accepted."""
         self.client.force_login(self.user)
         response = self.client.get(reverse("community:server_entrance"))
         self.assertRedirects(response, reverse("community:rules"))
 
     def test_accept_rules_opens_the_essay_form(self):
+        """POSTing action=accept stores the agreement flag and
+        redirects to the entrance; the follow-up GET now renders the
+        essay form ("PROVE YOUR WORTH") instead of bouncing back to
+        the rules."""
         self.client.force_login(self.user)
         response = self.client.post(reverse("community:rules"), {"action": "accept"})
         self.assertRedirects(response, reverse("community:server_entrance"))
@@ -212,6 +293,10 @@ class RulesAgreementTests(TestCase):
         self.assertContains(response, "PROVE YOUR WORTH")
 
     def test_refuse_rules_returns_to_the_community_page(self):
+        """Any action other than accept (here action=deny) counts as a
+        refusal: the candidate goes back to the community page with
+        rules=denied, and that page answers with its "not worthy"
+        notice."""
         self.client.force_login(self.user)
         response = self.client.post(reverse("community:rules"), {"action": "deny"})
         self.assertRedirects(response, f"{reverse('community:index')}?rules=denied")
@@ -219,6 +304,10 @@ class RulesAgreementTests(TestCase):
         self.assertContains(response, "not worthy")
 
     def test_accepted_rules_page_offers_the_essay_form(self):
+        """With the agreement already in the session the rules page
+        stops being a gate: it links straight to the essay form, so an
+        accepted candidate can jump there without the redirect
+        dance."""
         self.client.force_login(self.user)
         session = self.client.session
         session[RULES_AGREEMENT_SESSION_KEY] = True
@@ -227,6 +316,9 @@ class RulesAgreementTests(TestCase):
         self.assertContains(response, reverse("community:server_entrance"))
 
     def test_agreement_is_consumed_by_the_application(self):
+        """The agreement is scoped to a single application: after the
+        essay is submitted the view pops the session key, so the flag
+        is gone and the next application has to agree again."""
         self.client.force_login(self.user)
         self.client.post(reverse("community:rules"), {"action": "accept"})
         self.client.post(
@@ -238,6 +330,10 @@ class RulesAgreementTests(TestCase):
         self.assertNotIn(RULES_AGREEMENT_SESSION_KEY, self.client.session)
 
     def test_new_application_after_denial_requires_fresh_agreement(self):
+        """The full loop for a rejected candidate: with the agreement
+        consumed, the entrance redirects back to the rules; a fresh
+        accept reopens the form and the second essay is saved — count
+        becomes 2."""
         self.client.force_login(self.user)
         self.client.post(reverse("community:rules"), {"action": "accept"})
         self.client.post(
@@ -266,6 +362,9 @@ class ServerReviewTests(TestCase):
     """The warden console: priority-gated review of pending essays."""
 
     def setUp(self):
+        """Two sides of the console: a warden (a group carrying
+        GroupMetadata priority 9000, the SERVER_REVIEW_PRIORITY tier)
+        and an ordinary candidate with no decorated groups."""
         self.reviewer = User.objects.create_user(
             username="warden", password="test-pass-123", email="warden@example.com"
         )
@@ -280,6 +379,9 @@ class ServerReviewTests(TestCase):
         )
 
     def make_essay(self, username="Candidate", status=Essay.Status.CREATED):
+        """Create an essay for the candidate with the given Minecraft
+        name and status; the text is always the valid 300-word essay,
+        so tests vary only the fields they care about."""
         return Essay.objects.create(
             user=self.candidate,
             minecraft_username=username,
@@ -288,6 +390,9 @@ class ServerReviewTests(TestCase):
         )
 
     def test_review_requires_login(self):
+        """The warden console is behind @login_required: anonymous
+        visitors are redirected to the login page with next= pointing
+        back at the review URL."""
         response = self.client.get(reverse("community:server_review"))
         self.assertRedirects(
             response,
@@ -295,11 +400,20 @@ class ServerReviewTests(TestCase):
         )
 
     def test_user_without_priority_gets_403(self):
+        """The console is gated on the GroupMetadata.priority threshold
+        (>= SERVER_REVIEW_PRIORITY, 9000): a candidate without any
+        decorated group gets PermissionDenied -> 403 instead of the
+        review screen."""
         self.client.force_login(self.candidate)
         response = self.client.get(reverse("community:server_review"))
         self.assertEqual(response.status_code, 403)
 
     def test_reviewer_sees_pending_in_queue_and_judged_in_archive(self):
+        """The console splits essays in two: CREATED ones form the
+        pending queue (context "essays"), everything judged goes to
+        the archive ("reviewed_essays"). All three names are rendered
+        somewhere on the page, but only PendingGuy may appear in the
+        queue itself."""
         self.make_essay(username="PendingGuy")
         self.make_essay(username="ApprovedGuy", status=Essay.Status.APPROVED)
         self.make_essay(username="RejectedGuy", status=Essay.Status.REJECTED)
@@ -313,11 +427,18 @@ class ServerReviewTests(TestCase):
         self.assertEqual(len(response.context["reviewed_essays"]), 2)
 
     def test_empty_queue(self):
+        """With nothing pending the console still renders (200) and
+        shows its empty-state message instead of an empty table."""
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("community:server_review"))
         self.assertContains(response, "NO PENDING ESSAYS")
 
     def test_review_archive_shows_judged_essays_newest_first(self):
+        """The archive lists judged essays newest first — checked via
+        string indexes ("NewGuy" before "OldGuy") — and every row
+        carries its verdict class (review-entry--rejected /
+        --approved) so the outcome is visible at a glance. Nothing is
+        left in the pending queue."""
         old_essay = self.make_essay(username="OldGuy")
         old_essay.status = Essay.Status.REJECTED
         old_essay.save()
@@ -339,6 +460,10 @@ class ServerReviewTests(TestCase):
         self.assertContains(response, "review-entry--approved")
 
     def test_accept_approves_essay_and_grants_role(self):
+        """POSTing action=accept flips the essay to APPROVED and
+        redirects back to the console; the post_save signal reacts to
+        that save and grants the Server Player group. Both halves are
+        checked: the stored status and the role on the candidate."""
         essay = self.make_essay()
         self.client.force_login(self.reviewer)
         response = self.client.post(
@@ -351,6 +476,9 @@ class ServerReviewTests(TestCase):
         self.assertTrue(self.candidate.groups.filter(name=SERVER_PLAYER_GROUP).exists())
 
     def test_reject_marks_rejected_without_granting_role(self):
+        """The negative verdict: the essay becomes REJECTED and the
+        candidate gets no group at all — only APPROVED triggers the
+        role grant in the signal."""
         essay = self.make_essay()
         self.client.force_login(self.reviewer)
         response = self.client.post(
@@ -365,6 +493,10 @@ class ServerReviewTests(TestCase):
         )
 
     def test_already_reviewed_essay_cannot_be_reviewed_again(self):
+        """Idempotence guard: the view only picks essays with status
+        CREATED, so an action posted for an already-rejected essay
+        finds nothing to review — the essay stays REJECTED and the
+        console just reports the stale action."""
         essay = self.make_essay(status=Essay.Status.REJECTED)
         self.client.force_login(self.reviewer)
         response = self.client.post(
@@ -376,6 +508,9 @@ class ServerReviewTests(TestCase):
         self.assertEqual(essay.status, Essay.Status.REJECTED)
 
     def test_menu_link_visible_only_for_reviewers(self):
+        """The menu link to the console is role-aware: a plain
+        candidate never sees the review URL on the page, a warden
+        does — the entry point matches who may actually open it."""
         review_url = reverse("community:server_review")
         self.client.force_login(self.candidate)
         response = self.client.get(reverse("community:server"))
@@ -391,6 +526,9 @@ class PendingEssayNotificationTests(TestCase):
     essays: banner on every page plus the count pill on the menu link."""
 
     def setUp(self):
+        """Two sides of the console: a warden (a group carrying
+        GroupMetadata priority 9000, the SERVER_REVIEW_PRIORITY tier)
+        and an ordinary candidate with no decorated groups."""
         self.reviewer = User.objects.create_user(
             username="warden", password="test-pass-123", email="warden@example.com"
         )
@@ -405,6 +543,9 @@ class PendingEssayNotificationTests(TestCase):
         )
 
     def make_essay(self, username="Candidate", status=Essay.Status.CREATED):
+        """Create an essay for the candidate with the given Minecraft
+        name and status; the text is always the valid 300-word essay,
+        so tests vary only the fields they care about."""
         return Essay.objects.create(
             user=self.candidate,
             minecraft_username=username,
@@ -413,6 +554,11 @@ class PendingEssayNotificationTests(TestCase):
         )
 
     def test_reviewer_sees_alert_with_count(self):
+        """PendingEssaysMiddleware counts CREATED essays once per
+        request for reviewers and exposes the result as
+        request.pending_essays_count, which the header template turns
+        into the review-alert banner. The test asserts both the
+        context value (2) and the rendered banner class."""
         self.make_essay(username="First")
         self.make_essay(username="Second")
         self.client.force_login(self.reviewer)
@@ -421,12 +567,19 @@ class PendingEssayNotificationTests(TestCase):
         self.assertContains(response, 'class="review-alert"')
 
     def test_alert_absent_when_queue_empty(self):
+        """No pending essays -> the count is 0 and the banner is not
+        rendered at all: reviewers are not nagged about an empty
+        queue."""
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("community:index"))
         self.assertEqual(response.context["pending_essays_count"], 0)
         self.assertNotContains(response, 'class="review-alert"')
 
     def test_alert_hidden_from_non_reviewers(self):
+        """The middleware only runs the count query for users whose
+        group priority reaches SERVER_REVIEW_PRIORITY; a plain
+        candidate gets 0 even with essays waiting, so no banner can
+        leak to non-reviewers."""
         self.make_essay()
         self.client.force_login(self.candidate)
         response = self.client.get(reverse("community:index"))
@@ -434,12 +587,18 @@ class PendingEssayNotificationTests(TestCase):
         self.assertNotContains(response, 'class="review-alert"')
 
     def test_alert_hidden_for_anonymous(self):
+        """Anonymous visitors are never reviewers: the middleware
+        short-circuits on !is_authenticated and the count stays 0, so
+        the banner cannot appear on logged-out pages either."""
         self.make_essay()
         response = self.client.get(reverse("community:index"))
         self.assertEqual(response.context["pending_essays_count"], 0)
         self.assertNotContains(response, 'class="review-alert"')
 
     def test_alert_hidden_on_the_review_page_itself(self):
+        """On the console the banner would repeat what the page itself
+        shows. The count is still computed (1) for the badge, but the
+        template suppresses the alert on that very page."""
         self.make_essay()
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("community:server_review"))
@@ -447,12 +606,19 @@ class PendingEssayNotificationTests(TestCase):
         self.assertNotContains(response, 'class="review-alert"')
 
     def test_menu_badge_shows_pending_count(self):
+        """The menu link to the console carries a count pill
+        (menu-badge) so reviewers see at a glance how many essays
+        await a verdict — here exactly 1."""
         self.make_essay()
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("community:index"))
         self.assertContains(response, '<span class="menu-badge">1</span>')
 
     def test_alert_disappears_after_last_essay_reviewed(self):
+        """The notification is live, not a one-off: after the warden
+        rejects the only pending essay, the next page load recomputes
+        the count to 0 and both the banner and the menu badge are
+        gone."""
         essay = self.make_essay()
         self.client.force_login(self.reviewer)
         self.client.post(
@@ -471,6 +637,9 @@ class ProjectPagesTests(TestCase):
     template referenced by its own record."""
 
     def test_about_page_lists_every_project(self):
+        """The about page renders one entry per Project row in the
+        database: the three seeded projects (Hangar-13, Pessimistic
+        Things, ImEx) must all appear with their short summaries."""
         response = self.client.get(reverse("community:about_projects"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Hangar-13")
@@ -478,6 +647,9 @@ class ProjectPagesTests(TestCase):
         self.assertContains(response, "ImEx")
 
     def test_detail_page_renders(self):
+        """A known project code resolves through get_object_or_404 and
+        renders that project's detail page — 200 with the project's
+        title in the output."""
         response = self.client.get(
             reverse("community:project_detail", kwargs={"project_code": "hangar13"})
         )
@@ -485,12 +657,18 @@ class ProjectPagesTests(TestCase):
         self.assertContains(response, "Hangar-13")
 
     def test_unknown_project_code_is_404(self):
+        """An unknown code hits get_object_or_404's miss path: a clean
+        404 instead of a crash or a half-empty page."""
         response = self.client.get(
             reverse("community:project_detail", kwargs={"project_code": "nope"})
         )
         self.assertEqual(response.status_code, 404)
 
     def test_detail_template_is_chosen_from_the_database(self):
+        """The DB-driven heart of the detail page: the view renders
+        whichever template the Project record names in its template
+        field. The test plants a row pointing at imex.html and
+        asserts that exact template was used."""
         Project.objects.create(
             code="test-project",
             title="Test Project",
@@ -509,6 +687,8 @@ class TradingBayPricelistTests(TestCase):
     item and fluid the admins stored shows up in the pricelist payload."""
 
     def setUp(self):
+        """One enabled solid item and one enabled fluid — exactly the
+        stock the pricelist tests expect the API to serve."""
         self.solid = TradingBaySolidItem.objects.create(
             name="Iron Ingot",
             buy_price=1.0,
@@ -525,6 +705,10 @@ class TradingBayPricelistTests(TestCase):
         )
 
     def test_pricelist_serves_items_from_the_database(self):
+        """The endpoint serialises the database straight into the API
+        payload: the setUp solid and fluid come back as their
+        to_dict() representations under data.goods.items /
+        data.goods.fluids, with errors=False signalling success."""
         response = self.client.get(reverse("api-community-get-pricelist"))
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -536,6 +720,9 @@ class TradingBayPricelistTests(TestCase):
         self.assertEqual(goods["fluids"][0], self.fluid.to_dict())
 
     def test_pricelist_is_empty_without_items(self):
+        """An empty database yields empty lists rather than an error —
+        the payload shape stays constant so the client never has to
+        special-case "nothing stocked yet"."""
         TradingBaySolidItem.objects.all().delete()
         TradingBayFluidItem.objects.all().delete()
         response = self.client.get(reverse("api-community-get-pricelist"))
@@ -544,10 +731,16 @@ class TradingBayPricelistTests(TestCase):
         self.assertEqual(goods["fluids"], [])
 
     def test_new_items_are_enabled_by_default(self):
+        """is_enabled defaults to True on the abstract TradingBayItem:
+        anything an admin adds is live in the pricelist immediately,
+        and taking an item offline is a deliberate action."""
         self.assertTrue(self.solid.is_enabled)
         self.assertTrue(self.fluid.is_enabled)
 
     def test_disabled_items_are_not_served_by_the_api(self):
+        """The API reads through the default manager, which filters
+        out is_enabled=False rows: the two disabled items created here
+        must not appear, only the enabled setUp stock."""
         TradingBaySolidItem.objects.create(
             name="Disabled Ingot",
             buy_price=1.0,
@@ -577,6 +770,9 @@ class TradingBayAdminTests(TestCase):
     database plus forms to add new solid items and fluids."""
 
     def setUp(self):
+        """Two roles the trading bay screens branch on: a hangar admin
+        (group with GroupMetadata priority 9000) and a plain commoner
+        without any decorated group."""
         self.admin = User.objects.create_user(
             username="admin", password="test-pass-123", email="admin@example.com"
         )
@@ -591,6 +787,9 @@ class TradingBayAdminTests(TestCase):
         )
 
     def test_requires_login(self):
+        """The console is behind @login_required: anonymous visitors
+        are redirected to the login page with next= pointing back at
+        the console."""
         response = self.client.get(reverse("community:trading_bay_admin"))
         self.assertRedirects(
             response,
@@ -598,11 +797,17 @@ class TradingBayAdminTests(TestCase):
         )
 
     def test_user_without_priority_gets_403(self):
+        """The same priority gate as the review console: a user
+        without a group at/above SERVER_REVIEW_PRIORITY gets
+        PermissionDenied -> 403, never the manager screen."""
         self.client.force_login(self.commoner)
         response = self.client.get(reverse("community:trading_bay_admin"))
         self.assertEqual(response.status_code, 403)
 
     def test_admin_sees_everything_in_the_database(self):
+        """The console lists rows from the database — including the
+        fluid's technical name, not just its display name: Tin Ingot,
+        Molten Tin and molten.tin all appear in the rendered page."""
         TradingBaySolidItem.objects.create(
             name="Tin Ingot",
             buy_price=1.0,
@@ -625,6 +830,10 @@ class TradingBayAdminTests(TestCase):
         self.assertContains(response, "molten.tin")
 
     def test_disabled_items_are_listed_in_the_console_with_their_status(self):
+        """The console is the only surface that shows disabled entries
+        (it reads through all_objects), each marked with its status
+        class — tb-status--off offline, tb-status--on live — so an
+        admin can see what is hidden from the public and act on it."""
         # The console is the only place a disabled entry can be seen and
         # brought back online, so it must list them too, marked OFFLINE.
         TradingBaySolidItem.objects.create(
@@ -660,6 +869,9 @@ class TradingBayAdminTests(TestCase):
         self.assertContains(response, "tb-status--on")
 
     def test_disabled_items_remain_visible_in_the_django_admin(self):
+        """Belt and braces: the custom manager hides disabled items
+        from ordinary querysets, but the Django admin changelist must
+        still list them — it is where entries get toggled back on."""
         # The default manager hides disabled items; the Django admin is
         # where they get toggled back on, so it must still list them.
         TradingBaySolidItem.objects.create(
@@ -682,6 +894,11 @@ class TradingBayAdminTests(TestCase):
         self.assertContains(response, "Disabled Ingot")
 
     def test_admin_can_add_a_solid_item(self):
+        """The add form is discriminated by the add_type POST field:
+        "solid" routes the prefixed solid-* fields into
+        TradingBaySolidItemForm, which saves a new row and redirects
+        back to the console. metadata arrives as a string and the
+        form converts it to an integer."""
         self.client.force_login(self.admin)
         response = self.client.post(
             reverse("community:trading_bay_admin"),
@@ -702,6 +919,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(item.metadata, 6)
 
     def test_admin_can_add_a_fluid(self):
+        """add_type=fluid routes the prefixed fluid-* fields into
+        TradingBayFluidItemForm; the new fluid is saved — enabled,
+        since the checkbox was posted — and the console redirects."""
         self.client.force_login(self.admin)
         response = self.client.post(
             reverse("community:trading_bay_admin"),
@@ -720,6 +940,10 @@ class TradingBayAdminTests(TestCase):
         self.assertTrue(item.is_enabled)
 
     def test_invalid_solid_item_is_not_saved(self):
+        """The validation-failure path: an empty name, a non-numeric
+        metadata and a negative buy price all fail the form, so the
+        console re-renders (200) with errors and the database stays
+        empty — no garbage row is ever persisted."""
         self.client.force_login(self.admin)
         response = self.client.post(
             reverse("community:trading_bay_admin"),
@@ -738,6 +962,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(TradingBaySolidItem.objects.count(), 0)
 
     def test_item_added_via_the_console_shows_up_in_the_api(self):
+        """End-to-end check of the admin loop: a fluid added through
+        the console POST is served by the pricelist API right away —
+        both screens read the same database and the new row is enabled
+        by default."""
         self.client.force_login(self.admin)
         self.client.post(
             reverse("community:trading_bay_admin"),
@@ -754,6 +982,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(data["data"]["goods"]["fluids"][0]["fluidName"], "molten.iron")
 
     def test_menu_link_visible_to_everyone(self):
+        """The trading bay has a single menu entry point shown to
+        everyone — anonymous, commoner and admin alike; which screen
+        it leads to is decided by the view, not by hiding the link."""
         # The single trading bay entry point sits in the menu for every
         # visitor; who gets which screen is decided by the view.
         trading_bay_url = reverse("community:trading_bay")
@@ -770,11 +1001,18 @@ class TradingBayAdminTests(TestCase):
         self.assertContains(response, trading_bay_url)
 
     def _solid_names(self, **params):
+        """GET the console with the given query params and return the
+        solid item names in the order the view rendered them — that
+        order is exactly what the sorting tests assert."""
         response = self.client.get(reverse("community:trading_bay_admin"), params)
         self.assertEqual(response.status_code, 200)
         return [item.name for item in response.context["solid_items"]]
 
     def test_solid_search_matches_each_column_separately(self):
+        """Per-column search: solid_mod and solid_item match on
+        icontains (so "gregtech"/"metaitem" hit both rows) while
+        solid_name narrows to one. Empty parameters are ignored and
+        leave the listing unchanged."""
         TradingBaySolidItem.objects.create(
             name="Tin Ingot",
             buy_price=1.0,
@@ -804,6 +1042,10 @@ class TradingBayAdminTests(TestCase):
         )
 
     def test_solid_search_combines_filled_filters(self):
+        """Filled filters are ANDed — an item must satisfy every filled
+        column at once: "copper" + gregtech keeps only Copper Ingot,
+        and a filled filter that matches nothing empties the whole
+        list."""
         TradingBaySolidItem.objects.create(
             name="Copper Ingot",
             buy_price=1.5,
@@ -835,6 +1077,10 @@ class TradingBayAdminTests(TestCase):
         )
 
     def test_fluid_search_matches_name_and_fluid_name(self):
+        """Fluid search has its own parameter pair: fluid_name
+        (display name) and fluid_fluid (technical name). Each matches
+        on icontains independently; filled ones combine, so
+        molten+honey matches nothing."""
         TradingBayFluidItem.objects.create(
             name="Molten Tin",
             buy_price=0.5,
@@ -870,6 +1116,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(list(response.context["fluid_items"]), [])
 
     def test_price_sorting_picks_one_direction_at_a_time(self):
+        """The four sortings map to exactly one order_by each
+        (TRADING_BAY_SORTS): buy_asc puts the cheapest first, buy_desc
+        the dearest, likewise for sell. With three fixed prices the
+        expected order is fully determined."""
         for name, buy, sell in [("A", 3.0, 10.0), ("B", 1.0, 30.0), ("C", 2.0, 20.0)]:
             TradingBaySolidItem.objects.create(
                 name=name,
@@ -886,6 +1136,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(self._solid_names(solid_sort="sell_desc"), ["B", "C", "A"])
 
     def test_unknown_sort_value_falls_back_to_insertion_order(self):
+        """TRADING_BAY_SORTS.get(key, "pk") — any unrecognised sort
+        value falls back to primary-key order, which for freshly
+        created rows is insertion order (A before B)."""
         TradingBaySolidItem.objects.create(
             name="A",
             buy_price=5.0,
@@ -906,6 +1159,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(self._solid_names(solid_sort="sell_upwards"), ["A", "B"])
 
     def test_search_with_no_hits_keeps_table_and_shows_empty_message(self):
+        """A search with no results must not lose the interface: the
+        table and its per-column filter inputs stay rendered so the
+        admin can correct the query, and a dedicated empty message
+        appears instead of the old "NO MATCHES" banner."""
         TradingBaySolidItem.objects.create(
             name="Tin Ingot",
             buy_price=1.0,
@@ -925,6 +1182,8 @@ class TradingBayAdminTests(TestCase):
         self.assertNotContains(response, "NO MATCHES")
 
     def test_fluid_search_with_no_hits_keeps_table_and_shows_empty_message(self):
+        """The same no-hits contract for the fluid table: the filter
+        inputs survive and the fluid-specific empty message is shown."""
         TradingBayFluidItem.objects.create(
             name="Molten Tin",
             buy_price=0.5,
@@ -942,12 +1201,16 @@ class TradingBayAdminTests(TestCase):
     # --- editing entries ---
 
     def _edit_url(self, kind, item):
+        """Build the edit URL for one entry of either kind, mirroring
+        the console's /admin/edit/<kind>/<pk>/ links."""
         return reverse(
             "community:trading_bay_admin_edit",
             kwargs={"kind": kind, "item_pk": item.pk},
         )
 
     def make_solid(self, name="Tin Ingot", **kwargs):
+        """Create a solid item with sensible defaults, overridable via
+        kwargs — the edit tests tweak only what they exercise."""
         return TradingBaySolidItem.objects.create(
             name=name,
             buy_price=1.0,
@@ -959,18 +1222,27 @@ class TradingBayAdminTests(TestCase):
         )
 
     def test_edit_page_requires_login(self):
+        """The edit form is behind @login_required like the console:
+        anonymous visitors are redirected to login with next= pointing
+        at the edit URL."""
         item = self.make_solid()
         edit_url = self._edit_url("solid", item)
         response = self.client.get(edit_url)
         self.assertRedirects(response, f"{reverse('login')}?next={edit_url}")
 
     def test_edit_page_is_gated_on_hangar_admin_priority(self):
+        """The edit page carries the same hangar-admin gate as the
+        console — a commoner gets 403 even with a perfectly valid edit
+        URL."""
         item = self.make_solid()
         self.client.force_login(self.commoner)
         response = self.client.get(self._edit_url("solid", item))
         self.assertEqual(response.status_code, 403)
 
     def test_unknown_kind_is_404(self):
+        """kind must be one of TRADING_BAY_KINDS ("solid"/"fluid");
+        anything else ("gas" here) raises Http404 before the model is
+        even looked at."""
         self.client.force_login(self.admin)
         response = self.client.get(
             reverse(
@@ -981,6 +1253,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_missing_item_is_404(self):
+        """A valid kind but a nonexistent pk goes through
+        get_object_or_404: the edit page answers 404 instead of
+        crashing on a missing row."""
         self.client.force_login(self.admin)
         response = self.client.get(
             reverse(
@@ -991,6 +1266,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_edit_page_prefills_the_current_values(self):
+        """GETing the edit page builds the form bound to the instance,
+        so the rendered fields carry the current values — checked both
+        in the HTML (the name is shown) and in the form's initial
+        data."""
         item = self.make_solid(name="Prefill Ingot")
         self.client.force_login(self.admin)
         response = self.client.get(self._edit_url("solid", item))
@@ -1000,6 +1279,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(response.context["form"].initial["name"], "Prefill Ingot")
 
     def test_admin_can_edit_a_solid_item(self):
+        """POSTing the prefixed solid-* fields with the instance bound
+        updates the row in place. refresh_from_db re-reads every
+        changed field from the database to prove the save really
+        happened."""
         item = self.make_solid()
         self.client.force_login(self.admin)
         response = self.client.post(
@@ -1024,6 +1307,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(item.sell_price, 8.0)
 
     def test_edit_form_works_for_fluids_too(self):
+        """The same edit surface serves fluids: kind=fluid binds
+        TradingBayFluidItemForm to the instance and the posted
+        fluid-* fields update the name and the technical name."""
         fluid = TradingBayFluidItem.objects.create(
             name="Molten Tin",
             buy_price=0.5,
@@ -1047,6 +1333,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(fluid.fluid_name, "molten.titanium")
 
     def test_disabled_item_can_be_brought_back_online_through_the_edit_form(self):
+        """The re-enable path: an offline row is still editable (the
+        console reads through all_objects) and posting the is_enabled
+        checkbox flips it back on — the pricelist API, which filters
+        disabled rows, serves it again right after."""
         item = self.make_solid(name="Offline Ingot", is_enabled=False)
         self.client.force_login(self.admin)
         response = self.client.post(
@@ -1069,6 +1359,10 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(len(data["data"]["goods"]["items"]), 1)
 
     def test_edit_form_can_take_an_item_offline(self):
+        """The inverse: a ModelForm treats a missing checkbox as
+        unchecked, so posting the edit form without solid-is_enabled
+        saves the item with is_enabled=False and the pricelist API
+        stops serving it."""
         item = self.make_solid()
         self.client.force_login(self.admin)
         response = self.client.post(
@@ -1090,6 +1384,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(data["data"]["goods"]["items"], [])
 
     def test_disabled_item_is_editable_from_the_console(self):
+        """Disabled entries must keep their EDIT link in the console —
+        that link is the only way back online — and the edit page
+        itself has to open for them (200)."""
         # The edit link must exist for disabled entries too — that is
         # how an admin gets them back online.
         item = self.make_solid(name="Offline Ingot", is_enabled=False)
@@ -1100,6 +1397,9 @@ class TradingBayAdminTests(TestCase):
         self.assertEqual(edit_response.status_code, 200)
 
     def test_console_offers_an_edit_link_for_every_entry(self):
+        """Every inventory row — solid and fluid alike — links to its
+        own edit URL, so the admin can reach the edit form for any
+        entry type straight from the console."""
         solid = self.make_solid(name="Solid Link")
         fluid = TradingBayFluidItem.objects.create(
             name="Fluid Link",
@@ -1119,6 +1419,9 @@ class TradingBayBrowseTests(TestCase):
     view of the database — no add forms, no manager wording."""
 
     def setUp(self):
+        """Two roles the trading bay screens branch on: a hangar admin
+        (group with GroupMetadata priority 9000) and a plain commoner
+        without any decorated group."""
         self.admin = User.objects.create_user(
             username="admin", password="test-pass-123", email="admin@example.com"
         )
@@ -1148,6 +1451,9 @@ class TradingBayBrowseTests(TestCase):
         )
 
     def test_anonymous_visitors_can_browse_the_pricelist(self):
+        """The public pricelist page needs no login: anonymous
+        visitors get the browse template with the enabled items from
+        the database — names and technical names both rendered."""
         response = self.client.get(reverse("community:trading_bay"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "community/trading_bay.html")
@@ -1155,6 +1461,9 @@ class TradingBayBrowseTests(TestCase):
         self.assertContains(response, "molten.tin")
 
     def test_disabled_items_are_hidden_from_the_public_page(self):
+        """The browse page uses the enabled-only default manager, so
+        the disabled row stays invisible while the enabled one shows —
+        the public page never leaks offline stock."""
         TradingBaySolidItem.objects.create(
             name="Disabled Ingot",
             buy_price=1.0,
@@ -1169,6 +1478,9 @@ class TradingBayBrowseTests(TestCase):
         self.assertNotContains(response, "Disabled Ingot")
 
     def test_commoner_gets_the_browse_page_without_creation_forms(self):
+        """A logged-in commoner (no priority group) lands on the same
+        browse-only page: none of the manager console's furniture
+        (title, add buttons, add_type field) leaks into their view."""
         self.client.force_login(self.commoner)
         response = self.client.get(reverse("community:trading_bay"))
         self.assertEqual(response.status_code, 200)
@@ -1180,6 +1492,9 @@ class TradingBayBrowseTests(TestCase):
         self.assertNotContains(response, 'name="add_type"')
 
     def test_admin_entry_point_forwards_to_the_manager_console(self):
+        """The single menu entry point branches on role: a hangar
+        admin GETting the trading bay URL is forwarded to the manager
+        console, template and add forms included."""
         self.client.force_login(self.admin)
         response = self.client.get(reverse("community:trading_bay"))
         self.assertEqual(response.status_code, 200)
@@ -1188,6 +1503,10 @@ class TradingBayBrowseTests(TestCase):
         self.assertContains(response, 'name="add_type"')
 
     def test_browse_page_searches_and_sorts_like_the_console(self):
+        """The browse page shares _trading_bay_inventory with the
+        console, so the same GET parameters work here: solid_name
+        filters to the matching row and solid_sort=buy_asc orders by
+        price (Tin 1.0 before Copper 1.5)."""
         TradingBaySolidItem.objects.create(
             name="Copper Ingot",
             buy_price=1.5,
@@ -1218,6 +1537,9 @@ class RadioApiTests(TestCase):
     order."""
 
     def setUp(self):
+        """One playlist holding two enabled tracks plus a disabled one,
+        and one track outside any playlist — every filtering case the
+        radio API tests need."""
         self.playlist = RadioPlaylist.objects.create(name="Chillwave")
         self.first = RadioTrack.objects.create(
             playlist=self.playlist, name="Alpha", url="video-alpha"
@@ -1231,6 +1553,10 @@ class RadioApiTests(TestCase):
         )
 
     def test_tracks_endpoint_serves_enabled_tracks_sorted(self):
+        """The tracks endpoint serves only enabled tracks, sorted by
+        name: Alpha, Beta, Orphan — the disabled Zeta is filtered out.
+        Each payload carries the video id, the title and the playlist
+        id; the orphan track's playlistId is null."""
         response = self.client.get(reverse("api-radio-get-tracks"))
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -1245,6 +1571,9 @@ class RadioApiTests(TestCase):
         self.assertIsNone(tracks[2]["playlistId"])
 
     def test_tracks_endpoint_mixed_returns_the_same_tracks(self):
+        """?sort=mixed shuffles the order (order_by("?")) but never
+        changes the set: the same three enabled tracks come back in a
+        random order, so the test compares sorted names."""
         response = self.client.get(reverse("api-radio-get-tracks"), {"sort": "mixed"})
         tracks = response.json()["data"]["tracks"]
         self.assertEqual(
@@ -1252,6 +1581,9 @@ class RadioApiTests(TestCase):
         )
 
     def test_playlists_endpoint_counts_enabled_tracks(self):
+        """The playlists endpoint annotates each playlist with the
+        count of its ENABLED tracks (a filtered Count): the
+        three-track playlist reports 2 because Zeta is disabled."""
         response = self.client.get(reverse("api-radio-get-playlists"))
         self.assertEqual(response.status_code, 200)
         playlists = response.json()["data"]["playlists"]
@@ -1260,6 +1592,8 @@ class RadioApiTests(TestCase):
         self.assertEqual(playlists[0]["trackCount"], 2)
 
     def test_playlist_tracks_endpoint(self):
+        """The per-playlist endpoint returns that playlist's enabled
+        tracks sorted by name — Alpha and Beta, in order."""
         response = self.client.get(
             reverse("api-radio-get-playlist-tracks", kwargs={"pk": self.playlist.pk})
         )
@@ -1268,6 +1602,9 @@ class RadioApiTests(TestCase):
         self.assertEqual([track["name"] for track in tracks], ["Alpha", "Beta"])
 
     def test_playlist_tracks_endpoint_mixed(self):
+        """The same endpoint with ?sort=mixed still returns exactly
+        the enabled tracks of the playlist, in random order —
+        compared as a sorted set."""
         response = self.client.get(
             reverse("api-radio-get-playlist-tracks", kwargs={"pk": self.playlist.pk}),
             {"sort": "mixed"},
@@ -1276,6 +1613,9 @@ class RadioApiTests(TestCase):
         self.assertEqual(sorted(track["name"] for track in tracks), ["Alpha", "Beta"])
 
     def test_unknown_playlist_returns_404(self):
+        """A playlist id that does not exist raises DoesNotExist in
+        the view, which answers with a 404 JSON error payload
+        (errors=True) instead of a traceback."""
         response = self.client.get(
             reverse("api-radio-get-playlist-tracks", kwargs={"pk": 999999})
         )
@@ -1283,6 +1623,9 @@ class RadioApiTests(TestCase):
         self.assertTrue(response.json()["errors"])
 
     def test_non_numeric_playlist_id_returns_404(self):
+        """A non-numeric pk makes RadioPlaylist.objects.get raise
+        ValueError (an invalid primary key type) — the view catches
+        that too and answers 404, so a malformed URL never 500s."""
         response = self.client.get(
             reverse("api-radio-get-playlist-tracks", kwargs={"pk": "not-a-number"})
         )

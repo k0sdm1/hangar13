@@ -51,6 +51,8 @@ ALLOWED_HOSTS = [
 
 CSRF_TRUSTED_ORIGINS = [
     "https://pessimist.serveminecraft.net",
+    "http://192.168.88.186",
+    "http://192.168.88.186:8000",
 ]
 
 SECURE_PROXY_SSL_HEADER = (
@@ -58,8 +60,10 @@ SECURE_PROXY_SSL_HEADER = (
     "https",
 )
 
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
+# Secure cookies require HTTPS; keep them off while developing over plain HTTP
+# on the local network (DEBUG=True).
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 # Application definition
 
