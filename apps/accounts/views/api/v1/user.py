@@ -1,8 +1,9 @@
+from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from apps.accounts.models import CustomUser
+from apps.accounts.models import ONLINE_WINDOW, CustomUser
 
 
 class UserViewSet(viewsets.ViewSet):
@@ -94,5 +95,23 @@ class UserViewSet(viewsets.ViewSet):
                 "errors": False,
                 "message": "Obtained",
                 "data": {"group": special_group.name},
+            }
+        )
+
+    @action(detail=False, methods=["GET"], url_path="online")
+    def online(self, request):
+        """Usernames of everyone active within the presence window, so the
+        roster and user pages can refresh the ONLINE indicators by polling."""
+        since = timezone.now() - ONLINE_WINDOW
+        online = list(
+            CustomUser.objects.filter(last_seen__gte=since).values_list(
+                "username", flat=True
+            )
+        )
+        return Response(
+            {
+                "errors": False,
+                "message": "Obtained",
+                "data": {"online": online},
             }
         )

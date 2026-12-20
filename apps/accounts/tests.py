@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.context_processors import winter_event
-from apps.accounts.models import GroupMetadata
+from apps.accounts.models import ONLINE_WINDOW, GroupMetadata
 from services.account.display_name import change_status, cooldown_days
 
 
@@ -415,3 +415,66 @@ class PasswordResetTests(TestCase):
         )
         self._request_link(email="resetuser_ru@example.com")
         self.assertIn("Здравствуйте из Hangar 13.", mail.outbox[0].body)
+
+
+class PresenceTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="presencer",
+            email="presencer@example.com",
+            password="test-pass-123",
+        )
+
+    def test_is_online_follows_the_window(self):
+        # Never seen before -> offline
+        self.assertFalse(self.user.is_online)
+        self.user.last_seen = timezone.now() - datetime.timedelta(minutes=1)
+        self.assertTrue(self.user.is_online)
+        self.user.last_seen = (
+            timezone.now() - ONLINE_WINDOW - datetime.timedelta(seconds=1)
+        )
+        self.assertFalse(self.user.is_online)
+
+    def test_request_stamps_last_seen(self):
+        self.client.login(username="presencer", password="test-pass-123")
+        self.client.get(reverse("my_user_page"))
+        self.user.refresh_from_db()
+        self.assertIsNotNone(self.user.last_seen)
+
+    def test_last_seen_write_is_throttled(self):
+        self.client.login(username="presencer", password="test-pass-123")
+        stale = timezone.now() - datetime.timedelta(minutes=1)
+        self.user.last_seen = stale
+        self.user.save(update_fields=["last_seen"])
+        self.client.get(reverse("my_user_page"))
+        self.user.refresh_from_db()
+        # Inside the window the timestamp must not be rewritten
+        self.assertEqual(self.user.last_seen, stale)
+
+    def test_online_endpoint_lists_active_users(self):
+        self.user.last_seen = timezone.now()
+        self.user.save(update_fields=["last_seen"])
+        get_user_model().objects.create_user(
+            username="slumberer",
+            email="slumberer@example.com",
+            password="test-pass-123",
+        )
+        response = self.client.get(reverse("api-user-online"))
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertFalse(payload["errors"])
+        self.assertIn("presencer", payload["data"]["online"])
+        self.assertNotIn("slumberer", payload["data"]["online"])
+
+    def test_members_page_marks_online_members(self):
+        self.user.last_seen = timezone.now()
+        self.user.save(update_fields=["last_seen"])
+        response = self.client.get(reverse("community:members"))
+        self.assertContains(response, "member-presence is-online")
+        self.assertContains(response, 'data-username="presencer"')
+
+    def test_user_page_shows_presence(self):
+        self.user.last_seen = timezone.now()
+        self.user.save(update_fields=["last_seen"])
+        response = self.client.get(reverse("other_user_page", args=["presencer"]))
+        self.assertContains(response, "user-presence is-online")

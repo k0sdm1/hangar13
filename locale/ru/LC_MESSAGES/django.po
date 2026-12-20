@@ -1554,3 +1554,11 @@ msgstr "ДОБАВИТЬ ПРЕДМЕТ"
 #: .\templates\community\trading_bay_admin.html:246
 msgid "ADD FLUID"
 msgstr "ДОБАВИТЬ ЖИДКОСТЬ"
+
+#: .\templates\community\members.html .\templates\accounts\user_page.html
+msgid "ONLINE"
+msgstr "В СЕТИ"
+
+#: .\templates\community\members.html .\templates\accounts\user_page.html
+msgid "OFFLINE"
+msgstr "НЕ В СЕТИ"

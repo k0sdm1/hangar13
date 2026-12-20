@@ -1,5 +1,7 @@
-from django.utils import translation
+from django.utils import timezone, translation
 from django.conf import settings
+
+from apps.accounts.models import ONLINE_WINDOW
 
 
 class LanguagePreferenceMiddleware:
@@ -46,3 +48,22 @@ class UserRoleMiddleware:
             "is_decorated": metadata is not None and metadata.priority > 0,
             "priority": metadata.priority,
         }
+
+
+class LastSeenMiddleware:
+    """Stamp authenticated users with the time they were last seen, so the
+    roster and user pages can tell others the user is online. The write is
+    throttled to once per ONLINE_WINDOW, keeping it off the hot path of
+    every request."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated:
+            now = timezone.now()
+            if user.last_seen is None or now - user.last_seen > ONLINE_WINDOW:
+                user.last_seen = now
+                user.save(update_fields=["last_seen"])
+        return self.get_response(request)

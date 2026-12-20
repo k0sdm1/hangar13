@@ -45,6 +45,14 @@
                 {{ profile_user_group.name }}
             </span>
             {% endif %}
+            <div class="user-presence-line">
+                <span class="user-presence{% if profile_user.is_online %} is-online{% endif %}"
+                      data-username="{{ profile_user.username }}">
+                    <span class="presence-led"></span>
+                    <span class="presence-label presence-label--on">{% translate "ONLINE" %}</span>
+                    <span class="presence-label presence-label--off">{% translate "OFFLINE" %}</span>
+                </span>
+            </div>
         </div>
     </section>
 
@@ -148,6 +156,56 @@
         letter-spacing: 4px;
         text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
         margin-bottom: 1.2rem;
+    }
+
+    .user-presence-line {
+        margin-top: 0.9rem;
+    }
+
+    .user-presence {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.45rem;
+        letter-spacing: 1px;
+        padding: 4px 6px;
+        border: 2px solid #ff4444;
+        color: #ff4444;
+        text-shadow: 0 0 6px rgba(255, 68, 68, 0.5);
+    }
+
+    .user-presence .presence-led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ff4444;
+        box-shadow: 0 0 6px rgba(255, 68, 68, 0.6);
+        flex: 0 0 auto;
+    }
+
+    .user-presence .presence-label--on {
+        display: none;
+    }
+
+    .user-presence.is-online {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+    }
+
+    .user-presence.is-online .presence-led {
+        background: var(--neon-green);
+        box-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+        animation: pulse-dot 2s infinite;
+    }
+
+    .user-presence.is-online .presence-label--on {
+        display: inline;
+    }
+
+    .user-presence.is-online .presence-label--off {
+        display: none;
     }
 
     .section-title {
@@ -363,4 +421,27 @@
         }
     }
 </style>
+
+{# Keeps the presence chip fresh without a page reload #}
+<script>
+    (function () {
+        var chip = document.querySelector(".user-presence");
+        if (!chip) return;
+        var endpoint = "{% url 'api-user-online' %}";
+        function refresh() {
+            fetch(endpoint, { headers: { "Accept": "application/json" } })
+                .then(function (r) { return r.json(); })
+                .then(function (payload) {
+                    var online = (payload.data && payload.data.online) || [];
+                    chip.classList.toggle(
+                        "is-online",
+                        online.indexOf(chip.dataset.username) !== -1
+                    );
+                })
+                .catch(function () { /* keep the last known state */ });
+        }
+        refresh();
+        setInterval(refresh, 60000);
+    })();
+</script>
 {% endblock %}

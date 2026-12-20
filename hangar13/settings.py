@@ -83,6 +83,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Stamps last_seen for the online-presence indicators (throttled write).
+    "accounts.middleware.LastSeenMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     # After LocaleMiddleware: activates the authenticated user's saved
     # language, which must win over cookie/browser negotiation.

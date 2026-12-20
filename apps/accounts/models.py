@@ -1,6 +1,13 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, Group
 from django.db import models
+from django.utils import timezone
+
+# A user counts as online while their last_seen timestamp is inside this
+# window; LastSeenMiddleware also throttles its writes to one per window.
+ONLINE_WINDOW = timedelta(minutes=3)
 
 
 class GroupMetadata(models.Model):
@@ -68,10 +75,22 @@ class CustomUser(AbstractUser):
         blank=True,
         verbose_name="Дата и время последней смены видимого имени",
     )
+    last_seen = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="Дата и время последней активности",
+    )
 
     @property
     def get_group(self):  # sync var
         return self.groups.all().order_by("-metadata__priority").first()
+
+    @property
+    def is_online(self):
+        """True while the user was active within the presence window."""
+        if self.last_seen is None:
+            return False
+        return timezone.now() - self.last_seen <= ONLINE_WINDOW
 
     def __str__(self):
         return f"{self.username}"

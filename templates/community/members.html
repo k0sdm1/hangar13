@@ -84,6 +84,12 @@
                         {{ member.badge.name }}
                     </span>
                     {% endif %}
+                    <span class="member-presence{% if member.user.is_online %} is-online{% endif %}"
+                          data-username="{{ member.user.username }}">
+                        <span class="presence-led"></span>
+                        <span class="presence-label presence-label--on">{% translate "ONLINE" %}</span>
+                        <span class="presence-label presence-label--off">{% translate "OFFLINE" %}</span>
+                    </span>
                 </div>
                 <div class="member-meta">
                     <span class="member-login">@{{ member.user.username }}</span>
@@ -131,6 +137,31 @@
         <span class="sys-sep">//</span>
         {% translate "The roster lists members from oldest to newest." %}
     </p>
+
+    {# Keeps the presence chips fresh without a page reload #}
+    <script>
+        (function () {
+            var chips = document.querySelectorAll(".member-presence");
+            if (!chips.length) return;
+            var endpoint = "{% url 'api-user-online' %}";
+            function refresh() {
+                fetch(endpoint, { headers: { "Accept": "application/json" } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (payload) {
+                        var online = (payload.data && payload.data.online) || [];
+                        chips.forEach(function (el) {
+                            el.classList.toggle(
+                                "is-online",
+                                online.indexOf(el.dataset.username) !== -1
+                            );
+                        });
+                    })
+                    .catch(function () { /* keep the last known state */ });
+            }
+            refresh();
+            setInterval(refresh, 60000);
+        })();
+    </script>
 
 </div>
 
@@ -332,6 +363,53 @@
        need the margin reset since the dropdown styling adds one. */
     .member-main .user-badge {
         margin-top: 0;
+    }
+
+    /* --- PRESENCE --- */
+    .member-presence {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.45rem;
+        letter-spacing: 1px;
+        padding: 4px 6px;
+        border: 2px solid #ff4444;
+        color: #ff4444;
+        text-shadow: 0 0 6px rgba(255, 68, 68, 0.5);
+    }
+
+    .presence-led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ff4444;
+        box-shadow: 0 0 6px rgba(255, 68, 68, 0.6);
+        flex: 0 0 auto;
+    }
+
+    .member-presence .presence-label--on {
+        display: none;
+    }
+
+    .member-presence.is-online {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+    }
+
+    .member-presence.is-online .presence-led {
+        background: var(--neon-green);
+        box-shadow: 0 0 6px rgba(57, 255, 20, 0.6);
+        animation: pulse-dot 2s infinite;
+    }
+
+    .member-presence.is-online .presence-label--on {
+        display: inline;
+    }
+
+    .member-presence.is-online .presence-label--off {
+        display: none;
     }
 
     /* --- PAGINATION --- */
