@@ -138,7 +138,9 @@
         }
         .user-profile {
             border: 3px;
-            margin-left: auto; /* Pushes it to the far right while staying inline */
+            /* No auto margin here: the radio plate before it carries the
+               margin-left: auto that pushes this cluster to the right edge */
+            margin-left: 0;
             /* Remove position: sticky, right: 0, width: max-content */
             position: relative; /* Anchors the dropdown panel below the box */
         }
@@ -605,6 +607,9 @@
             .review-alert-lamp {
                 animation: none;
             }
+            .hangar-radio.playing .radio-lamp {
+                animation: none;
+            }
         }
         .user-profile-box {
             /* Squared riveted nameplate, matching the hangar panel style */
@@ -705,6 +710,226 @@
             font-size: 0.7rem;
             text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
             user-select: none;
+        }
+
+        /* --- HANGAR RADIO (header audio player) --- */
+        /* Riveted plate matching .auth-link / .user-profile-box. Lives in the
+           persistent shell (outside #content-area), so the hidden audio
+           player keeps running across hx-boost navigation. */
+        .hangar-radio {
+            /* Two rows: controls + readout on top, timeline underneath */
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            padding: 9px 12px;
+            flex-shrink: 0;
+            margin-left: auto; /* Pushes the radio + profile cluster to the right edge */
+            background-color: rgba(30, 30, 30, 0.95);
+            border: 3px solid var(--metal-grey);
+            box-shadow:
+                0 0 0 3px #111,
+                inset 0 0 10px rgba(0, 0, 0, 0.7);
+            /* Corner Bolts */
+            background-image:
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%),
+                radial-gradient(#555 15%, transparent 16%);
+            background-size: 10px 10px;
+            background-position:
+                0 0,          /* Top Left */
+                100% 0,       /* Top Right */
+                0 100%,       /* Bottom Left */
+                100% 100%;    /* Bottom Right */
+            background-repeat: no-repeat;
+        }
+        /* Status lamp: dark when idle, blinking neon green while playing */
+        .radio-lamp {
+            width: 10px;
+            height: 10px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background-color: #3a4140;
+            box-shadow: inset 0 0 3px #000;
+        }
+        .hangar-radio.playing .radio-lamp {
+            background-color: var(--neon-green);
+            box-shadow: 0 0 8px 2px rgba(57, 255, 20, 0.6);
+            animation: review-alert-blink 1.6s ease-in-out infinite;
+        }
+        .radio-btn {
+            font-family: 'Press Start 2P';
+            font-size: 0.55rem;
+            line-height: 1;
+            text-transform: uppercase;
+            color: var(--amber);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.55);
+            background-color: rgba(0, 0, 0, 0.35);
+            border: 2px solid var(--metal-grey);
+            padding: 8px 10px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 #000;
+            transition:
+                color 0.15s,
+                border-color 0.15s,
+                box-shadow 0.15s;
+        }
+        .radio-btn:hover {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.8);
+            box-shadow:
+                2px 2px 0 #000,
+                0 0 10px rgba(57, 255, 20, 0.35);
+        }
+        .radio-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 #000;
+        }
+        .radio-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        /* Channel readout: fixed CH tag + title that scrolls when too long */
+        .radio-readout {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex: 1;
+            min-width: 0;
+            max-width: 220px;
+            font-size: 0.55rem;
+            color: var(--amber);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+            user-select: none;
+        }
+        .radio-ch {
+            flex-shrink: 0;
+        }
+        .radio-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        /* Timeline row: seek bar + time readout */
+        .radio-seek-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .radio-time {
+            flex-shrink: 0;
+            min-width: 82px;
+            text-align: right;
+            font-size: 0.5rem;
+            color: var(--amber);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.35);
+            user-select: none;
+        }
+        /* Pixel-style sliders (project rule: no default browser widgets) */
+        .radio-range {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            background: transparent;
+            cursor: pointer;
+        }
+        .radio-range::-webkit-slider-runnable-track {
+            height: 6px;
+            background-color: #1a1a1a;
+            border: 1px solid #555;
+            box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.8);
+        }
+        .radio-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 14px;
+            margin-top: -4px; /* center the thumb on the 6px track */
+            background-color: var(--amber);
+            border: 2px solid #111;
+            border-radius: 0;
+            box-shadow: 0 0 6px rgba(255, 176, 0, 0.6);
+        }
+        .radio-range::-moz-range-track {
+            height: 6px;
+            background-color: #1a1a1a;
+            border: 1px solid #555;
+            box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.8);
+        }
+        .radio-range::-moz-range-thumb {
+            width: 6px;
+            height: 10px;
+            background-color: var(--amber);
+            border: 2px solid #111;
+            border-radius: 0;
+            box-shadow: 0 0 6px rgba(255, 176, 0, 0.6);
+        }
+        .radio-range:hover::-webkit-slider-thumb,
+        .radio-range:focus-visible::-webkit-slider-thumb {
+            background-color: var(--neon-green);
+            box-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
+        }
+        .radio-range:hover::-moz-range-thumb,
+        .radio-range:focus-visible::-moz-range-thumb {
+            background-color: var(--neon-green);
+            box-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
+        }
+        .radio-range:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+        .radio-vol {
+            width: 70px;
+            flex-shrink: 0;
+        }
+        .radio-seek {
+            flex: 1;
+            min-width: 60px;
+        }
+        /* Collapse toggle: small square button at the right edge */
+        .radio-collapse {
+            padding: 8px 6px;
+        }
+        /* Collapsed plate: lamp, play/pause, next, volume and the expand
+           toggle — the readout and timeline hide. */
+        .hangar-radio.collapsed .radio-readout,
+        .hangar-radio.collapsed .radio-seek-row {
+            display: none;
+        }
+        .hangar-radio.collapsed {
+            padding: 7px 9px;
+        }
+        .hangar-radio.collapsed .radio-row {
+            gap: 6px;
+        }
+        .hangar-radio.collapsed .radio-btn {
+            padding: 6px 7px;
+            font-size: 0.5rem;
+        }
+        .hangar-radio.collapsed .radio-vol {
+            width: 48px;
+        }
+        /* Narrow screens: keep the buttons, drop the title readout */
+        @media (max-width: 1100px) {
+            .radio-readout {
+                display: none;
+            }
+        }
+        /* Hidden host for the YouTube iframe (audio only). Parked far
+           offscreen but still rendered, so playback is never throttled;
+           position: fixed keeps it from ever scrolling into view. */
+        #hangarRadioHost {
+            position: fixed;
+            top: 0;
+            left: -9999px;
+            width: 240px;
+            height: 135px;
+            pointer-events: none;
         }
 
         /* --- USER DROPDOWN (logged in) --- */
@@ -1096,6 +1321,38 @@
             </li>
             <li><button class="btn">vote</button></li>
             <li><button class="btn">send mail</button></li>
+            {# Header radio: a persistent shell element (outside #content-area), #}
+            {# so audio keeps playing across hx-boost navigation. #}
+            <li class="hangar-radio" id="hangarRadio">
+                <div class="radio-row">
+                    <span class="radio-lamp" aria-hidden="true"></span>
+                    <span class="radio-readout" id="radioReadout">
+                        <span class="radio-ch" id="radioCh">CH.01</span>
+                        <span class="radio-title" id="radioTitle"></span>
+                    </span>
+                    <button type="button" class="radio-btn" id="radioToggle"
+                            data-label-play="{% translate 'Play' %}"
+                            data-label-stop="{% translate 'Stop' %}"
+                            title="{% translate 'Play' %}">{% translate "Play" %}</button>
+                    <button type="button" class="radio-btn" id="radioNext"
+                            title="{% translate 'Next' %}">{% translate "Next" %}</button>
+                    <input type="range" class="radio-range radio-vol" id="radioVolume"
+                           min="0" max="100" value="100" step="1"
+                           title="{% translate 'Volume' %}"
+                           aria-label="{% translate 'Volume' %}">
+                    <button type="button" class="radio-btn radio-collapse" id="radioCollapse"
+                            data-label-collapse="{% translate 'Collapse' %}"
+                            data-label-expand="{% translate 'Expand' %}"
+                            title="{% translate 'Collapse' %}">&lt;</button>
+                </div>
+                <div class="radio-seek-row">
+                    <input type="range" class="radio-range radio-seek" id="radioSeek"
+                           min="0" max="100" value="0" step="any" disabled
+                           title="{% translate 'Track position' %}"
+                           aria-label="{% translate 'Track position' %}">
+                    <span class="radio-time" id="radioTime">0:00/0:00</span>
+                </div>
+            </li>
             <!-- User profile is now inside an li -->
             <li class="user-profile">
                 {% if user.is_authenticated %}
@@ -1127,6 +1384,338 @@
             </li>
         </ul>
     </div>
+
+    {# Hidden host for the YouTube iframe: videos are never shown, only #}
+    {# their sound. It stays in the persistent shell across hx-boost swaps. #}
+    <div id="hangarRadioHost" aria-hidden="true"></div>
+
+    <script>
+        // --- HANGAR RADIO ------------------------------------------------
+        // Plays the playlist below as audio-only through a hidden,
+        // offscreen YouTube player. The API and the player are set up on
+        // page load — the player only cues a video and never autoplays —
+        // so PLAY can start playback directly inside the click handler.
+        // Because everything lives outside #content-area, the player and
+        // its state survive hx-boost navigation.
+        //
+        // EDIT ME — the playlist: one entry per track, a YouTube video
+        // id and the title shown on the readout.
+        const HANGAR_RADIO_TRACKS = [
+            { id: "zlQI4j8LCLU", title: "A Winter That Kills" },
+        ];
+
+        (function () {
+            const radioEl = document.getElementById("hangarRadio");
+            if (!radioEl) return; // pages overriding the header have no radio
+            if (!HANGAR_RADIO_TRACKS.length) {
+                radioEl.style.display = "none";
+                return;
+            }
+
+            const toggleBtn = document.getElementById("radioToggle");
+            const nextBtn = document.getElementById("radioNext");
+            const collapseBtn = document.getElementById("radioCollapse");
+            const readoutEl = document.getElementById("radioReadout");
+            const chEl = document.getElementById("radioCh");
+            const titleEl = document.getElementById("radioTitle");
+            const volSlider = document.getElementById("radioVolume");
+            const seekSlider = document.getElementById("radioSeek");
+            const timeEl = document.getElementById("radioTime");
+
+            const LABEL_PLAY = toggleBtn.dataset.labelPlay;
+            const LABEL_STOP = toggleBtn.dataset.labelStop;
+            const LABEL_COLLAPSE = collapseBtn.dataset.labelCollapse;
+            const LABEL_EXPAND = collapseBtn.dataset.labelExpand;
+
+            const reducedMotion =
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            let player = null;        // YT.Player, created once the API is up
+            let apiInjected = false;
+            let playerReady = false;
+            let loading = false;      // waiting for the API/player to come up
+            let wantPlay = false;     // play as soon as the player is ready
+            let current = 0;          // index into HANGAR_RADIO_TRACKS
+            let currentTitle = "";
+            let volume = 100;
+            let seeking = false;      // user is dragging the timeline
+            let seekTimer = null;
+            let marqueeTimer = null;
+            let marqueeIdx = 0;
+
+            // --- settings persistence (private mode throws; just skip it) ---
+
+            function loadStored(key, fallback) {
+                try {
+                    const value = localStorage.getItem(key);
+                    return value === null ? fallback : value;
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function saveStored(key, value) {
+                try {
+                    localStorage.setItem(key, String(value));
+                } catch {
+                    // storage unavailable; the setting won't persist
+                }
+            }
+
+            function pad2(n) {
+                return String(n).padStart(2, "0");
+            }
+
+            function fmtTime(total) {
+                total = Math.max(0, Math.floor(total));
+                const h = Math.floor(total / 3600);
+                const m = Math.floor((total % 3600) / 60);
+                const s = total % 60;
+                return h
+                    ? h + ":" + pad2(m) + ":" + pad2(s)
+                    : m + ":" + pad2(s);
+            }
+
+            // --- readout with a char-by-char marquee for overlong titles ---
+
+            function renderTitle() {
+                titleEl.textContent =
+                    marqueeIdx > 0 ? "..." + currentTitle.slice(marqueeIdx) : currentTitle;
+            }
+
+            function titleOverflows() {
+                return titleEl.scrollWidth > titleEl.clientWidth;
+            }
+
+            function stopMarquee() {
+                if (marqueeTimer) {
+                    clearInterval(marqueeTimer);
+                    marqueeTimer = null;
+                }
+                marqueeIdx = 0;
+                renderTitle();
+            }
+
+            function syncMarquee() {
+                stopMarquee();
+                // No marquee when collapsed (readout hidden), for users who
+                // prefer reduced motion, or when the title fits.
+                if (radioEl.classList.contains("collapsed")) return;
+                if (reducedMotion) return;
+                if (!titleOverflows()) return;
+                // One character per second, looping back to the start.
+                marqueeTimer = setInterval(() => {
+                    marqueeIdx++;
+                    if (marqueeIdx >= currentTitle.length) marqueeIdx = 0;
+                    renderTitle();
+                }, 1000);
+            }
+
+            function renderTrack() {
+                currentTitle = HANGAR_RADIO_TRACKS[current].title;
+                chEl.textContent = "CH." + pad2(current + 1);
+                readoutEl.title = currentTitle;
+                marqueeIdx = 0;
+                renderTitle();
+                syncMarquee();
+            }
+
+            // --- volume ---
+
+            function applyVolume() {
+                if (player && playerReady) player.setVolume(volume);
+            }
+
+            volSlider.addEventListener("input", () => {
+                volume = Number(volSlider.value);
+                saveStored("hangarRadioVolume", volume);
+                applyVolume();
+            });
+
+            // --- timeline (seek) ---
+
+            function updateSeekUI() {
+                if (!player || !playerReady || seeking) return;
+                const duration = Math.floor(player.getDuration());
+                if (duration > 0 && Number(seekSlider.max) !== duration) {
+                    seekSlider.max = duration;
+                }
+                const time = Math.floor(player.getCurrentTime());
+                seekSlider.value = time;
+                timeEl.textContent = fmtTime(time) + "/" + fmtTime(duration);
+            }
+
+            seekSlider.addEventListener("input", () => {
+                // Show where the pointer is, even before the seek lands
+                seeking = true;
+                const duration = player && playerReady ? Math.floor(player.getDuration()) : 0;
+                timeEl.textContent = fmtTime(Number(seekSlider.value)) + "/" + fmtTime(duration);
+            });
+
+            seekSlider.addEventListener("change", () => {
+                if (player && playerReady) {
+                    player.seekTo(Number(seekSlider.value), true);
+                }
+                seeking = false;
+            });
+
+            // --- player lifecycle ---
+
+            function setLabel(label) {
+                toggleBtn.textContent = label;
+                toggleBtn.title = label;
+            }
+
+            function setPlayingUI(playing) {
+                radioEl.classList.toggle("playing", playing);
+                setLabel(playing ? LABEL_STOP : LABEL_PLAY);
+            }
+
+            function ensureApi() {
+                if (apiInjected) return; // already loading (or ready)
+                apiInjected = true;
+                window.onYouTubeIframeAPIReady = createPlayer;
+                const script = document.createElement("script");
+                script.src = "https://www.youtube.com/iframe_api";
+                script.onerror = () => {
+                    // No signal: reset to idle so PLAY can retry.
+                    apiInjected = false;
+                    loading = false;
+                    wantPlay = false;
+                    setLabel(LABEL_PLAY);
+                };
+                document.head.appendChild(script);
+            }
+
+            function createPlayer() {
+                player = new YT.Player("hangarRadioHost", {
+                    videoId: HANGAR_RADIO_TRACKS[current].id,
+                    playerVars: {
+                        playsinline: 1,
+                        controls: 0,
+                        disablekb: 1,
+                    },
+                    events: {
+                        onReady: () => {
+                            playerReady = true;
+                            loading = false;
+                            seekSlider.disabled = false;
+                            applyVolume();
+                            updateSeekUI();
+                            if (seekTimer === null) {
+                                seekTimer = setInterval(updateSeekUI, 500);
+                            }
+                            if (wantPlay) {
+                                wantPlay = false;
+                                player.loadVideoById(HANGAR_RADIO_TRACKS[current].id);
+                            } else {
+                                // Keep the cued video in sync with the
+                                // readout (NEXT may have advanced while the
+                                // player was still loading).
+                                player.cueVideoById(HANGAR_RADIO_TRACKS[current].id);
+                            }
+                        },
+                        onStateChange: onStateChange,
+                        onError: onPlayerError,
+                    },
+                });
+            }
+
+            function onStateChange(event) {
+                switch (event.data) {
+                    case YT.PlayerState.PLAYING:
+                        loading = false;
+                        setPlayingUI(true);
+                        break;
+                    case YT.PlayerState.PAUSED:
+                        setPlayingUI(false);
+                        break;
+                    case YT.PlayerState.ENDED:
+                        // Radio behavior: roll over to the next track
+                        advance();
+                        break;
+                }
+            }
+
+            function onPlayerError(event) {
+                // An unplayable video (removed, embedding disabled, ...):
+                // stop and show the code instead of looping through the
+                // whole playlist. NEXT skips past it.
+                loading = false;
+                wantPlay = false;
+                setPlayingUI(false);
+                stopMarquee();
+                chEl.textContent = "ERR " + event.data;
+                titleEl.textContent = currentTitle;
+            }
+
+            function advance() {
+                current = (current + 1) % HANGAR_RADIO_TRACKS.length;
+                renderTrack();
+                if (player && playerReady) {
+                    player.loadVideoById(HANGAR_RADIO_TRACKS[current].id);
+                }
+                // Player not up yet: onReady picks up the new track.
+            }
+
+            toggleBtn.addEventListener("click", () => {
+                if (loading) {
+                    // Cancel the pending start
+                    loading = false;
+                    wantPlay = false;
+                    setLabel(LABEL_PLAY);
+                    return;
+                }
+                if (!player || !playerReady) {
+                    // The API/player is still coming up (slow network, or a
+                    // retry after a load error): queue the play.
+                    loading = true;
+                    wantPlay = true;
+                    setLabel("...");
+                    ensureApi();
+                    return;
+                }
+                const state = player.getPlayerState();
+                if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
+                    player.pauseVideo();
+                } else {
+                    player.playVideo();
+                }
+            });
+
+            nextBtn.addEventListener("click", advance);
+
+            collapseBtn.addEventListener("click", () => {
+                const collapsed = radioEl.classList.toggle("collapsed");
+                collapseBtn.textContent = collapsed ? ">" : "<";
+                collapseBtn.title = collapsed ? LABEL_EXPAND : LABEL_COLLAPSE;
+                saveStored("hangarRadioCollapsed", collapsed ? "1" : "0");
+                if (collapsed) {
+                    stopMarquee();
+                } else {
+                    syncMarquee();
+                }
+            });
+
+            // --- init: restore saved settings, then set the player up ---
+
+            const storedVolume = Number(loadStored("hangarRadioVolume", "50"));
+            volume = Number.isFinite(storedVolume)
+                ? Math.min(100, Math.max(0, storedVolume))
+                : 100;
+            volSlider.value = volume;
+
+            if (loadStored("hangarRadioCollapsed", "0") === "1") {
+                radioEl.classList.add("collapsed");
+                collapseBtn.textContent = ">";
+                collapseBtn.title = LABEL_EXPAND;
+            }
+
+            renderTrack();
+            ensureApi(); // set the player up right away; it only cues a video
+            window.addEventListener("resize", syncMarquee);
+        })();
+    </script>
     {% endblock %}
 
     {# Site-wide pending-essay notification for reviewers (priority >= #}

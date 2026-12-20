@@ -1562,3 +1562,31 @@ msgstr "В СЕТИ"
 #: .\templates\community\members.html .\templates\accounts\user_page.html
 msgid "OFFLINE"
 msgstr "НЕ В СЕТИ"
+
+#: .\templates\blank.html
+msgid "Play"
+msgstr "Играть"
+
+#: .\templates\blank.html
+msgid "Stop"
+msgstr "Стоп"
+
+#: .\templates\blank.html
+msgid "Next"
+msgstr "Далее"
+
+#: .\templates\blank.html
+msgid "Collapse"
+msgstr "Свернуть"
+
+#: .\templates\blank.html
+msgid "Expand"
+msgstr "Развернуть"
+
+#: .\templates\blank.html
+msgid "Volume"
+msgstr "Громкость"
+
+#: .\templates\blank.html
+msgid "Track position"
+msgstr "Позиция трека"
