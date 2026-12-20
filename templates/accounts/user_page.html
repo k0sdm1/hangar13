@@ -89,7 +89,10 @@
                     {% translate "Pick the language of this facility." %}
                 </p>
                 {# Full page load: the header's translated strings must re-render #}
-                <form method="post" action="{% url 'change_language' %}" hx-boost="false">
+                {# The reload interrupts the radio; the flag lets the player #}
+                {# (persistent shell script) try to resume once it is back up #}
+                <form method="post" action="{% url 'change_language' %}" hx-boost="false"
+                      onsubmit="try{sessionStorage.setItem('hangarRadioResume','1')}catch(err){}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
                     {% for lang in available_languages %}
@@ -112,12 +115,16 @@
                 <p class="card-text">
                     {% translate "Toggle the seasonal hangar decorations for yourself." %}
                 </p>
-                {# Same cookie-based toggle the dropdown used to carry #}
+                {# Same cookie-based toggle the dropdown used to carry. The #}
+                {# state word lives in its own span so the delegated click #}
+                {# handler can flip it live, without a page reload. #}
                 <button type="button" class="btn" id="winterToggle"
                         data-winter-active="{{ winter_event|yesno:'true,false' }}"
+                        data-label-on="{% translate 'On' %}"
+                        data-label-off="{% translate 'Off' %}"
                         title="{% translate 'Toggle the winter decorations for yourself' %}">
                     {% translate "Winter decorations" %}:
-                    {% if winter_event %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}
+                    <span class="winter-toggle-state">{% if winter_event %}{% translate "On" %}{% else %}{% translate "Off" %}{% endif %}</span>
                 </button>
             </div>
         </div>

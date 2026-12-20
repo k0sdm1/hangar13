@@ -1748,6 +1748,10 @@
             const PLAYLIST_KEY = "hangarRadioPlaylist";
             const PLAYLIST_ALL = "all";   // every track, no source filter
             const PLAYLIST_NONE = "none"; // tracks that belong to no playlist
+            // Where playback stood before a full reload (the language save):
+            // video id + position + play/pause, so the music resumes almost
+            // seamlessly instead of starting the shuffle over.
+            const RESUME_KEY = "hangarRadioResumeState";
 
             const reducedMotion =
                 window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1758,6 +1762,10 @@
             let playerReady = false;
             let loading = false;      // waiting for the API/player to come up
             let wantPlay = false;     // play as soon as the player is ready
+            let resumePending = false; // resume after a full reload (language save)
+            let resumeInfo = null;     // saved {videoId, time, playing} from before the reload
+            let resumeCue = null;      // position onReady seeks/plays from once known
+            let lastResumeSave = 0;    // throttle for the periodic position snapshot
             let current = 0;          // index into tracks
             let tracks = [];          // the fetched track list of the source
             let trackItems = [];      // panel rows mirroring tracks
@@ -1793,6 +1801,22 @@
                 } catch {
                     // storage unavailable; the setting won't persist
                 }
+            }
+
+            // Snapshots where playback stands (track, position, play/pause).
+            // Written on play/pause transitions, periodically while playing,
+            // and when the tab goes away; only read back when a resume was
+            // flagged (the language save).
+            function saveResumeState() {
+                if (!player || !playerReady || !tracks.length) return;
+                const state = player.getPlayerState();
+                const playing = state === YT.PlayerState.PLAYING
+                    || state === YT.PlayerState.BUFFERING;
+                saveStored(RESUME_KEY, JSON.stringify({
+                    videoId: tracks[current].videoId,
+                    time: Math.floor(player.getCurrentTime()),
+                    playing: playing,
+                }));
             }
 
             function pad2(n) {
@@ -1952,6 +1976,20 @@
             function applyTrackList(list) {
                 tracks = list;
                 current = 0;
+                // A flagged resume: land on the track that was playing
+                // before the reload. The list is a fresh shuffle on every
+                // load, so the saved video id — not an index — finds it
+                // again; a vanished track falls back to the first one.
+                if (resumeInfo) {
+                    const idx = tracks.findIndex(
+                        (track) => track.videoId === resumeInfo.videoId
+                    );
+                    if (idx !== -1) {
+                        current = idx;
+                        resumeCue = resumeInfo;
+                    }
+                    resumeInfo = null;
+                }
                 rebuildTrackRows();
                 if (player && playerReady) {
                     if (tracks.length) {
@@ -2092,6 +2130,13 @@
                 const time = Math.floor(player.getCurrentTime());
                 seekSlider.value = time;
                 timeEl.textContent = fmtTime(time) + "/" + fmtTime(duration);
+                // Keep the resume point fresh while the radio plays, so a
+                // reload interrupts as little music as possible.
+                const now = Date.now();
+                if (now - lastResumeSave >= 5000) {
+                    lastResumeSave = now;
+                    saveResumeState();
+                }
             }
 
             seekSlider.addEventListener("input", () => {
@@ -2144,6 +2189,8 @@
                 radioEl.classList.add("radio-error");
                 loading = false;
                 wantPlay = false;
+                resumePending = false;
+                resumeCue = null;
                 setLabel(SYMBOL_PLAY, LABEL_PLAY);
             }
 
@@ -2223,9 +2270,23 @@
                             if (seekTimer === null) {
                                 seekTimer = setInterval(updateSeekUI, 500);
                             }
-                            if (wantPlay) {
+                            if (wantPlay || resumePending || resumeCue) {
                                 wantPlay = false;
-                                player.loadVideoById(tracks[current].videoId);
+                                resumePending = false;
+                                if (resumeCue) {
+                                    // Seamless resume: continue the saved
+                                    // track from its saved position; a save
+                                    // made while paused stays paused there.
+                                    const cue = resumeCue;
+                                    resumeCue = null;
+                                    player.loadVideoById({
+                                        videoId: tracks[current].videoId,
+                                        startSeconds: Math.max(0, cue.time),
+                                    });
+                                    if (!cue.playing) player.pauseVideo();
+                                } else {
+                                    player.loadVideoById(tracks[current].videoId);
+                                }
                             } else {
                                 // Keep the cued video in sync with the
                                 // readout (NEXT may have advanced while the
@@ -2244,9 +2305,14 @@
                     case YT.PlayerState.PLAYING:
                         loading = false;
                         setPlayingUI(true);
+                        // New track started: snapshot at position ~0 so the
+                        // resume point never lags behind the skip.
+                        saveResumeState();
                         break;
                     case YT.PlayerState.PAUSED:
                         setPlayingUI(false);
+                        // Capture the pause position for the resume point.
+                        saveResumeState();
                         break;
                     case YT.PlayerState.ENDED:
                         // Radio behavior: roll over to the next track
@@ -2282,6 +2348,8 @@
                     // Cancel the pending start
                     loading = false;
                     wantPlay = false;
+                    resumePending = false;
+                    resumeCue = null;
                     setLabel(SYMBOL_PLAY, LABEL_PLAY);
                     return;
                 }
@@ -2318,6 +2386,31 @@
             });
 
             // --- init: restore saved settings, fetch a fresh track set ---
+
+            // A full reload can cut a playing radio off — the language save
+            // is the one left on this site (the header must re-render in the
+            // new language). That form flags the reload; try to resume the
+            // music once the player is back up. Best effort: browser
+            // autoplay rules may still refuse sound without a fresh gesture.
+            let resumeFlagged = false;
+            try {
+                resumeFlagged = sessionStorage.getItem("hangarRadioResume") === "1";
+                if (resumeFlagged) sessionStorage.removeItem("hangarRadioResume");
+            } catch {
+                // storage unavailable: nothing to resume
+            }
+            resumePending = resumeFlagged;
+            if (resumeFlagged) {
+                // Pick up where the music stopped: the saved track, position
+                // and play/pause (applyTrackList re-finds the track by video
+                // id in the fresh shuffle, onReady seeks there).
+                try {
+                    const saved = loadStored(RESUME_KEY, "");
+                    resumeInfo = saved ? JSON.parse(saved) : null;
+                } catch {
+                    resumeInfo = null; // corrupt state: plain resume
+                }
+            }
 
             const storedVolume = Number(loadStored("hangarRadioVolume", "50"));
             volume = Number.isFinite(storedVolume)
@@ -2378,6 +2471,9 @@
             initRadio(); // fresh playlists + tracks on every page load
             ensureApi(); // set the player up right away; it only cues a video
             window.addEventListener("resize", syncMarquee);
+            // Snapshot the exact position when the tab goes away — the
+            // resume point must not lag behind an abrupt reload.
+            window.addEventListener("pagehide", saveResumeState);
         })();
     </script>
     {% endblock %}
@@ -2459,138 +2555,180 @@
             setInterval(createDrip, 800); // Occasional leak
         });
 
-        {% if winter_event %}
-        // Seasonal winter decorations. The server omits this whole block
-        // when the winter event is off, so no snow, lights or icicles are
-        // ever spawned.
-        document.addEventListener('DOMContentLoaded', () => {
+        // --- Seasonal ambience: one controllable system -------------------
+        // Both states exist as start/stop-able pieces instead of one
+        // server-picked branch, so the winter toggle on the user page can
+        // flip the decorations live — no page reload, and the header radio
+        // keeps playing. The server only picks the initial state.
 
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            // Winter snowfall (replaces the old dust particles)
-            function createSnow() {
-                if (reducedMotion || document.hidden) return;
+        let snowTimer = null;
+        let dustTimer = null;
+        let emberTimer = null;
+        let winterDecorationsBuilt = false;
 
-                const flake = document.createElement('div');
-                flake.classList.add('snowflake');
+        // Winter snowfall (replaces the old dust particles)
+        function createSnow() {
+            if (reducedMotion || document.hidden) return;
 
-                // Random size and start position along the top of the viewport
-                const size = Math.random() * 4 + 2;
-                flake.style.width = `${size}px`;
-                flake.style.height = `${size}px`;
-                flake.style.left = `${Math.random() * 100}vw`;
+            const flake = document.createElement('div');
+            flake.classList.add('snowflake');
 
-                // Each flake gets its own fall distance, sway and drift, so
-                // no two look alike. The animation carries it past the bottom
-                // of the viewport, where animationend removes it.
-                flake.style.setProperty('--fall', `${window.innerHeight + 40}px`);
-                flake.style.setProperty('--sway', `${24 + Math.random() * 36}px`);
-                flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 80}px`);
-                flake.style.setProperty('--peak', `${0.45 + Math.random() * 0.35}`);
-                flake.style.animationDuration = `${9 + Math.random() * 8}s`;
+            // Random size and start position along the top of the viewport
+            const size = Math.random() * 4 + 2;
+            flake.style.width = `${size}px`;
+            flake.style.height = `${size}px`;
+            flake.style.left = `${Math.random() * 100}vw`;
 
-                document.body.appendChild(flake);
-                flake.addEventListener('animationend', () => flake.remove());
+            // Each flake gets its own fall distance, sway and drift, so
+            // no two look alike. The animation carries it past the bottom
+            // of the viewport, where animationend removes it.
+            flake.style.setProperty('--fall', `${window.innerHeight + 40}px`);
+            flake.style.setProperty('--sway', `${24 + Math.random() * 36}px`);
+            flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 80}px`);
+            flake.style.setProperty('--peak', `${0.45 + Math.random() * 0.35}`);
+            flake.style.animationDuration = `${9 + Math.random() * 8}s`;
+
+            document.body.appendChild(flake);
+            flake.addEventListener('animationend', () => flake.remove());
+        }
+
+        // Normal (non-seasonal) period: the old hangar dust, plus
+        // occasional amber embers below the viewport.
+        function createDust() {
+            if (reducedMotion || document.hidden) return;
+
+            const dust = document.createElement('div');
+            dust.classList.add('particle', 'dust');
+
+            // Random size
+            const size = Math.random() * 4 + 1;
+            dust.style.width = `${size}px`;
+            dust.style.height = `${size}px`;
+
+            // Random position
+            dust.style.left = `${Math.random() * 100}vw`;
+            dust.style.top = `${Math.random() * 100}vh`;
+
+            // Animation duration
+            const duration = Math.random() * 5 + 5;
+            dust.style.transition = `all ${duration}s linear`;
+
+            document.body.appendChild(dust);
+
+            // Trigger animation
+            setTimeout(() => {
+                dust.style.transform = `translate(${Math.random() * 100 - 50}px, 20px)`;
+                dust.style.opacity = 0;
+            }, 100);
+
+            // Cleanup
+            setTimeout(() => {
+                dust.remove();
+            }, duration * 1000);
+        }
+
+        // Occasional amber embers rising from below the viewport
+        function createEmber() {
+            if (reducedMotion || document.hidden) return;
+
+            const ember = document.createElement('div');
+            ember.classList.add('ember');
+
+            const size = Math.random() * 3 + 2;
+            ember.style.width = `${size}px`;
+            ember.style.height = `${size}px`;
+            ember.style.left = `${Math.random() * 100}vw`;
+            ember.style.top = `${window.innerHeight + 10}px`;
+            ember.style.setProperty('--ember-drift', `${(Math.random() - 0.5) * 60}px`);
+            ember.style.animationDuration = `${6 + Math.random() * 6}s`;
+
+            document.body.appendChild(ember);
+            ember.addEventListener('animationend', () => ember.remove());
+        }
+
+        // European-style string lights across the top of the header and
+        // icicles hanging from the snow ledge. The containers only exist in
+        // the server markup while the event renders on; when the toggle
+        // switches the decorations on client-side, the boxes are built here.
+        function buildWinterDecorations() {
+            if (winterDecorationsBuilt) return;
+            const upper = document.querySelector('.upper');
+            if (!upper) return; // pages without the header: nothing to decorate
+            winterDecorationsBuilt = true;
+
+            if (!document.getElementById('headerLights')) {
+                const lights = document.createElement('div');
+                lights.id = 'headerLights';
+                lights.className = 'header-lights';
+                lights.setAttribute('aria-hidden', 'true');
+                const icicles = document.createElement('div');
+                icicles.id = 'headerIcicles';
+                icicles.className = 'header-icicles';
+                icicles.setAttribute('aria-hidden', 'true');
+                upper.insertBefore(lights, upper.firstChild);
+                upper.insertBefore(icicles, lights.nextSibling);
             }
-
-            // European-style string lights across the top of the header
             const lightsBox = document.getElementById('headerLights');
-            if (lightsBox) {
-                const colors = ['red', 'gold', 'green', 'blue', 'white'];
-                const spacing = 44; // Target gap between bulbs, in px
-                const count = Math.max(6, Math.floor(lightsBox.offsetWidth / spacing));
-                for (let i = 0; i < count; i++) {
-                    const bulb = document.createElement('span');
-                    bulb.className = `bulb bulb--${colors[i % colors.length]}`;
-                    bulb.style.left = `${((i + 0.5) / count) * 100}%`;
-                    bulb.style.top = `${Math.random() * 3}px`;
-                    bulb.style.animationDelay = `${-Math.random() * 3}s`;
-                    bulb.style.animationDuration = `${2.2 + Math.random() * 1.4}s`;
-                    lightsBox.appendChild(bulb);
-                }
-            }
-
-            // Icicles hanging from the snow ledge under the header
             const icicleBox = document.getElementById('headerIcicles');
-            if (icicleBox) {
-                const count = Math.max(4, Math.floor(icicleBox.offsetWidth / 160));
-                for (let i = 0; i < count; i++) {
-                    const icicle = document.createElement('span');
-                    icicle.className = 'icicle';
-                    icicle.style.left = `${((i + 0.3 + Math.random() * 0.4) / count) * 100}%`;
-                    icicle.style.height = `${10 + Math.random() * 22}px`;
-                    icicleBox.appendChild(icicle);
-                }
+
+            const colors = ['red', 'gold', 'green', 'blue', 'white'];
+            const spacing = 44; // Target gap between bulbs, in px
+            const count = Math.max(6, Math.floor(lightsBox.offsetWidth / spacing));
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('span');
+                bulb.className = `bulb bulb--${colors[i % colors.length]}`;
+                bulb.style.left = `${((i + 0.5) / count) * 100}%`;
+                bulb.style.top = `${Math.random() * 3}px`;
+                bulb.style.animationDelay = `${-Math.random() * 3}s`;
+                bulb.style.animationDuration = `${2.2 + Math.random() * 1.4}s`;
+                lightsBox.appendChild(bulb);
             }
 
-            setInterval(createSnow, 500); // Gentle snowfall
-        });
-        {% else %}
-        // Normal (non-seasonal) period: the old hangar dust is back, plus
-        // occasional amber embers, so the facility stays immersive while
-        // the winter event is disabled by season end or the toggle.
+            const icicleCount = Math.max(4, Math.floor(icicleBox.offsetWidth / 160));
+            for (let i = 0; i < icicleCount; i++) {
+                const icicle = document.createElement('span');
+                icicle.className = 'icicle';
+                icicle.style.left = `${((i + 0.3 + Math.random() * 0.4) / icicleCount) * 100}%`;
+                icicle.style.height = `${10 + Math.random() * 22}px`;
+                icicleBox.appendChild(icicle);
+            }
+        }
+
+        function startDustEmbers() {
+            if (dustTimer === null) dustTimer = setInterval(createDust, 200); // Lots of dust
+            if (emberTimer === null) emberTimer = setInterval(createEmber, 2200); // Occasional embers
+        }
+
+        function stopDustEmbers() {
+            if (dustTimer !== null) { clearInterval(dustTimer); dustTimer = null; }
+            if (emberTimer !== null) { clearInterval(emberTimer); emberTimer = null; }
+        }
+
+        function startWinter() {
+            document.body.classList.add('winter-event');
+            buildWinterDecorations();
+            stopDustEmbers();
+            if (snowTimer === null) snowTimer = setInterval(createSnow, 500); // Gentle snowfall
+        }
+
+        function stopWinter() {
+            document.body.classList.remove('winter-event');
+            if (snowTimer !== null) { clearInterval(snowTimer); snowTimer = null; }
+            // Snowflakes only animate under .winter-event: mid-air flakes
+            // would freeze into invisible nodes, so sweep them out.
+            document.querySelectorAll('.snowflake').forEach((flake) => flake.remove());
+            startDustEmbers();
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            // Create Dust Particles
-            function createDust() {
-                if (reducedMotion || document.hidden) return;
-
-                const dust = document.createElement('div');
-                dust.classList.add('particle', 'dust');
-
-                // Random size
-                const size = Math.random() * 4 + 1;
-                dust.style.width = `${size}px`;
-                dust.style.height = `${size}px`;
-
-                // Random position
-                dust.style.left = `${Math.random() * 100}vw`;
-                dust.style.top = `${Math.random() * 100}vh`;
-
-                // Animation duration
-                const duration = Math.random() * 5 + 5;
-                dust.style.transition = `all ${duration}s linear`;
-
-                document.body.appendChild(dust);
-
-                // Trigger animation
-                setTimeout(() => {
-                    dust.style.transform = `translate(${Math.random() * 100 - 50}px, 20px)`;
-                    dust.style.opacity = 0;
-                }, 100);
-
-                // Cleanup
-                setTimeout(() => {
-                    dust.remove();
-                }, duration * 1000);
+            if (document.body.classList.contains('winter-event')) {
+                startWinter();
+            } else {
+                startDustEmbers();
             }
-
-            // Occasional amber embers rising from below the viewport
-            function createEmber() {
-                if (reducedMotion || document.hidden) return;
-
-                const ember = document.createElement('div');
-                ember.classList.add('ember');
-
-                const size = Math.random() * 3 + 2;
-                ember.style.width = `${size}px`;
-                ember.style.height = `${size}px`;
-                ember.style.left = `${Math.random() * 100}vw`;
-                ember.style.top = `${window.innerHeight + 10}px`;
-                ember.style.setProperty('--ember-drift', `${(Math.random() - 0.5) * 60}px`);
-                ember.style.animationDuration = `${6 + Math.random() * 6}s`;
-
-                document.body.appendChild(ember);
-                ember.addEventListener('animationend', () => ember.remove());
-            }
-
-            // Intervals
-            setInterval(createDust, 200); // Lots of dust (original density)
-            setInterval(createEmber, 2200); // Occasional rising embers
         });
-        {% endif %}
 
         // Pages that override the header block (login, register) have no
         // profile box or dropdown, so guard against missing elements.
@@ -2679,17 +2817,30 @@
 
         // Personal override of the seasonal winter decorations: flips the
         // winter_event cookie (inverting the currently active state) and
-        // reloads so the server re-evaluates the event for this visitor.
-        const winterToggle = document.getElementById("winterToggle");
-        if (winterToggle) {
-            winterToggle.addEventListener("click", (e) => {
-                e.preventDefault();
-                const currentlyOn = winterToggle.dataset.winterActive === "true";
-                const next = currentlyOn ? "off" : "on";
-                document.cookie = `winter_event=${next};path=/;max-age=31536000;SameSite=Lax`;
-                location.reload();
-            });
-        }
+        // switches the decorations live — no reload, so the header radio
+        // keeps playing. Delegated on document: the button lives inside
+        // #content-area and arrives via hx-boost swaps, where the shell
+        // scripts have not re-run.
+        document.addEventListener("click", (e) => {
+            const toggle = e.target.closest("#winterToggle");
+            if (!toggle) return;
+            e.preventDefault();
+            const currentlyOn = toggle.dataset.winterActive === "true";
+            const next = currentlyOn ? "off" : "on";
+            document.cookie = `winter_event=${next};path=/;max-age=31536000;SameSite=Lax`;
+            toggle.dataset.winterActive = String(!currentlyOn);
+            const stateEl = toggle.querySelector(".winter-toggle-state");
+            if (stateEl) {
+                stateEl.textContent = !currentlyOn
+                    ? toggle.dataset.labelOn
+                    : toggle.dataset.labelOff;
+            }
+            if (!currentlyOn) {
+                startWinter();
+            } else {
+                stopWinter();
+            }
+        });
 
         // Personal preference for the header radio: the switch on the user
         // page writes the radio_enabled cookie and reloads so the server

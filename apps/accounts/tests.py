@@ -406,25 +406,33 @@ class WinterEventTests(TestCase):
         self.assertNotContains(response, 'id="winterToggle"')
 
     def test_dust_ambience_runs_when_event_is_off(self):
-        """The ambience is event-driven: outside the season the template
-        includes the non-seasonal dust and ember particle systems and
-        not the snow."""
+        """The ambience is event-driven but live-switchable: both the
+        seasonal (snow) and non-seasonal (dust/ember) generators ship in
+        every page, so the user-page toggle can flip the decorations
+        without a reload. The event state only decides what runs first —
+        with the event off the page carries no winter-event class, so
+        the dust/embers side is the one that starts."""
         with override_settings(WINTER_EVENT_OVERRIDE=False):
             response = self.client.get("/community/")
-        # The non-seasonal particle systems take over when winter is off
         self.assertContains(response, "createDust")
         self.assertContains(response, "createEmber")
-        self.assertNotContains(response, "createSnow")
+        # The snow generator is present for the reverse switch — the
+        # toggle needs it at runtime even while winter is off.
+        self.assertContains(response, "createSnow")
+        self.assertNotContains(response, 'class="winter-event"')
 
     def test_snow_replaces_dust_when_event_is_on(self):
-        """With the event on, snow takes over: the snow generator is
-        included and the dust/ember ones are not, so the two ambience
-        sets never run together."""
+        """With the event on, snow is the ambience that runs: the body
+        carries the winter-event class, which starts the snow system on
+        load. The dust/ember generators are still in the page — the
+        toggle needs them to switch back — but startWinter() stops them,
+        so the two ambience sets never run together."""
         with override_settings(WINTER_EVENT_OVERRIDE=True):
             response = self.client.get("/community/")
         self.assertContains(response, "createSnow")
-        self.assertNotContains(response, "createDust")
-        self.assertNotContains(response, "createEmber")
+        self.assertContains(response, 'class="winter-event"')
+        self.assertContains(response, "createDust")
+        self.assertContains(response, "createEmber")
 
 
 class RadioPreferenceTests(TestCase):

@@ -11,6 +11,7 @@ def get_goods():
     items (TradingBaySolidItem) and fluids (TradingBayFluidItem) exactly
     as the hangar admins stored them. Each model renders its own payload
     via to_dict()."""
+    print(TradingBaySolidItem.objects.order_by("pk"))
     return {
         "timestamp": int(timezone.now().timestamp() * 1000),
         "vat": 22,
