@@ -718,6 +718,7 @@
            player keeps running across hx-boost navigation. */
         .hangar-radio {
             /* Two rows: controls + readout on top, timeline underneath */
+            position: relative; /* Anchors the tracklist panel below the plate */
             display: flex;
             flex-direction: column;
             align-items: stretch;
@@ -804,7 +805,9 @@
             align-items: center;
             gap: 10px;
         }
-        /* Channel readout: fixed CH tag + title that scrolls when too long */
+        /* Channel readout: fixed CH tag + title that scrolls when too long.
+           Doubles as the tracklist trigger — clicking it opens the panel
+           with every available track. */
         .radio-readout {
             display: flex;
             align-items: center;
@@ -812,10 +815,29 @@
             flex: 1;
             min-width: 0;
             max-width: 220px;
+            font-family: 'Press Start 2P';
             font-size: 0.55rem;
+            text-align: left;
             color: var(--amber);
             text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
             user-select: none;
+            /* Button face reset (the readout is a <button>) */
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+        .radio-readout:hover {
+            color: var(--neon-green);
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+        }
+        /* Disabled buttons still match :hover, so the idle look is
+           restored explicitly at reduced opacity (same as .radio-btn). */
+        .radio-readout:disabled {
+            cursor: default;
+            color: var(--amber);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+            opacity: 0.4;
         }
         .radio-ch {
             flex-shrink: 0;
@@ -926,6 +948,62 @@
         }
         .hangar-radio.collapsed .radio-vol {
             width: 48px;
+        }
+        /* Tracklist panel: opens under the plate when the readout is
+           clicked; rows mirror the readout's CH tag + title style. */
+        .radio-tracks {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 260px;
+            max-width: 360px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1001; /* Above header content; header itself is z-index 1000 */
+            border: 4px solid var(--metal-grey);
+            background-color: rgba(30, 30, 30, 0.97);
+            box-shadow:
+                0 0 0 4px #111,
+                0 0 20px rgba(0, 0, 0, 0.8),
+                inset 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+        .radio-tracks.open {
+            display: block;
+        }
+        .radio-track-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            font-family: 'Press Start 2P';
+            font-size: 0.55rem;
+            line-height: 1.6;
+            text-align: left;
+            color: #ddd;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .radio-track-item + .radio-track-item {
+            border-top: 2px solid #111;
+        }
+        .radio-track-ch {
+            flex-shrink: 0;
+            color: var(--amber);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+        }
+        .radio-track-item:hover {
+            color: var(--neon-green);
+            background-color: rgba(57, 255, 20, 0.08);
+        }
+        /* The current track stays amber so the selection is obvious */
+        .radio-track-item.active,
+        .radio-track-item.active:hover {
+            color: var(--amber);
+            background-color: rgba(255, 176, 0, 0.08);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
         }
         /* Narrow screens: keep the buttons, drop the title readout */
         @media (max-width: 1100px) {
@@ -1340,10 +1418,12 @@
                 data-not-loaded="{% translate 'Player not loaded' %}">
                 <div class="radio-row">
                     <span class="radio-lamp" aria-hidden="true"></span>
-                    <span class="radio-readout" id="radioReadout">
+                    {# The readout is the tracklist trigger: clicking the #}
+                    {# track name opens the list of all available tracks. #}
+                    <button type="button" class="radio-readout" id="radioReadout">
                         <span class="radio-ch" id="radioCh">CH.01</span>
                         <span class="radio-title" id="radioTitle"></span>
-                    </span>
+                    </button>
                     {# Button faces are universal media symbols — no #}
                     {# translation needed; tooltip/aria-label carry it. #}
                     <button type="button" class="radio-btn" id="radioToggle"
@@ -1370,6 +1450,10 @@
                            aria-label="{% translate 'Track position' %}">
                     <span class="radio-time" id="radioTime">0:00/0:00</span>
                 </div>
+                {# Tracklist panel: rows are generated from #}
+                {# HANGAR_RADIO_TRACKS so the playlist stays the single #}
+                {# source of truth. #}
+                <div class="radio-tracks" id="radioTracks"></div>
             </li>
             <!-- User profile is now inside an li -->
             <li class="user-profile">
@@ -1435,6 +1519,7 @@
             const nextBtn = document.getElementById("radioNext");
             const collapseBtn = document.getElementById("radioCollapse");
             const readoutEl = document.getElementById("radioReadout");
+            const tracksEl = document.getElementById("radioTracks");
             const chEl = document.getElementById("radioCh");
             const titleEl = document.getElementById("radioTitle");
             const volSlider = document.getElementById("radioVolume");
@@ -1560,10 +1645,67 @@
                 currentTitle = HANGAR_RADIO_TRACKS[current].title;
                 chEl.textContent = "CH." + pad2(current + 1);
                 readoutEl.title = currentTitle;
+                trackItems.forEach((item, i) =>
+                    item.classList.toggle("active", i === current));
                 marqueeIdx = 0;
                 renderTitle();
                 syncMarquee();
             }
+
+            // --- track list (the readout click opens the panel) ---
+
+            const trackItems = [];
+            HANGAR_RADIO_TRACKS.forEach((track, index) => {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "radio-track-item";
+                const ch = document.createElement("span");
+                ch.className = "radio-track-ch";
+                ch.textContent = "CH." + pad2(index + 1);
+                const name = document.createElement("span");
+                name.className = "radio-track-name";
+                name.textContent = track.title;
+                item.append(ch, name);
+                item.addEventListener("click", () => selectTrack(index));
+                tracksEl.appendChild(item);
+                trackItems.push(item);
+            });
+
+            function closeTracks() {
+                tracksEl.classList.remove("open");
+            }
+
+            function selectTrack(index) {
+                closeTracks();
+                // Re-picking the current track is a no-op: it keeps
+                // playing from wherever it was, never restarts.
+                if (index === current) return;
+                current = index;
+                renderTrack(); // readout + active row follow the selection
+                if (player && playerReady) {
+                    // Starts the chosen track from the beginning
+                    player.loadVideoById(HANGAR_RADIO_TRACKS[current].id);
+                }
+                // Player not up yet: onReady cues the new track.
+            }
+
+            readoutEl.addEventListener("click", (e) => {
+                e.stopPropagation();
+                tracksEl.classList.toggle("open");
+            });
+            // Capture phase so the panel closes on any outside click —
+            // even one whose propagation the profile box or menu stops.
+            document.addEventListener("click", (e) => {
+                if (tracksEl.contains(e.target) || readoutEl.contains(e.target)) {
+                    return;
+                }
+                closeTracks();
+            }, true);
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeTracks();
+                }
+            });
 
             // --- volume ---
 
@@ -1610,6 +1752,7 @@
             // load) every control is dead: disable them all and leave the
             // status line in the title slot. onReady wakes the radio up.
             function setPlayerLoaded(loaded) {
+                readoutEl.disabled = !loaded; // tracklist trigger wakes with the rest
                 toggleBtn.disabled = !loaded;
                 nextBtn.disabled = !loaded;
                 collapseBtn.disabled = !loaded;

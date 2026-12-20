@@ -181,3 +181,46 @@ class TradingBayFluidItem(TradingBayItem):
             "buyPrice": self.buy_price,
             "sellPrice": self.sell_price,
         }
+
+
+class RadioPlaylist(models.Model):
+    """
+    Модель плейлиста радио ангара.
+    """
+
+    name = models.CharField(
+        verbose_name="Название плелиста",
+    )
+
+    def __str__(self):
+        return f"Плейлист #{self.pk}: {self.name}"
+
+
+class RadioTrack(models.Model):
+    """
+    Модель трека радио ангара.
+    """
+
+    playlist = models.ForeignKey(
+        RadioPlaylist,
+        on_delete=models.SET_NULL,
+        verbose_name="Плейлист",
+        related_name="tracks",
+        null=True,
+    )
+    name = models.CharField(
+        verbose_name="Название трека",
+    )
+    url = models.CharField(
+        verbose_name="Адрес доступа",
+        help_text="Если это youtube видео, должен быть только id видео, тот что после watch.",
+    )
+    is_enabled = models.BooleanField(
+        verbose_name="Активен",
+        default=True,
+    )
+
+    def __str__(self):
+        if self.playlist:
+            return f"Трек '{self.name}' из плейлиста '{self.playlist}'"
+        return f"Трек '{self.name}'"
