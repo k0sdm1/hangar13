@@ -8,6 +8,8 @@ from apps.community.models import (
     SERVER_PLAYER_GROUP,
     Essay,
     Project,
+    RadioPlaylist,
+    RadioTrack,
     TradingBayFluidItem,
     TradingBaySolidItem,
 )
@@ -1208,3 +1210,80 @@ class TradingBayBrowseTests(TestCase):
             [item.name for item in response.context["solid_items"]],
             ["Tin Ingot", "Copper Ingot"],
         )
+
+
+class RadioApiTests(TestCase):
+    """The radio API feeds the hangar header player: all tracks, all
+    playlists and the tracks of one playlist, in deterministic or mixed
+    order."""
+
+    def setUp(self):
+        self.playlist = RadioPlaylist.objects.create(name="Chillwave")
+        self.first = RadioTrack.objects.create(
+            playlist=self.playlist, name="Alpha", url="video-alpha"
+        )
+        self.second = RadioTrack.objects.create(
+            playlist=self.playlist, name="Beta", url="video-beta"
+        )
+        self.orphan = RadioTrack.objects.create(name="Orphan", url="video-orphan")
+        self.disabled = RadioTrack.objects.create(
+            playlist=self.playlist, name="Zeta", url="video-zeta", is_enabled=False
+        )
+
+    def test_tracks_endpoint_serves_enabled_tracks_sorted(self):
+        response = self.client.get(reverse("api-radio-get-tracks"))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertFalse(data["errors"])
+        tracks = data["data"]["tracks"]
+        self.assertEqual(
+            [track["name"] for track in tracks], ["Alpha", "Beta", "Orphan"]
+        )
+        self.assertEqual(tracks[0]["id"], self.first.pk)
+        self.assertEqual(tracks[0]["videoId"], "video-alpha")
+        self.assertEqual(tracks[0]["playlistId"], self.playlist.pk)
+        self.assertIsNone(tracks[2]["playlistId"])
+
+    def test_tracks_endpoint_mixed_returns_the_same_tracks(self):
+        response = self.client.get(reverse("api-radio-get-tracks"), {"sort": "mixed"})
+        tracks = response.json()["data"]["tracks"]
+        self.assertEqual(
+            sorted(track["name"] for track in tracks), ["Alpha", "Beta", "Orphan"]
+        )
+
+    def test_playlists_endpoint_counts_enabled_tracks(self):
+        response = self.client.get(reverse("api-radio-get-playlists"))
+        self.assertEqual(response.status_code, 200)
+        playlists = response.json()["data"]["playlists"]
+        self.assertEqual(len(playlists), 1)
+        self.assertEqual(playlists[0]["name"], "Chillwave")
+        self.assertEqual(playlists[0]["trackCount"], 2)
+
+    def test_playlist_tracks_endpoint(self):
+        response = self.client.get(
+            reverse("api-radio-get-playlist-tracks", kwargs={"pk": self.playlist.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        tracks = response.json()["data"]["tracks"]
+        self.assertEqual([track["name"] for track in tracks], ["Alpha", "Beta"])
+
+    def test_playlist_tracks_endpoint_mixed(self):
+        response = self.client.get(
+            reverse("api-radio-get-playlist-tracks", kwargs={"pk": self.playlist.pk}),
+            {"sort": "mixed"},
+        )
+        tracks = response.json()["data"]["tracks"]
+        self.assertEqual(sorted(track["name"] for track in tracks), ["Alpha", "Beta"])
+
+    def test_unknown_playlist_returns_404(self):
+        response = self.client.get(
+            reverse("api-radio-get-playlist-tracks", kwargs={"pk": 999999})
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(response.json()["errors"])
+
+    def test_non_numeric_playlist_id_returns_404(self):
+        response = self.client.get(
+            reverse("api-radio-get-playlist-tracks", kwargs={"pk": "not-a-number"})
+        )
+        self.assertEqual(response.status_code, 404)

@@ -199,6 +199,16 @@ class RadioPlaylist(models.Model):
     def __str__(self):
         return f"Плейлист #{self.pk}: {self.name}"
 
+    @property
+    def get_enabled_tracks(self):
+        """
+        Получить все активные треки этого плейлиста.
+        """
+        return RadioTrack.objects.filter(
+            is_enabled=True,
+            playlist_id=self.pk,
+        )
+
 
 class RadioTrack(models.Model):
     """

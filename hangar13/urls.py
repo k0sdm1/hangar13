@@ -31,6 +31,7 @@ router.register("user", account_api_views.UserViewSet, basename="api-user")
 router.register(
     "community", community_api_views.CommunityViewSet, basename="api-community"
 )
+router.register("radio", community_api_views.RadioViewSet, basename="api-radio")
 
 urlpatterns = [
     path("api/v1/", include(router.urls), name="hangar_api"),
