@@ -1016,7 +1016,11 @@
         }
     </style>
 </head>
-<body{% if winter_event %} class="winter-event"{% endif %}>
+<body{% if winter_event %} class="winter-event"{% endif %}
+      hx-boost="true"
+      hx-select="#content-area"
+      hx-target="#content-area"
+      hx-swap="outerHTML">
 
     <!-- Visual Layers -->
     <div class="hangar-wall"></div>
@@ -1099,7 +1103,9 @@
                 {{user.username.0}}
                 </div>
                 {% else %}
-                <a class="auth-link" href="{% url 'login' %}">{% translate "Log in" %}</a><span class="auth-sep">//</span><a class="auth-link" href="{% url 'register' %}">{% translate "Register" %}</a>
+                {# Auth flows keep full page loads: the header lives outside #content-area #}
+                {# and must re-render with the new auth state. #}
+                <a class="auth-link" hx-boost="false" href="{% url 'login' %}">{% translate "Log in" %}</a><span class="auth-sep">//</span><a class="auth-link" hx-boost="false" href="{% url 'register' %}">{% translate "Register" %}</a>
                 {% endif %}
                 {% if user.is_authenticated %}
                 <div class="user-dropdown" id="userDropdown">
@@ -1112,7 +1118,8 @@
                             {{ user_group.name }}
                         </div>
                     </div>
-                    <a class="dropdown-link" href="{% url 'logout' %}">
+                    {# Full load so the header re-renders as logged out #}
+                    <a class="dropdown-link" hx-boost="false" href="{% url 'logout' %}">
                         {% translate "Log Out" %}
                     </a>
                 </div>
@@ -1140,6 +1147,9 @@
 
     <!-- Main Content Area -->
 
+    {# HTMX swap target: only this wrapper is replaced on internal navigation. #}
+    {# Persistent shell elements (header, future audio player) live outside it. #}
+    <div id="content-area">
         {% block content %}
         <main class="container">
 
@@ -1150,6 +1160,7 @@
             <a href="#" class="btn">Enter Facility</a>
         </main>
         {% endblock %}
+    </div>
 
     <!-- Script for Seasonal Particles (Snow or Dust/Embers), Dripping Water
          and Winter Decorations -->
@@ -1400,5 +1411,8 @@
             });
         }
     </script>
+
+    <!-- HTMX: internal navigation only; the shell above stays persistent -->
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"></script>
 </body>
 </html>

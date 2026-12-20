@@ -17,7 +17,8 @@
         {% translate "Material is being authenticated." %}
     </p>
 
-    <form method="post" action="{% url 'login' %}" id="loginForm">
+    {# Full page load on submit so the header re-renders as authenticated #}
+    <form method="post" action="{% url 'login' %}" id="loginForm" hx-boost="false">
         {% csrf_token %}
 
         <!-- Global Error Message -->

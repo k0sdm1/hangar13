@@ -52,7 +52,8 @@
                     <div class="essay-text">{{ essay.text }}</div>
                 </details>
                 <div class="review-actions">
-                    <form method="post" action="{% url 'community:server_review' %}">
+                    {# Full page load: the header pending-essay badge must re-count #}
+                    <form method="post" action="{% url 'community:server_review' %}" hx-boost="false">
                         {% csrf_token %}
                         <input type="hidden" name="essay_id" value="{{ essay.pk }}">
                         <button class="btn btn-accept" type="submit" name="action" value="accept">

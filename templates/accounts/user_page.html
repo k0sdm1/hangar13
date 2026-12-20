@@ -88,7 +88,8 @@
                 <p class="card-text">
                     {% translate "Pick the language of this facility." %}
                 </p>
-                <form method="post" action="{% url 'change_language' %}">
+                {# Full page load: the header's translated strings must re-render #}
+                <form method="post" action="{% url 'change_language' %}" hx-boost="false">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
                     {% for lang in available_languages %}
@@ -129,7 +130,8 @@
                     {% translate "How often you may change it depends on your rank." %}
                 </p>
                 {% if display_name_change.allowed %}
-                <form method="post" action="{% url 'change_display_name' %}">
+                {# Full page load: the header profile box shows the display name #}
+                <form method="post" action="{% url 'change_display_name' %}" hx-boost="false">
                     {% csrf_token %}
                     <input type="text" class="display-name-input" name="display_name"
                            value="{{ profile_user.display_name }}" maxlength="24"
@@ -441,7 +443,10 @@
                 .catch(function () { /* keep the last known state */ });
         }
         refresh();
-        setInterval(refresh, 60000);
+        // hx-boost re-runs this script on every content swap; clear the previous
+        // timer so stale intervals don't pile up against detached DOM nodes.
+        if (window.__presenceTimer) clearInterval(window.__presenceTimer);
+        window.__presenceTimer = setInterval(refresh, 60000);
     })();
 </script>
 {% endblock %}

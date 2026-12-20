@@ -159,7 +159,10 @@
                     .catch(function () { /* keep the last known state */ });
             }
             refresh();
-            setInterval(refresh, 60000);
+            // hx-boost re-runs this script on every content swap; clear the previous
+            // timer so stale intervals don't pile up against detached DOM nodes.
+            if (window.__presenceTimer) clearInterval(window.__presenceTimer);
+            window.__presenceTimer = setInterval(refresh, 60000);
         })();
     </script>
 
