@@ -789,6 +789,16 @@
             transform: translate(2px, 2px);
             box-shadow: 0 0 0 #000;
         }
+        /* Disabled buttons still match :hover, so the idle look is
+           restored explicitly at reduced opacity. */
+        .radio-btn:disabled {
+            color: var(--amber);
+            border-color: var(--metal-grey);
+            text-shadow: 0 0 6px rgba(255, 176, 0, 0.55);
+            box-shadow: 2px 2px 0 #000;
+            opacity: 0.4;
+            cursor: default;
+        }
         .radio-row {
             display: flex;
             align-items: center;
@@ -1326,7 +1336,8 @@
             <li><button class="btn">send mail</button></li>
             {# Header radio: a persistent shell element (outside #content-area), #}
             {# so audio keeps playing across hx-boost navigation. #}
-            <li class="hangar-radio" id="hangarRadio">
+            <li class="hangar-radio" id="hangarRadio"
+                data-not-loaded="{% translate 'Player not loaded' %}">
                 <div class="radio-row">
                     <span class="radio-lamp" aria-hidden="true"></span>
                     <span class="radio-readout" id="radioReadout">
@@ -1436,6 +1447,8 @@
             // translation; the translated label goes to title/aria-label.
             const SYMBOL_PLAY = "▶";
             const SYMBOL_STOP = "■";
+            // Status line for the title slot while the player is down.
+            const NOT_LOADED_TEXT = radioEl.dataset.notLoaded;
             const LABEL_COLLAPSE = collapseBtn.dataset.labelCollapse;
             const LABEL_EXPAND = collapseBtn.dataset.labelExpand;
 
@@ -1495,6 +1508,11 @@
             const MARQUEE_GAP = "   ";
 
             function renderTitle() {
+                if (!playerReady) {
+                    // Player down: the title slot carries the status line.
+                    titleEl.textContent = NOT_LOADED_TEXT;
+                    return;
+                }
                 if (marqueeIdx === 0) {
                     titleEl.textContent = currentTitle;
                     return;
@@ -1588,6 +1606,27 @@
 
             // --- player lifecycle ---
 
+            // While the player is down (still booting, or it failed to
+            // load) every control is dead: disable them all and leave the
+            // status line in the title slot. onReady wakes the radio up.
+            function setPlayerLoaded(loaded) {
+                toggleBtn.disabled = !loaded;
+                nextBtn.disabled = !loaded;
+                collapseBtn.disabled = !loaded;
+                volSlider.disabled = !loaded;
+                seekSlider.disabled = !loaded;
+                if (loaded) {
+                    renderTrack(); // restores the channel tag, title, marquee
+                    return;
+                }
+                if (marqueeTimer) {
+                    clearInterval(marqueeTimer);
+                    marqueeTimer = null;
+                }
+                marqueeIdx = 0;
+                renderTitle(); // !playerReady here: shows the status line
+            }
+
             // The face is a symbol (language-neutral); the localized label
             // only feeds the tooltip and the accessible name.
             function setLabel(symbol, label) {
@@ -1630,7 +1669,7 @@
                         onReady: () => {
                             playerReady = true;
                             loading = false;
-                            seekSlider.disabled = false;
+                            setPlayerLoaded(true);
                             applyVolume();
                             updateSeekUI();
                             if (seekTimer === null) {
@@ -1742,7 +1781,7 @@
                 collapseBtn.title = LABEL_EXPAND;
             }
 
-            renderTrack();
+            setPlayerLoaded(false); // controls wake up in onReady
             ensureApi(); // set the player up right away; it only cues a video
             window.addEventListener("resize", syncMarquee);
         })();
