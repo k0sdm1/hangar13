@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 18:24+0300\n"
+"POT-Creation-Date: 2026-12-20 22:33+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -291,7 +291,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1392 .\templates\community\index.html:75
+#: .\templates\blank.html:1675 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -474,7 +474,7 @@ msgid "USER NAME"
 msgstr "ИМЯ ПОЛЬЗОВАТЕЛЯ"
 
 #: .\templates\accounts\user_page.html:66
-#: .\templates\accounts\user_page.html:127
+#: .\templates\accounts\user_page.html:146
 msgid "VISIBLE NAME"
 msgstr "ОТОБРАЖАЕМОЕ ИМЯ"
 
@@ -499,7 +499,7 @@ msgid "Pick the language of this facility."
 msgstr "Выберите язык этого объекта."
 
 #: .\templates\accounts\user_page.html:104
-#: .\templates\accounts\user_page.html:140
+#: .\templates\accounts\user_page.html:159
 msgid "Save"
 msgstr "Сохранить"
 
@@ -520,26 +520,40 @@ msgid "Winter decorations"
 msgstr "Зимнее оформление"
 
 #: .\templates\accounts\user_page.html:120
+#: .\templates\accounts\user_page.html:137
 msgid "On"
 msgstr "Вкл"
 
 #: .\templates\accounts\user_page.html:120
+#: .\templates\accounts\user_page.html:138
 msgid "Off"
 msgstr "Выкл"
 
+#: .\templates\accounts\user_page.html:127
+msgid "HANGAR RADIO"
+msgstr "РАДИО В АНГАРЕ"
+
 #: .\templates\accounts\user_page.html:129
+msgid "Toggle the audio player in the hangar header."
+msgstr "Переключить аудиоплеер в шапке ангара для себя."
+
+#: .\templates\accounts\user_page.html:133
+msgid "Radio"
+msgstr "Радио"
+
+#: .\templates\accounts\user_page.html:148
 msgid "The name other hangar residents see instead of your login name."
 msgstr "Имя, которое другие жители ангара видят вместо вашего логина."
 
-#: .\templates\accounts\user_page.html:130
+#: .\templates\accounts\user_page.html:149
 msgid "How often you may change it depends on your rank."
 msgstr "Как часто вы можете его менять, зависит от вашего ранга."
 
-#: .\templates\accounts\user_page.html:139
+#: .\templates\accounts\user_page.html:158
 msgid "New visible name"
 msgstr "Новое отображаемое имя"
 
-#: .\templates\accounts\user_page.html:144
+#: .\templates\accounts\user_page.html:163
 #, python-format
 msgid ""
 "Your rank allows changing the visible name every "
@@ -552,130 +566,158 @@ msgstr ""
 "день%(display_name_change.cooldown_days|pluralize)s. Следующее изменение "
 "возможно %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
 
-#: .\templates\blank.html:1299
+#: .\templates\blank.html:1558
 msgid "facility"
 msgstr "объект"
 
-#: .\templates\blank.html:1301
+#: .\templates\blank.html:1560
 msgid "home"
 msgstr "главная"
 
-#: .\templates\blank.html:1303
+#: .\templates\blank.html:1562
 msgid "my profile"
 msgstr "мой профиль"
 
-#: .\templates\blank.html:1305
+#: .\templates\blank.html:1564
 msgid "rules"
 msgstr "правила"
 
-#: .\templates\blank.html:1309
+#: .\templates\blank.html:1568
 msgid "community"
 msgstr "сообщество"
 
-#: .\templates\blank.html:1311
+#: .\templates\blank.html:1570
 msgid "members"
 msgstr "участники"
 
-#: .\templates\blank.html:1315
+#: .\templates\blank.html:1574
 msgid "gtnh"
 msgstr "gtnh"
 
-#: .\templates\blank.html:1317
+#: .\templates\blank.html:1576
 msgid "server"
 msgstr "сервер"
 
-#: .\templates\blank.html:1320
+#: .\templates\blank.html:1579
 msgid "review"
 msgstr "проверка"
 
-#: .\templates\blank.html:1326 .\templates\community\projects_about.html:53
+#: .\templates\blank.html:1585 .\templates\community\projects_about.html:53
 msgid "projects"
 msgstr "проекты"
 
-#: .\templates\blank.html:1328
+#: .\templates\blank.html:1587
 msgid "About projects"
 msgstr "О проектах"
 
-#: .\templates\blank.html:1329
+#: .\templates\blank.html:1588
 msgid "Hangar-13"
 msgstr ""
 
-#: .\templates\blank.html:1330
+#: .\templates\blank.html:1589
 msgid "Pessimistic Things"
 msgstr ""
 
-#: .\templates\blank.html:1331
+#: .\templates\blank.html:1590
 msgid "ImEx"
 msgstr ""
 
-#: .\templates\blank.html:1332
+#: .\templates\blank.html:1591
 msgid "trading bay"
 msgstr "торговый отсек"
 
-#: .\templates\blank.html:1336
+#: .\templates\blank.html:1595
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1338
+#: .\templates\blank.html:1597
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1339
+#: .\templates\blank.html:1598
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1349
+#: .\templates\blank.html:1611
 msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
-#: .\templates\blank.html:1359 .\templates\blank.html:1361
-#: .\templates\blank.html:1362
+#: .\templates\blank.html:1612
+msgid "No tracks"
+msgstr "Нет треков"
+
+#: .\templates\blank.html:1624 .\templates\blank.html:1626
+#: .\templates\blank.html:1627
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1360
+#: .\templates\blank.html:1625
 msgid "Stop"
 msgstr "Стоп"
 
-#: .\templates\blank.html:1364 .\templates\blank.html:1365
+#: .\templates\blank.html:1629 .\templates\blank.html:1630
 msgid "Next"
 msgstr "Далее"
 
-#: .\templates\blank.html:1368 .\templates\blank.html:1369
+#: .\templates\blank.html:1633 .\templates\blank.html:1634
 msgid "Volume"
 msgstr "Громкость"
 
-#: .\templates\blank.html:1371 .\templates\blank.html:1373
+#: .\templates\blank.html:1636 .\templates\blank.html:1638
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: .\templates\blank.html:1372
+#: .\templates\blank.html:1637
 msgid "Expand"
 msgstr "Развернуть"
 
-#: .\templates\blank.html:1378 .\templates\blank.html:1379
+#: .\templates\blank.html:1643 .\templates\blank.html:1644
 msgid "Track position"
 msgstr "Позиция трека"
 
-#: .\templates\blank.html:1392 .\templates\community\index.html:76
+#: .\templates\blank.html:1655
+msgid "Playlist"
+msgstr "Плейлист"
+
+#: .\templates\blank.html:1658
+msgid "All tracks"
+msgstr "Все треки"
+
+#: .\templates\blank.html:1659
+msgid "[no playlist]"
+msgstr "[без плейлиста]"
+
+#: .\templates\blank.html:1675 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1401
+#: .\templates\blank.html:1684
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1408
+#: .\templates\blank.html:1691
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:1810
+#: .\templates\blank.html:2398
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:1812
+#: .\templates\blank.html:2400
 msgid "go to review"
 msgstr "перейти к проверке"
+
+#: .\templates\blank.html:2413
+msgid ""
+"This site uses cookies to keep you signed in and remember your settings. We "
+"don't use cookies for ads or tracking."
+msgstr ""
+"Этот сайт использует cookie, чтобы удерживать вас в системе и запоминать "
+"ваши настройки. Для рекламы или отслеживания мы cookie не используем."
+
+#: .\templates\blank.html:2416
+msgid "Accept all cookies"
+msgstr "Принять все cookie"
 
 #: .\templates\community\index.html:14
 msgid ""

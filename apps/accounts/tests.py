@@ -10,7 +10,7 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.context_processors import winter_event
+from apps.accounts.context_processors import radio_enabled, winter_event
 from apps.accounts.models import ONLINE_WINDOW, GroupMetadata
 from services.account.display_name import change_status, cooldown_days
 
@@ -94,6 +94,7 @@ class UserPageTests(TestCase):
         # Settings are only offered to the owner
         self.assertContains(response, 'id="winterToggle"')
         self.assertContains(response, 'name="language"')
+        self.assertContains(response, 'id="hangarRadioToggle"')
 
     def test_other_user_page_hides_email_and_settings(self):
         get_user_model().objects.create_user(
@@ -107,6 +108,7 @@ class UserPageTests(TestCase):
         self.assertNotContains(response, "otheruser@example.com")
         self.assertNotContains(response, 'id="winterToggle"')
         self.assertNotContains(response, 'name="language"')
+        self.assertNotContains(response, 'id="hangarRadioToggle"')
 
     def test_other_user_page_unknown_user_is_404(self):
         response = self.client.get(reverse("other_user_page", args=["ghost"]))
@@ -305,6 +307,74 @@ class WinterEventTests(TestCase):
         self.assertContains(response, "createSnow")
         self.assertNotContains(response, "createDust")
         self.assertNotContains(response, "createEmber")
+
+
+class RadioPreferenceTests(TestCase):
+    """The header radio renders for everyone unless the visitor switched
+    it off in the user page settings, which writes the radio_enabled
+    cookie ("on"/"off") the context processor checks."""
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    def _request(self, cookie=None):
+        request = self.factory.get("/")
+        if cookie is not None:
+            request.COOKIES["radio_enabled"] = cookie
+        return request
+
+    def test_radio_shows_without_cookie(self):
+        self.assertTrue(radio_enabled(self._request())["radio_enabled"])
+
+    def test_cookie_off_hides_the_radio(self):
+        self.assertFalse(radio_enabled(self._request(cookie="off"))["radio_enabled"])
+
+    def test_cookie_on_shows_the_radio(self):
+        self.assertTrue(radio_enabled(self._request(cookie="on"))["radio_enabled"])
+
+    def test_invalid_cookie_keeps_the_radio_on(self):
+        self.assertTrue(radio_enabled(self._request(cookie="maybe"))["radio_enabled"])
+
+    def test_page_renders_the_radio_by_default(self):
+        response = self.client.get("/community/")
+        self.assertContains(response, 'id="hangarRadio"')
+        self.assertContains(response, 'id="hangarRadioHost"')
+
+    def test_page_hides_the_radio_when_switched_off(self):
+        self.client.cookies["radio_enabled"] = "off"
+        response = self.client.get("/community/")
+        self.assertNotContains(response, 'id="hangarRadio"')
+        self.assertNotContains(response, 'id="hangarRadioHost"')
+
+    def test_nav_list_keeps_the_profile_on_the_right_without_radio(self):
+        # The radio plate normally carries the auto margin that pushes the
+        # profile cluster to the right edge; without it the nav list gets a
+        # modifier so the profile li takes over (assert on the rendered
+        # class — the bare selector also lives in the stylesheet)
+        markup = 'class="nav-list nav-list--no-radio"'
+        response = self.client.get("/community/")
+        self.assertNotContains(response, markup)
+        self.client.cookies["radio_enabled"] = "off"
+        response = self.client.get("/community/")
+        self.assertContains(response, markup)
+
+    def test_user_page_offers_the_radio_toggle(self):
+        get_user_model().objects.create_user(
+            username="radiotester",
+            email="radiotester@example.com",
+            password="test-pass-123",
+        )
+        self.client.login(username="radiotester", password="test-pass-123")
+        # The toggle lives on the user page, next to the other settings
+        response = self.client.get(reverse("my_user_page"))
+        self.assertContains(response, 'id="hangarRadioToggle"')
+        # ...and the switch reflects the current preference
+        self.client.cookies["radio_enabled"] = "off"
+        response = self.client.get(reverse("my_user_page"))
+        self.assertContains(response, 'id="hangarRadioToggle"')
+        self.assertNotContains(response, 'id="hangarRadio"')
+        response = self.client.get("/community/")
+        self.assertNotContains(response, 'id="hangarRadioToggle"')
 
 
 class PasswordResetTests(TestCase):

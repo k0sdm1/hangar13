@@ -91,6 +91,21 @@ def user_role(request):
 
 WINTER_EVENT_COOKIE = "winter_event"
 
+COOKIE_NOTICE_COOKIE = "cookie_notice"
+COOKIE_NOTICE_ACCEPTED = "accepted"
+
+
+def cookie_notice(request):
+    """Whether the cookie notice plate must be shown.
+
+    The plate renders only until the visitor accepts cookies: accepting
+    writes the `cookie_notice` cookie (see the accept handler in
+    blank.html), and this gate keeps the plate off every page after
+    that. The site only sets technical cookies (session, language,
+    winter/radio toggles) — none of them for ads or tracking."""
+    accepted = request.COOKIES.get(COOKIE_NOTICE_COOKIE) == COOKIE_NOTICE_ACCEPTED
+    return {"cookie_notice_needed": not accepted}
+
 
 def _in_winter_season(today: datetime.date) -> bool:
     """European winter celebrations: Advent through Epiphany."""
@@ -113,3 +128,17 @@ def winter_event(request):
     if override is None:
         override = _in_winter_season(timezone.localdate())
     return {"winter_event": override}
+
+
+RADIO_ENABLED_COOKIE = "radio_enabled"
+
+
+def radio_enabled(request):
+    """Whether the header radio player should render at all.
+
+    Opt-out only: the radio is shown to everyone unless the visitor
+    switched it off in the user page settings, which writes the
+    `radio_enabled` cookie ("on"/"off"). A missing or unknown cookie
+    keeps the radio on.
+    """
+    return {"radio_enabled": request.COOKIES.get(RADIO_ENABLED_COOKIE, "on") != "off"}

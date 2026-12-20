@@ -45,6 +45,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "pessimist.serveminecraft.net",
     "127.0.0.1",
+    "192.168.88.186",
     "38.180.108.164",
 ]
 
@@ -113,6 +114,8 @@ TEMPLATES = [
                 "apps.accounts.context_processors.language_menu",
                 "apps.accounts.context_processors.user_role",
                 "apps.accounts.context_processors.winter_event",
+                "apps.accounts.context_processors.radio_enabled",
+                "apps.accounts.context_processors.cookie_notice",
                 "apps.community.context_processors.pending_essays",
             ],
         },
@@ -180,6 +183,7 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
 # Email

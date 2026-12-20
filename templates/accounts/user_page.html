@@ -124,6 +124,25 @@
 
         <div class="col-lg-6">
             <div class="feature-card h-100">
+                <h3 class="card-title">📻 {% translate "HANGAR RADIO" %}</h3>
+                <p class="card-text">
+                    {% translate "Toggle the audio player in the hangar header." %}
+                </p>
+                {# Same cookie-based mechanism the winter toggle carries #}
+                <label class="radio-toggle">
+                    <span class="radio-toggle-label">{% translate "Radio" %}</span>
+                    <input type="checkbox" id="hangarRadioToggle"
+                           {% if radio_enabled %}checked{% endif %}>
+                    <span class="radio-toggle-readout">
+                        <span class="radio-toggle-state radio-toggle-state--on">{% translate "On" %}</span>
+                        <span class="radio-toggle-state radio-toggle-state--off">{% translate "Off" %}</span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="feature-card h-100">
                 <h3 class="card-title">{% translate "VISIBLE NAME" %}</h3>
                 <p class="card-text">
                     {% translate "The name other hangar residents see instead of your login name." %}
@@ -362,6 +381,112 @@
         color: var(--rust-light);
         text-transform: uppercase;
         letter-spacing: 1px;
+    }
+
+    /* Enabled/disabled switch for the radio preference — the LED-plate
+       pattern from the trading bay admin: real checkbox, custom face,
+       ON/OFF readout driven by :checked */
+    .radio-toggle {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 0.5rem;
+        padding: 0.6rem 0.8rem;
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .radio-toggle:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .radio-toggle-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--metal-grey);
+    }
+
+    .radio-toggle-readout {
+        margin-left: auto;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.5rem;
+        letter-spacing: 1px;
+    }
+
+    .radio-toggle-state--on,
+    .radio-toggle-state--off {
+        display: none;
+    }
+
+    .radio-toggle input[type="checkbox"]:checked ~ .radio-toggle-readout .radio-toggle-state--on {
+        display: inline;
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+    }
+
+    .radio-toggle input[type="checkbox"]:not(:checked) ~ .radio-toggle-readout .radio-toggle-state--off {
+        display: inline;
+        color: #ff4444;
+        text-shadow: 0 0 6px rgba(255, 68, 68, 0.5);
+    }
+
+    .radio-toggle input[type="checkbox"] {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+        flex: 0 0 auto;
+        position: relative;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        cursor: pointer;
+        border: 2px solid var(--metal-shadow);
+        background:
+            radial-gradient(circle at 3px 3px, var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at calc(100% - 3px) 3px, var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at 3px calc(100% - 3px), var(--metal-grey) 0 1px, transparent 2px),
+            radial-gradient(circle at calc(100% - 3px) calc(100% - 3px), var(--metal-grey) 0 1px, transparent 2px),
+            linear-gradient(165deg, #262626 0%, #141414 100%);
+        box-shadow: 0 0 0 1px #111, inset 0 1px 4px rgba(0, 0, 0, 0.9);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .radio-toggle input[type="checkbox"]::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background-color: #401111;
+        border: 1px solid #111;
+        box-shadow: inset 0 0 3px #000;
+        transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .radio-toggle input[type="checkbox"]:checked::after {
+        background-color: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green), 0 0 2px var(--neon-green), inset 0 0 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .radio-toggle input[type="checkbox"]:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .radio-toggle input[type="checkbox"]:focus-visible {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35), 0 0 0 1px #111;
+    }
+
+    .radio-toggle input[type="checkbox"]:active {
+        transform: translateY(1px);
     }
 
     .sys-msg-list {

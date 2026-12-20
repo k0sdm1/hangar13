@@ -48,7 +48,7 @@
                 <div class="tb-list-body">
                     <form method="get" action="">
                         <div class="tb-controls">
-                            <select class="tb-sort" name="solid_sort" onchange="this.form.submit()">
+                            <select class="tb-sort" name="solid_sort" onchange="this.form.requestSubmit()">
                                 <option value="">{% translate "INSERTION ORDER" %}</option>
                                 <option value="buy_asc" {% if solid_sort == "buy_asc" %}selected{% endif %}>{% translate "BUY ASC" %}</option>
                                 <option value="buy_desc" {% if solid_sort == "buy_desc" %}selected{% endif %}>{% translate "BUY DESC" %}</option>
@@ -144,7 +144,7 @@
                 <div class="tb-list-body">
                     <form method="get" action="">
                         <div class="tb-controls">
-                            <select class="tb-sort" name="fluid_sort" onchange="this.form.submit()">
+                            <select class="tb-sort" name="fluid_sort" onchange="this.form.requestSubmit()">
                                 <option value="">{% translate "INSERTION ORDER" %}</option>
                                 <option value="buy_asc" {% if fluid_sort == "buy_asc" %}selected{% endif %}>{% translate "BUY ASC" %}</option>
                                 <option value="buy_desc" {% if fluid_sort == "buy_desc" %}selected{% endif %}>{% translate "BUY DESC" %}</option>

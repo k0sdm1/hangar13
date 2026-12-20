@@ -81,7 +81,7 @@ class RadioViewSet(viewsets.ViewSet):
             status=status.HTTP_200_OK,
         )
 
-    @action(detail=False, methods=["GET"], url_path=r"playlists/(?P<pk>\d+)/tracks")
+    @action(detail=False, methods=["GET"], url_path=r"playlists/(?P<pk>[^/]+)/tracks")
     def get_playlist_tracks(self, request, pk):
         """
         Returns the enabled tracks of the playlist with the given id,

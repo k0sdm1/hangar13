@@ -41,7 +41,7 @@
                         <label class="form-label" for="memberGroup">
                             {% translate "Group" %}
                         </label>
-                        <select id="memberGroup" name="group" onchange="this.form.submit()">
+                        <select id="memberGroup" name="group" onchange="this.form.requestSubmit()">
                             <option value="">{% translate "All groups" %}</option>
                             {% for group in group_options %}
                             <option value="{{ group.name }}"
