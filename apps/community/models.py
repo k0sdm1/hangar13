@@ -192,6 +192,10 @@ class RadioPlaylist(models.Model):
         verbose_name="Название плелиста",
     )
 
+    class Meta:
+        verbose_name = "Плейлист"
+        verbose_name_plural = "Плейлисты"
+
     def __str__(self):
         return f"Плейлист #{self.pk}: {self.name}"
 
@@ -219,6 +223,10 @@ class RadioTrack(models.Model):
         verbose_name="Активен",
         default=True,
     )
+
+    class Meta:
+        verbose_name = "Трек"
+        verbose_name_plural = "Треки"
 
     def __str__(self):
         if self.playlist:

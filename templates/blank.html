@@ -955,9 +955,11 @@
             display: none;
             position: absolute;
             top: calc(100% + 8px);
-            right: 0;
-            min-width: 260px;
-            max-width: 360px;
+            /* Same width as the plate: the -3px offsets cancel the
+               plate's 3px border, so the panel's border box matches
+               the radio's exactly (and follows it if it resizes) */
+            left: -3px;
+            right: -3px;
             max-height: 300px;
             overflow-y: auto;
             z-index: 1001; /* Above header content; header itself is z-index 1000 */
@@ -1691,6 +1693,8 @@
 
             readoutEl.addEventListener("click", (e) => {
                 e.stopPropagation();
+                // The tracklist only exists while the plate is expanded
+                if (radioEl.classList.contains("collapsed")) return;
                 tracksEl.classList.toggle("open");
             });
             // Capture phase so the panel closes on any outside click —
@@ -1718,6 +1722,21 @@
                 saveStored("hangarRadioVolume", volume);
                 applyVolume();
             });
+
+            // Scroll wheel over the slider adjusts the volume in steps of
+            // 4, like the YouTube player — and never scrolls the page.
+            // (passive: false so preventDefault is allowed.)
+            volSlider.addEventListener("wheel", (e) => {
+                // Any wheel over the slider belongs to the slider
+                e.preventDefault();
+                const direction = Math.sign(e.deltaY);
+                if (direction === 0) return; // horizontal-only gesture
+                // Assigning beyond min/max clamps the value itself
+                volSlider.value = Number(volSlider.value) - direction * 4;
+                volume = Number(volSlider.value);
+                saveStored("hangarRadioVolume", volume);
+                applyVolume();
+            }, { passive: false });
 
             // --- timeline (seek) ---
 
@@ -1904,6 +1923,7 @@
                 collapseBtn.title = collapsed ? LABEL_EXPAND : LABEL_COLLAPSE;
                 saveStored("hangarRadioCollapsed", collapsed ? "1" : "0");
                 if (collapsed) {
+                    closeTracks(); // no tracklist on the collapsed plate
                     stopMarquee();
                 } else {
                     syncMarquee();

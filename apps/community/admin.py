@@ -5,6 +5,8 @@ from apps.community.models import (
     Project,
     TradingBaySolidItem,
     TradingBayFluidItem,
+    RadioPlaylist,
+    RadioTrack,
 )
 
 
@@ -62,3 +64,13 @@ class TradingBayFluidItemAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return TradingBayFluidItem.all_objects.all()
+
+
+@admin.register(RadioPlaylist)
+class RadioPlaylistAdmin(admin.ModelAdmin):
+    pass
+
+
+@admin.register(RadioTrack)
+class RadioTrackAdmin(admin.ModelAdmin):
+    pass
