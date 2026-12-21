@@ -1695,6 +1695,7 @@
             {% if radio_enabled %}
             <li class="hangar-radio" id="hangarRadio"
                 data-not-loaded="{% translate 'Player not loaded' %}"
+                data-unavailable="{% translate 'YouTube blocked' %}"
                 data-no-tracks="{% translate 'No tracks' %}"
                 data-user-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}"
                 data-label-favorites="★ {% translate 'Favorites' %}"
@@ -1855,6 +1856,9 @@
             const SYMBOL_STOP = "■";
             // Status line for the title slot while the player is down.
             const NOT_LOADED_TEXT = radioEl.dataset.notLoaded;
+            // The definitive-failure line: the API script fetch failed
+            // outright (YouTube blocked by tracking prevention/extension).
+            const UNAVAILABLE_TEXT = radioEl.dataset.unavailable;
             // Playlist picker option labels + the empty-source notice.
             const LABEL_ALL = playlistSelect.dataset.labelAll;
             const LABEL_NONE = playlistSelect.dataset.labelNone;
@@ -1917,6 +1921,8 @@
             // the API script errors out or stalls) and blink the plate red.
             const LOAD_ERROR_TIMEOUT_MS = 15000;
             let loadErrorTimer = null; // watchdog for the current attempt
+            let playerUnavailable = false; // the API script fetch failed outright
+            let emptySource = false; // the chosen source is confirmed empty
 
             // --- settings persistence (private mode throws; just skip it) ---
 
@@ -1976,7 +1982,19 @@
             function renderTitle() {
                 if (!playerReady) {
                     // Player down: the title slot carries the status line.
-                    titleEl.textContent = NOT_LOADED_TEXT;
+                    // A definitive fetch failure names the blocked source,
+                    // a confirmed empty source is the healthy "No tracks"
+                    // notice (the player is never created over an empty
+                    // source, so the generic line would read as a failure
+                    // it is not), and a slow/stalled start keeps the
+                    // generic line.
+                    if (playerUnavailable) {
+                        titleEl.textContent = UNAVAILABLE_TEXT;
+                    } else if (emptySource) {
+                        titleEl.textContent = NO_TRACKS_TEXT;
+                    } else {
+                        titleEl.textContent = NOT_LOADED_TEXT;
+                    }
                     return;
                 }
                 if (marqueeIdx === 0) {
@@ -2127,6 +2145,17 @@
                 hideTrackInfo();
                 tracks = list;
                 current = 0;
+                emptySource = !list.length;
+                if (emptySource) {
+                    // A confirmed empty source never attempts a player
+                    // load, so the failure watchdog must not blink red
+                    // over a healthy empty state. A marked error (the
+                    // API script failing) stays marked — it is real.
+                    if (loadErrorTimer !== null) {
+                        clearTimeout(loadErrorTimer);
+                        loadErrorTimer = null;
+                    }
+                }
                 // A flagged resume: land on the track that was playing
                 // before the reload. The list is a fresh shuffle on every
                 // load, so the saved video id — not an index — finds it
@@ -2534,6 +2563,7 @@
 
             function clearPlayerError() {
                 radioEl.classList.remove("radio-error");
+                playerUnavailable = false; // a fresh attempt/success clears it
                 if (loadErrorTimer !== null) {
                     clearTimeout(loadErrorTimer);
                     loadErrorTimer = null;
@@ -2575,7 +2605,9 @@
                     // The API script never arrived (YouTube blocked, DNS
                     // failure): a definitive failure, not a slow start.
                     apiInjected = false;
+                    playerUnavailable = true;
                     markPlayerError();
+                    renderTitle(); // the readout names the blocked source
                 };
                 document.head.appendChild(script);
                 armLoadWatchdog(); // a stall without an error blinks red too
@@ -2829,9 +2861,14 @@
                         playlistSelect.value = PLAYLIST_ALL;
                         await selectPlaylist(PLAYLIST_ALL);
                     }
-                    if (applied && !tracks.length) {
+                    if (applied && !tracks.length && playlist === PLAYLIST_ALL) {
                         // Fetch succeeded, but no enabled tracks exist
-                        // anywhere: nothing to play, hide the radio.
+                        // anywhere: nothing to play, hide the radio. Only
+                        // the full list hides it — a source the visitor
+                        // carries or picked themselves (favorites, a
+                        // playlist that came back empty) keeps the plate:
+                        // its readout shows the "no tracks" notice and
+                        // the picker stays reachable to switch away.
                         radioEl.style.display = "none";
                         return;
                     }

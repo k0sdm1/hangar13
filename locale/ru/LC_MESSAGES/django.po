@@ -660,6 +660,10 @@ msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
 #: .\templates\blank.html:1707
+msgid "YouTube blocked"
+msgstr "YouTube заблокирован"
+
+#: .\templates\blank.html:1708
 msgid "No tracks"
 msgstr "Нет треков"
 
