@@ -318,3 +318,75 @@ class FavoritedTrack(models.Model):
 
     def __str__(self):
         return f"Избранное: '{self.track.name}' от {self.user}"
+
+
+class ProposedTrack(models.Model):
+    """
+    Предложение собственного трека на радио ангара: пользователь
+    указывает название, YouTube-видео и плейлист. В url хранится
+    только id видео — код после /watch?v=; уникальность не даёт
+    предложить одно и то же видео дважды. Голосование сообщества за
+    предложения — отдельная задача, сама оценка живёт в
+    ProposedTrackRate.
+    """
+
+    user = models.ForeignKey(
+        "accounts.CustomUser",
+        on_delete=models.CASCADE,
+        verbose_name="Предложивший",
+        related_name="proposed_tracks",
+    )
+    name = models.CharField(
+        verbose_name="Название трека",
+    )
+    url = models.CharField(
+        unique=True,
+        verbose_name="YouTube id видео",
+        help_text=(
+            "Код видео после /watch?v= — или полная ссылка, "
+            "id будет вычленён при сохранении."
+        ),
+    )
+    playlist = models.CharField(
+        verbose_name="Плейлист",
+    )
+
+    class Meta:
+        verbose_name = "Предложенный трек"
+        verbose_name_plural = "Предложенные треки"
+
+    def __str__(self):
+        return f"Предложен трек '{self.name}' от {self.user}"
+
+
+class ProposedTrackRate(models.Model):
+    """
+    Оценка предложенного трека участником сообщества: от 0 до 5.
+    Механизм голосования — отдельная задача; здесь только сама запись
+    оценки пользователя на предложенный трек.
+    """
+
+    user = models.ForeignKey(
+        "accounts.CustomUser",
+        on_delete=models.CASCADE,
+        verbose_name="Оценивший",
+        related_name="proposed_track_rates",
+    )
+    track = models.ForeignKey(
+        ProposedTrack,
+        on_delete=models.CASCADE,
+        verbose_name="Предложенный трек",
+        related_name="rates",
+    )
+    rate = models.PositiveSmallIntegerField(
+        verbose_name="Оценка",
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+        help_text="От 0 до 5.",
+    )
+
+    class Meta:
+        verbose_name = "Оценка предложенного трека"
+        verbose_name_plural = "Оценки предложенных треков"
+
+    def __str__(self):
+        return f"Оценка {self.rate} для '{self.track.name}' от {self.user}"

@@ -2,7 +2,9 @@
 # flow (rules gate, essay application, warden review, the reviewer
 # notification), the community pages (about/projects), the trading bay
 # (pricelist API, admin console, public browse page), the radio API
-# behind the header player and its per-account favorites.
+# behind the header player and its per-account favorites, and the
+# music proposal form (login gate, ProposedTrack creation, url
+# validation) with the still-unused ProposedTrackRate model.
 #
 # Run this suite per app: `manage.py test apps.community`. Both apps
 # ship a top-level tests.py and the project inserts apps/ into sys.path,
@@ -11,6 +13,7 @@
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -21,6 +24,8 @@ from apps.community.models import (
     EssayReview,
     FavoritedTrack,
     Project,
+    ProposedTrack,
+    ProposedTrackRate,
     RadioPlaylist,
     RadioTrack,
     TradingBayFluidItem,
@@ -2085,26 +2090,162 @@ class EssayReviewDetailTests(TestCase):
         self.assertEqual(review.mark, 5)
 
 
-class MusicVotesStubTests(TestCase):
-    """The music voting board behind the header's vote menu: the board
-    page and the proposal form are template-only stubs for now — no
-    model, no voting and no submission logic yet — so both simply
-    render for everyone."""
+class MusicProposalTests(TestCase):
+    """The music proposal surface behind the header's vote menu: the
+    public voting board plus the login-gated proposal form, which now
+    really saves ProposedTrack rows. The board's track list and the
+    voting logic themselves are a separate step and are still stubs."""
+
+    def setUp(self):
+        """A plain proposer: an account ready to log in and no
+        proposals yet — a clean slate for every test here."""
+        self.user = User.objects.create_user(
+            username="proposer", password="test-pass-123"
+        )
 
     def test_music_votes_page_is_public(self):
         """The board opens to everyone: a 200 without logging in, the
         vote menu lives in the shell, and the page carries the button
-        leading to the proposal form."""
+        leading to the proposal form. (Kept from the stub era — the
+        board page itself is still list-less.)"""
         response = self.client.get(reverse("community:music_votes"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="voteButton"')
         self.assertContains(response, reverse("community:music_propose"))
 
-    def test_music_propose_page_renders_and_never_errors(self):
-        """The proposal form renders too, and a POST is harmless until
-        submission handling lands: the stub view just re-renders the
-        page instead of failing on the method."""
-        url = reverse("community:music_propose")
-        self.assertEqual(self.client.get(url).status_code, 200)
-        response = self.client.post(url, {"track_name": "test track"})
+    def test_music_propose_requires_login(self):
+        """The form is behind login: an anonymous GET is redirected to
+        the login page instead of rendering — a proposal belongs to an
+        account, so the account is needed up front."""
+        response = self.client.get(reverse("community:music_propose"))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("login")))
+
+    def test_propose_form_renders_for_logged_in_user(self):
+        """A logged-in user gets the form carrying the three model
+        fields — name, url and playlist — under one CSRF token."""
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("community:music_propose"))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="name"')
+        self.assertContains(response, 'name="url"')
+        self.assertContains(response, 'name="playlist"')
+
+    def test_valid_proposal_creates_track_and_returns_to_board(self):
+        """A valid submission saves the ProposedTrack under the
+        logged-in user — a full watch?v= link is reduced to the bare
+        video id — and returns to the board via POST/redirect/GET,
+        where the confirmation flash now renders. The redirect target
+        is checked without fetching (fetch_redirect_response=False):
+        fetching it here would consume the message before the explicit
+        GET below can see it."""
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("community:music_propose"),
+            {
+                "name": "Starship",
+                "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                "playlist": "hangar ambience",
+            },
+        )
+        self.assertRedirects(
+            response,
+            reverse("community:music_votes"),
+            fetch_redirect_response=False,
+        )
+        track = ProposedTrack.objects.get()
+        self.assertEqual(track.user, self.user)
+        self.assertEqual(track.name, "Starship")
+        self.assertEqual(track.url, "dQw4w9WgXcQ")
+        self.assertEqual(track.playlist, "hangar ambience")
+        board = self.client.get(reverse("community:music_votes"))
+        self.assertContains(board, "Proposal received")
+
+    def test_bare_video_id_and_youtu_be_links_are_accepted(self):
+        """The url field takes the bare 11-symbol id or a youtu.be
+        short link just as well as a watch?v= link; every accepted
+        form is stored as the id alone."""
+        self.client.force_login(self.user)
+        self.client.post(
+            reverse("community:music_propose"),
+            {"name": "Bare", "url": "dQw4w9WgXcQ", "playlist": "p"},
+        )
+        self.client.post(
+            reverse("community:music_propose"),
+            {
+                "name": "Short",
+                "url": "https://youtu.be/aB3cD4eF5gH",
+                "playlist": "p",
+            },
+        )
+        self.assertEqual(
+            list(ProposedTrack.objects.order_by("pk").values_list("url", flat=True)),
+            ["dQw4w9WgXcQ", "aB3cD4eF5gH"],
+        )
+
+    def test_duplicate_video_is_rejected(self):
+        """The unique url stops a second proposal for the same video:
+        nothing is created and the form comes back with the error on a
+        200 instead of redirecting."""
+        ProposedTrack.objects.create(
+            user=self.user, name="First", url="dQw4w9WgXcQ", playlist="p"
+        )
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("community:music_propose"),
+            {"name": "Second", "url": "dQw4w9WgXcQ", "playlist": "p"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(ProposedTrack.objects.count(), 1)
+        self.assertContains(response, "already on the airwaves")
+
+    def test_non_youtube_url_is_rejected(self):
+        """A value that is neither a video id nor a YouTube link fails
+        validation — no row appears and the reason is shown."""
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("community:music_propose"),
+            {
+                "name": "Nope",
+                "url": "https://soundcloud.com/some-track",
+                "playlist": "p",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(ProposedTrack.objects.count(), 0)
+        self.assertContains(response, "does not look like a YouTube video")
+
+
+class ProposedTrackRateTests(TestCase):
+    """The rate record behind the future voting: one user's 0–5 mark
+    on a proposed track. No view consumes it yet — these tests pin the
+    shape (FKs to user and track, the range validators) so the voting
+    step can build on it."""
+
+    def setUp(self):
+        """A proposer with one track on the board to rate."""
+        self.user = User.objects.create_user(
+            username="proposer", password="test-pass-123"
+        )
+        self.track = ProposedTrack.objects.create(
+            user=self.user, name="Starship", url="dQw4w9WgXcQ", playlist="p"
+        )
+
+    def test_rate_saves_with_valid_mark(self):
+        """A 0–5 mark passes validation and stores as-is; str() reads
+        like the record it is, ready for the voting UI to render."""
+        rate = ProposedTrackRate(user=self.user, track=self.track, rate=4)
+        rate.full_clean()
+        rate.save()
+        self.assertEqual(ProposedTrackRate.objects.get().rate, 4)
+        self.assertIn("4", str(rate))
+
+    def test_mark_out_of_range_is_rejected(self):
+        """The validators refuse marks outside 0–5 on full_clean —
+        the guarantee any future vote form can rely on."""
+        bad = ProposedTrackRate(user=self.user, track=self.track, rate=6)
+        with self.assertRaises(ValidationError):
+            bad.full_clean()
+        bad.rate = -1
+        with self.assertRaises(ValidationError):
+            bad.full_clean()

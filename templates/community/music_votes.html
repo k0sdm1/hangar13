@@ -13,6 +13,18 @@
         {% translate "GATE: MUSIC VOTES" %}
     </p>
 
+    <!-- Terminal messages (e.g. the proposal confirmation) -->
+    {% if messages %}
+    <ul class="sys-msg-list">
+        {% for message in messages %}
+        <li class="sys-msg sys-msg--{{ message.tags }}">
+            <span class="sys-dot"></span>
+            {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
     <!-- Hero -->
     <section class="row mb-4">
         <div class="col-12 text-center">
@@ -95,6 +107,37 @@
     @keyframes pulse-dot {
         0%, 100% { opacity: 1; }
         50% { opacity: 0.4; }
+    }
+
+    .sys-msg-list {
+        list-style: none;
+        margin: 0 0 1.5rem;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sys-msg {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 8px 12px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: 2px solid var(--metal-shadow);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .sys-msg--success {
+        color: var(--neon-green);
+        border-color: rgba(57, 255, 20, 0.45);
+    }
+
+    .sys-msg--error {
+        color: var(--rust-light);
+        border-color: rgba(140, 90, 60, 0.75);
     }
 
     .section-title {

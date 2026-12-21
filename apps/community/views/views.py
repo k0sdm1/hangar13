@@ -16,6 +16,7 @@ from apps.accounts.models import CustomUser
 from apps.community.forms import (
     EssayForm,
     EssayReviewForm,
+    ProposedTrackForm,
     TradingBayFluidItemForm,
     TradingBaySolidItemForm,
 )
@@ -597,17 +598,33 @@ def music_votes(request):
     """Music voting board: the hangar community proposes tracks for the
     radio player, listens to each other's suggestions and votes on
     them — highly rated proposals may be approved by an admin and
-    added to the player. For now the page is a template-only stub:
-    no proposals exist yet and no voting logic is wired in."""
+    added to the player. Proposals can now be created on the propose
+    page; the board's track list and the voting logic are a separate
+    step and are still to come."""
     return render(request, "community/music_votes.html")
 
 
+@login_required
 def music_propose(request):
-    """Form for proposing a track to the radio player. Template-only
-    stub: the page renders, but submission handling (proposal model,
-    validation, voting) lands in a later step — the view simply
-    re-renders the page for now."""
-    return render(request, "community/music_propose.html")
+    """Form for proposing a track to the hangar radio: the proposer
+    names the track, points at its YouTube video (a full link or just
+    the id) and tags a playlist. A valid submission stores the
+    ProposedTrack under the logged-in user and returns them to the
+    board; voting on the proposals themselves is a separate step."""
+    if request.method == "POST":
+        form = ProposedTrackForm(request.POST)
+        if form.is_valid():
+            track = form.save(commit=False)
+            track.user = request.user
+            track.save()
+            messages.success(
+                request,
+                _("Proposal received — the hangar will listen and vote."),
+            )
+            return redirect("community:music_votes")
+    else:
+        form = ProposedTrackForm()
+    return render(request, "community/music_propose.html", {"form": form})
 
 
 def page_400(request, exception):

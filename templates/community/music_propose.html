@@ -26,33 +26,34 @@
     <!-- Proposal form -->
     <section class="row">
         <div class="col-12 col-lg-8 offset-lg-2">
-            {# Submission handling (proposal model, validation, voting) #}
-            {# lands in a later step — the page renders, the form does #}
-            {# not process yet. #}
             <div class="feature-card">
                 <h2 class="card-title">{% translate "// THE PROPOSAL" %}</h2>
+
+                {% if form.non_field_errors %}
+                <div class="field-error">
+                    {% for error in form.non_field_errors %}
+                    <p>⚠ {{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
                 <form class="mv-form" method="post" action="{% url 'community:music_propose' %}">
                     {% csrf_token %}
 
+                    {# The proposer is set by the view; the form only #}
+                    {# carries name, url and playlist. #}
+                    {% for field in form %}
                     <div class="mv-field">
-                        <label for="mvTrackName">{% translate "Track name" %}</label>
-                        <input type="text" id="mvTrackName" name="track_name"
-                               autocomplete="off"
-                               placeholder="{% translate 'name of the track...' %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <p class="mv-field-help">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="field-error">{{ field.errors }}</div>
+                        {% endif %}
                     </div>
-
-                    <div class="mv-field">
-                        <label for="mvTrackLink">{% translate "Link to the music" %}</label>
-                        <input type="text" id="mvTrackLink" name="track_link"
-                               autocomplete="off"
-                               placeholder="{% translate 'youtube link or video id...' %}">
-                    </div>
-
-                    <div class="mv-field">
-                        <label for="mvTrackNote">{% translate "Note for the community" %}</label>
-                        <textarea id="mvTrackNote" name="track_note" rows="4"
-                                  placeholder="{% translate 'why this track deserves the airwaves...' %}"></textarea>
-                    </div>
+                    {% endfor %}
 
                     <div class="mv-form-actions">
                         <button type="submit" class="btn">{% translate "PROPOSE" %}</button>
@@ -171,6 +172,24 @@
     .mv-field input::placeholder,
     .mv-field textarea::placeholder {
         color: #666;
+    }
+
+    .mv-field-help {
+        font-size: 0.6rem;
+        color: var(--metal-grey);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .field-error {
+        color: #ff4444;
+        font-size: 0.6rem;
+        line-height: 1.8;
+        margin-top: 2px;
+    }
+
+    .field-error p {
+        margin: 0 0 4px;
     }
 
     .mv-form-actions {

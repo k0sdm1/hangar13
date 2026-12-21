@@ -4,6 +4,8 @@ from apps.community.models import (
     Essay,
     FavoritedTrack,
     Project,
+    ProposedTrack,
+    ProposedTrackRate,
     TradingBaySolidItem,
     TradingBayFluidItem,
     RadioPlaylist,
@@ -83,4 +85,19 @@ class FavoritedTrackAdmin(admin.ModelAdmin):
     list_filter = ("track__playlist",)
     search_fields = ("track__name", "user__username")
     ordering = ("-added_at",)
+    list_select_related = ("track", "user")
+
+
+@admin.register(ProposedTrack)
+class ProposedTrackAdmin(admin.ModelAdmin):
+    list_display = ("name", "user", "playlist", "url")
+    search_fields = ("name", "user__username", "playlist")
+    list_select_related = ("user",)
+
+
+@admin.register(ProposedTrackRate)
+class ProposedTrackRateAdmin(admin.ModelAdmin):
+    list_display = ("track", "user", "rate")
+    list_filter = ("rate",)
+    search_fields = ("track__name", "user__username")
     list_select_related = ("track", "user")

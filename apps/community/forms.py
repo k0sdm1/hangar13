@@ -1,4 +1,5 @@
 import re
+from urllib.parse import parse_qs, urlsplit
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -7,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.community.models import (
     Essay,
     EssayReview,
+    ProposedTrack,
     TradingBayFluidItem,
     TradingBaySolidItem,
 )
@@ -14,6 +16,10 @@ from apps.community.models import (
 # The gate accepts only real Minecraft nicknames: 3-16 symbols,
 # letters, digits and underscore.
 MINECRAFT_USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,16}$")
+
+# A YouTube video id is 11 symbols from this alphabet; the proposal
+# form accepts a bare id or a full link and stores only the id.
+YOUTUBE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 MIN_ESSAY_WORDS = 300
 
@@ -116,3 +122,52 @@ class TradingBayFluidItemForm(forms.ModelForm):
     class Meta:
         model = TradingBayFluidItem
         fields = ["name", "fluid_name", "buy_price", "sell_price", "is_enabled"]
+
+
+class ProposedTrackForm(forms.ModelForm):
+    """Форма предложения своего трека на радио ангара: название,
+    YouTube-видео и плейлист. В url принимается и полная ссылка, и
+    просто id видео — хранится всегда только id. Предложивший
+    проставляется во вью, а не в форме: форма всегда обслуживает
+    конкретного пользователя."""
+
+    class Meta:
+        model = ProposedTrack
+        fields = ["name", "url", "playlist"]
+        labels = {
+            "name": _("Track name"),
+            "url": _("YouTube link or video id"),
+            "playlist": _("Playlist"),
+        }
+        help_texts = {
+            "url": _(
+                "Paste a full YouTube link "
+                "(https://www.youtube.com/watch?v=…) or just the 11-symbol "
+                "video id — only the id is stored."
+            ),
+        }
+
+    def clean_url(self):
+        value = self.cleaned_data["url"].strip()
+        # Полные ссылки принимаются для удобства; из youtu.be и
+        # youtube.com/watch?v=… вычленяется id видео.
+        if "://" in value:
+            parsed = urlsplit(value)
+            host = parsed.netloc.lower()
+            if host.startswith("www."):
+                host = host[4:]
+            if host == "youtu.be":
+                value = parsed.path.lstrip("/").split("/")[0]
+            elif host.endswith("youtube.com") or host.endswith("youtube-nocookie.com"):
+                value = parse_qs(parsed.query).get("v", [""])[0]
+        if not YOUTUBE_VIDEO_ID_RE.fullmatch(value):
+            raise ValidationError(
+                _(
+                    "This does not look like a YouTube video: paste a link "
+                    "like https://www.youtube.com/watch?v=… or the 11-symbol "
+                    "video id."
+                )
+            )
+        if ProposedTrack.objects.filter(url=value).exists():
+            raise ValidationError(_("This video is already on the airwaves."))
+        return value
