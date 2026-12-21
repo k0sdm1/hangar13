@@ -27,7 +27,7 @@
         <div class="col-12">
             <h1 class="hero-title">{% translate "ESSAY REVIEW" %}</h1>
             <p class="hero-sub">
-                {% translate "Pending applications awaiting the warden's verdict. Accepting admits the candidate to the server; rejecting sends them back to the gate." %}
+                {% translate "Pending applications awaiting the warden's verdict. Open an essay to leave a review and judge it — accepting admits the candidate to the server; rejecting sends them back to the gate." %}
             </p>
         </div>
     </section>
@@ -52,17 +52,12 @@
                     <div class="essay-text">{{ essay.text }}</div>
                 </details>
                 <div class="review-actions">
-                    {# Full page load: the header pending-essay badge must re-count #}
-                    <form method="post" action="{% url 'community:server_review' %}" hx-boost="false">
-                        {% csrf_token %}
-                        <input type="hidden" name="essay_id" value="{{ essay.pk }}">
-                        <button class="btn btn-accept" type="submit" name="action" value="accept">
-                            {% translate "ACCEPT" %}
-                        </button>
-                        <button class="btn btn-reject" type="submit" name="action" value="reject">
-                            {% translate "REJECT" %}
-                        </button>
-                    </form>
+                    <a
+                        class="btn btn-open"
+                        href="{% url 'community:server_review_essay' essay.pk %}"
+                    >
+                        {% translate "OPEN ESSAY" %}
+                    </a>
                 </div>
             </article>
         </div>
@@ -110,6 +105,25 @@
                     </span>
                 </summary>
                 <div class="essay-text">{{ essay.text }}</div>
+                {% if essay.review %}
+                    {# The stored review — comment + star mark — the candidate sees too. #}
+                    <div class="review-box">
+                        <span class="review-box-label">
+                            {% translate "WARDEN'S REVIEW" %}
+                        </span>
+                        <div
+                            class="stars-static"
+                            title="{% translate 'Mark' %}: {{ essay.review.mark }}/5"
+                        >
+                            {{ essay.review.stars }}
+                        </div>
+                        <div class="review-text">{{ essay.review.text }}</div>
+                        <p class="review-box-meta">
+                            {% translate "Reviewed" %}
+                            {{ essay.review.reviewed_at|date:"Y-m-d H:i" }}
+                        </p>
+                    </div>
+                {% endif %}
             </details>
         </div>
         {% endfor %}
@@ -273,6 +287,46 @@
         margin: 0.9rem 0.9rem;
     }
 
+    .review-box {
+        margin: 0 0.9rem 0.9rem;
+        padding: 1rem;
+        border: 1px dashed var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.4);
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .review-box-label {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stars-static {
+        font-size: 1.4rem;
+        color: var(--amber);
+        letter-spacing: 0.3rem;
+        text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+    }
+
+    .review-text {
+        font-size: 0.72rem;
+        line-height: 1.9;
+        color: #bbb;
+        white-space: pre-wrap;
+    }
+
+    .review-box-meta {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
     .review-verdict {
         font-family: 'Press Start 2P', cursive;
         font-size: 0.6rem;
@@ -367,6 +421,11 @@
     .btn-reject {
         border-color: #ff4444 !important;
         color: #ff4444 !important;
+    }
+
+    .btn-open {
+        border-color: var(--amber) !important;
+        color: var(--amber) !important;
     }
 
     @media (max-width: 576px) {

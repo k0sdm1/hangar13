@@ -15,6 +15,7 @@ from django.utils.translation import gettext as _
 from apps.accounts.models import CustomUser
 from apps.community.forms import (
     EssayForm,
+    EssayReviewForm,
     TradingBayFluidItemForm,
     TradingBaySolidItemForm,
 )
@@ -164,7 +165,12 @@ def server(request):
     }
     if request.user.is_authenticated:
         context["is_server_player"] = _is_server_player(request.user)
-        essays = list(request.user.essays.order_by("-created_at", "-pk"))
+        # select_related("review"): the archive renders each essay's
+        # stored review (comment + stars) inline, so the reverse
+        # OneToOne is prefetched instead of hit per row.
+        essays = list(
+            request.user.essays.select_related("review").order_by("-created_at", "-pk")
+        )
         context["essays"] = essays
         context["pending_essay"] = next(
             (e for e in essays if e.status == Essay.Status.CREATED), None
@@ -239,10 +245,13 @@ def _is_hangar_admin(user):
 def server_review(request):
     """Warden console: every essay still waiting for a verdict. Access is
     gated on the GroupMetadata priority threshold (SERVER_REVIEW_PRIORITY);
-    the menu link to this page is rendered for those roles only. Accepting
-    flips the essay to APPROVED — the post_save signal then grants the
-    Server Player role. Handling the actual Minecraft whitelist is a
-    separate task and is not done here."""
+    the menu link to this page is rendered for those roles only. The
+    ACCEPT/REJECT buttons now live on the essay detail page
+    (server_review_essay), which also records a review; this view keeps
+    a compatibility POST path that flips the status without one — the
+    post_save signal then grants the Server Player role either way.
+    Handling the actual Minecraft whitelist is a separate task and is
+    not done here."""
     if not _is_hangar_admin(request.user):
         raise PermissionDenied
 
@@ -285,9 +294,11 @@ def server_review(request):
         .select_related("user")
         .order_by("created_at", "pk")
     )
+    # "review" is prefetched alongside "user": the archive entries
+    # render the stored review (comment + stars) inline.
     reviewed_essays = (
         Essay.objects.exclude(status=Essay.Status.CREATED)
-        .select_related("user")
+        .select_related("user", "review")
         .order_by("-created_at", "-pk")
     )
     return render(
@@ -295,6 +306,92 @@ def server_review(request):
         "community/server_review.html",
         {"essays": essays, "reviewed_essays": reviewed_essays},
     )
+
+
+@login_required
+def server_review_essay(request, essay_pk):
+    """Warden's detail page for a single essay: the full essay text
+    plus the review form — a comment, a 0-5 mark and the ACCEPT /
+    REJECT verdict buttons that used to sit on the console itself.
+    Judging saves the EssayReview (one per essay) in the same step;
+    when a review already exists — e.g. left by an automatic reviewer
+    — the form opens prefilled and the verdict updates that record
+    instead of creating a second one. Essays that are already judged
+    render read-only: the verdict banner plus the stored review, when
+    there is one. Access uses the same hangar-admin gate as the
+    console."""
+    if not _is_hangar_admin(request.user):
+        raise PermissionDenied
+    essay = get_object_or_404(Essay.objects.select_related("user"), pk=essay_pk)
+    review = getattr(essay, "review", None)
+
+    form = None
+    if request.method == "POST":
+        if essay.status != Essay.Status.CREATED:
+            messages.error(
+                request,
+                _(
+                    "This essay is not pending anymore — it has already been "
+                    "reviewed."
+                ),
+            )
+            return redirect("community:server_review_essay", essay.pk)
+        action = request.POST.get("action")
+        if action not in ("accept", "reject"):
+            messages.error(request, _("Unknown review action."))
+            return redirect("community:server_review_essay", essay.pk)
+        form = EssayReviewForm(request.POST, instance=review)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.essay = essay
+            review.save()
+            essay.status = (
+                Essay.Status.APPROVED if action == "accept" else Essay.Status.REJECTED
+            )
+            essay.save()
+            if action == "accept":
+                messages.success(
+                    request,
+                    _("Essay #%s accepted. The candidate joins the server.") % essay.pk,
+                )
+            else:
+                messages.success(
+                    request,
+                    _("Essay #%s rejected. The candidate may try again.") % essay.pk,
+                )
+            return redirect("community:server_review")
+    elif essay.status == Essay.Status.CREATED:
+        form = EssayReviewForm(instance=review)
+
+    # The star widget re-renders with the submitted mark when the form
+    # comes back invalid; otherwise the existing review's mark (or 0).
+    selected_mark = review.mark if review else 0
+    if form is not None and form.is_bound:
+        try:
+            selected_mark = int(form["mark"].value)
+        except (TypeError, ValueError):
+            pass
+
+    context = {
+        "essay": essay,
+        "review": review,
+        "form": form,
+        "star_choices": [5, 4, 3, 2, 1],
+        "selected_mark": selected_mark,
+    }
+    if review is not None:
+        context["review_stars"] = review.stars
+    return render(request, "community/server_review_essay.html", context)
+
+
+def review_badge(request):
+    """Fragment endpoint for the count pill in the header menu: returns
+    only the pending-essay badge markup (empty when nothing waits), so
+    the persistent shell can refresh it after hx-boost navigation
+    without a full reload. PendingEssaysMiddleware already resolves the
+    count — zero for anonymous visitors and non-reviewers — so this
+    view needs no gate of its own."""
+    return render(request, "community/review_badge.html")
 
 
 # Price sortings offered by the trading bay console: exactly one price

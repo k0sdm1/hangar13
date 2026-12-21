@@ -1573,7 +1573,7 @@
                             <a class="menu-panel-link" href="{% url 'community:server' %}">{% translate "server" %}</a>
                             {% if user_group %}
                                 {% if user_group.priority >= 9000 %}
-                                <a class="menu-panel-link" href="{% url 'community:server_review' %}">{% translate "review" %}{% if pending_essays_count %}<span class="menu-badge">{{ pending_essays_count }}</span>{% endif %}</a>
+                                <a class="menu-panel-link" href="{% url 'community:server_review' %}">{% translate "review" %}<span id="menuReviewBadgeSlot">{% include "community/review_badge.html" %}</span></a>
                                 {% endif %}
                             {% endif %}
                         </div>
@@ -2478,22 +2478,6 @@
     </script>
     {% endblock %}
 
-    {# Site-wide pending-essay notification for reviewers (priority >= #}
-    {# SERVER_REVIEW_PRIORITY). Suppressed on the review page itself. #}
-    {% url 'community:server_review' as review_url %}
-    {% if pending_essays_count %}
-        {% if request.path != review_url %}
-        <div class="review-alert" role="alert">
-            <span class="review-alert-lamp" aria-hidden="true"></span>
-            <span class="review-alert-text">
-                <span class="review-alert-count">{{ pending_essays_count }}</span>
-                {% translate "pending essays await the warden's verdict" %}
-            </span>
-            <a class="review-alert-go" href="{% url 'community:server_review' %}">{% translate "go to review" %}</a>
-        </div>
-        {% endif %}
-    {% endif %}
-
     {# Cookie notice: informational plate about the site's cookies (they #}
     {# only keep the visitor signed in and remember settings — nothing is #}
     {# collected for ads or tracking). Renders only until the visitor #}
@@ -2515,6 +2499,25 @@
     {# HTMX swap target: only this wrapper is replaced on internal navigation. #}
     {# Persistent shell elements (header, future audio player) live outside it. #}
     <div id="content-area">
+        {# Site-wide pending-essay notification for reviewers (priority >= #}
+        {# SERVER_REVIEW_PRIORITY), suppressed on the review page itself. #}
+        {# Lives inside the swap region on purpose: hx-boost re-renders the #}
+        {# whole template on every internal navigation, so the alert appears, #}
+        {# updates and disappears dynamically — no stale shell copy, no #}
+        {# hard reload. #}
+        {% url 'community:server_review' as review_url %}
+        {% if pending_essays_count %}
+            {% if request.path != review_url %}
+            <div class="review-alert" role="alert">
+                <span class="review-alert-lamp" aria-hidden="true"></span>
+                <span class="review-alert-text">
+                    <span class="review-alert-count">{{ pending_essays_count }}</span>
+                    {% translate "pending essays await the warden's verdict" %}
+                </span>
+                <a class="review-alert-go" href="{% url 'community:server_review' %}">{% translate "go to review" %}</a>
+            </div>
+            {% endif %}
+        {% endif %}
         {% block content %}
         <main class="container">
 
@@ -2854,6 +2857,29 @@
             document.cookie = `radio_enabled=${next};path=/;max-age=31536000;SameSite=Lax`;
             location.reload();
         });
+    </script>
+
+    <!-- Review badge: the count pill lives in the persistent header menu,
+         so hx-boost navigation never re-renders it. Refresh the fragment
+         after every internal swap. Plain fetch fires no htmx events, so
+         the refresh cannot loop back into itself; the sequence counter
+         drops out-of-order responses from rapid successive navigations. -->
+    <script>
+        (function () {
+            var slot = document.getElementById("menuReviewBadgeSlot");
+            if (!slot) return;
+            var endpoint = "{% url 'community:review_badge' %}";
+            var requestSeq = 0;
+            document.addEventListener("htmx:afterSettle", function () {
+                var seq = ++requestSeq;
+                fetch(endpoint, { headers: { "Accept": "text/html" } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        if (seq === requestSeq) slot.innerHTML = html;
+                    })
+                    .catch(function () { /* keep the last known count */ });
+            });
+        })();
     </script>
 
     <!-- HTMX: internal navigation only; the shell above stays persistent -->

@@ -18,6 +18,7 @@ from apps.accounts.models import GroupMetadata
 from apps.community.models import (
     SERVER_PLAYER_GROUP,
     Essay,
+    EssayReview,
     Project,
     RadioPlaylist,
     RadioTrack,
@@ -221,6 +222,35 @@ class ServerWhitelistTests(TestCase):
         self.assertContains(response, "essay-entry--created")
         # Newest essay first in the archive.
         self.assertLess(content.index("NewName"), content.index("OldName"))
+
+    def test_archive_shows_the_stored_review_beside_the_essay(self):
+        """Once a verdict carries feedback, the candidate's archive
+        shows it next to the essay: the review comment, the static
+        star row (mark 2 -> two filled, three empty stars) and the
+        review date. An essay without a stored review — pending or
+        judged without one — must render no review box at all, so
+        the box appears exactly once for the two-essay setup here."""
+        self.client.force_login(self.user)
+        essay = Essay.objects.create(
+            user=self.user,
+            minecraft_username="Reviewed",
+            text=WORTHY_ESSAY,
+            status=Essay.Status.REJECTED,
+        )
+        EssayReview.objects.create(essay=essay, text="Weak argument.", mark=2)
+        Essay.objects.create(
+            user=self.user,
+            minecraft_username="Silent",
+            text=WORTHY_ESSAY,
+            status=Essay.Status.CREATED,
+        )
+        response = self.client.get(reverse("community:server"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "WARDEN'S REVIEW")
+        self.assertContains(response, "Weak argument.")
+        self.assertContains(response, "★★☆☆☆")
+        self.assertContains(response, "Reviewed")
+        self.assertEqual(response.content.decode().count("WARDEN'S REVIEW"), 1)
 
     def test_rejected_candidate_can_submit_again(self):
         """A denied candidate is not locked out forever: once the essay
@@ -459,6 +489,24 @@ class ServerReviewTests(TestCase):
         self.assertContains(response, "review-entry--rejected")
         self.assertContains(response, "review-entry--approved")
 
+    def test_review_archive_shows_the_stored_review(self):
+        """The console archive carries the warden's feedback too —
+        the same review box the candidate sees on their own page:
+        comment, star row and date. A judged essay without a stored
+        review renders no box, so the review markup appears exactly
+        once for the two-essay setup here."""
+        essay = self.make_essay(username="JudgedGuy", status=Essay.Status.REJECTED)
+        EssayReview.objects.create(essay=essay, text="Weak argument.", mark=2)
+        self.make_essay(username="SilentGuy", status=Essay.Status.APPROVED)
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:server_review"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "WARDEN'S REVIEW")
+        self.assertContains(response, "Weak argument.")
+        self.assertContains(response, "★★☆☆☆")
+        self.assertContains(response, "JudgedGuy")
+        self.assertEqual(response.content.decode().count("WARDEN'S REVIEW"), 1)
+
     def test_accept_approves_essay_and_grants_role(self):
         """POSTing action=accept flips the essay to APPROVED and
         redirects back to the console; the post_save signal reacts to
@@ -629,6 +677,47 @@ class PendingEssayNotificationTests(TestCase):
         self.assertEqual(response.context["pending_essays_count"], 0)
         self.assertNotContains(response, 'class="review-alert"')
         self.assertNotContains(response, 'class="menu-badge"')
+
+    def test_alert_lives_inside_the_htmx_swap_region(self):
+        """The banner is rendered inside #content-area — the region
+        hx-boost swaps on internal navigation — so navigating without a
+        full reload still brings a freshly rendered alert (or its
+        absence): the review page copy disappears dynamically and a
+        newly appeared essay shows up without a hard reload."""
+        self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:index"))
+        content = response.content.decode()
+        self.assertLess(
+            content.index('<div id="content-area">'),
+            content.index('class="review-alert"'),
+        )
+
+    def test_review_badge_endpoint_returns_the_count_pill(self):
+        """The fragment endpoint feeds the persistent header badge:
+        for a reviewer it returns exactly the count pill markup the
+        menu renders inline."""
+        self.make_essay()
+        self.make_essay(username="Second")
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:review_badge"))
+        self.assertContains(response, '<span class="menu-badge">2</span>')
+
+    def test_review_badge_endpoint_empty_when_queue_empty(self):
+        """No pending essays: the fragment is empty, so a refresh on
+        navigation clears a stale pill from the header menu."""
+        self.client.force_login(self.reviewer)
+        response = self.client.get(reverse("community:review_badge"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "menu-badge")
+
+    def test_review_badge_endpoint_hidden_from_non_reviewers(self):
+        """The middleware only counts for reviewers, so a candidate
+        refreshing the badge gets nothing back."""
+        self.make_essay()
+        self.client.force_login(self.candidate)
+        response = self.client.get(reverse("community:review_badge"))
+        self.assertNotContains(response, "menu-badge")
 
 
 class ProjectPagesTests(TestCase):
@@ -1630,3 +1719,201 @@ class RadioApiTests(TestCase):
             reverse("api-radio-get-playlist-tracks", kwargs={"pk": "not-a-number"})
         )
         self.assertEqual(response.status_code, 404)
+
+
+class EssayReviewDetailTests(TestCase):
+    """The essay detail page behind the warden console: the full essay
+    plus the review form — a comment, a 0-5 mark and the ACCEPT/REJECT
+    verdict — and the one-review-per-essay bookkeeping that goes with
+    it (EssayReview is a OneToOne on Essay; the Essay model itself is
+    never modified by the review)."""
+
+    def setUp(self):
+        """The same two sides as ServerReviewTests: a warden (group
+        carrying GroupMetadata priority 9000, the SERVER_REVIEW_PRIORITY
+        tier) and a candidate with no decorated groups."""
+        self.reviewer = User.objects.create_user(
+            username="warden", password="test-pass-123", email="warden@example.com"
+        )
+        warden_group = Group.objects.create(name="Warden")
+        GroupMetadata.objects.create(group=warden_group, priority=9000, is_special=True)
+        self.reviewer.groups.add(warden_group)
+
+        self.candidate = User.objects.create_user(
+            username="candidate",
+            password="test-pass-123",
+            email="candidate@example.com",
+        )
+
+    def make_essay(self, username="Candidate", status=Essay.Status.CREATED):
+        """Create an essay for the candidate with the given status; the
+        text is always the valid 300-word essay, so tests vary only
+        what they care about."""
+        return Essay.objects.create(
+            user=self.candidate,
+            minecraft_username=username,
+            text=WORTHY_ESSAY,
+            status=status,
+        )
+
+    def test_detail_requires_login(self):
+        """The detail page is behind @login_required like the console:
+        an anonymous visitor is bounced to the login page with next=
+        pointing back at the essay URL."""
+        essay = self.make_essay()
+        response = self.client.get(
+            reverse("community:server_review_essay", args=[essay.pk])
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next="
+            f"{reverse('community:server_review_essay', args=[essay.pk])}",
+        )
+
+    def test_detail_403_for_non_warden(self):
+        """The same priority gate as the console: a candidate without
+        a decorated group gets PermissionDenied -> 403 instead of the
+        essay page."""
+        essay = self.make_essay()
+        self.client.force_login(self.candidate)
+        response = self.client.get(
+            reverse("community:server_review_essay", args=[essay.pk])
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_pending_essay_renders_with_review_form(self):
+        """A pending essay opens with its full text and the review
+        form: the comment textarea, the star radios (0-5) and both
+        verdict buttons."""
+        essay = self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.get(
+            reverse("community:server_review_essay", args=[essay.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, essay.minecraft_username)
+        self.assertContains(response, "WARDEN'S COMMENT")
+        self.assertContains(response, 'name="mark"')
+        self.assertContains(response, 'value="accept"')
+        self.assertContains(response, 'value="reject"')
+
+    def test_accept_creates_review_and_grants_role(self):
+        """The verdict flow on the detail page: posting a comment plus
+        a mark saves the EssayReview, flips the essay to APPROVED —
+        the post_save signal grants the Server Player group — and
+        returns to the console."""
+        essay = self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.post(
+            reverse("community:server_review_essay", args=[essay.pk]),
+            {"text": "Well argued.", "mark": 4, "action": "accept"},
+        )
+        self.assertRedirects(response, reverse("community:server_review"))
+        essay.refresh_from_db()
+        self.assertEqual(essay.status, Essay.Status.APPROVED)
+        review = EssayReview.objects.get()
+        self.assertEqual(review.essay, essay)
+        self.assertEqual(review.text, "Well argued.")
+        self.assertEqual(review.mark, 4)
+        self.assertTrue(self.candidate.groups.filter(name=SERVER_PLAYER_GROUP).exists())
+
+    def test_reject_creates_review_without_granting_role(self):
+        """The negative verdict: the essay becomes REJECTED, the review
+        is still recorded, and the candidate gets no group — only
+        APPROVED triggers the role grant in the signal."""
+        essay = self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.post(
+            reverse("community:server_review_essay", args=[essay.pk]),
+            {"text": "Needs work.", "mark": 2, "action": "reject"},
+        )
+        self.assertRedirects(response, reverse("community:server_review"))
+        essay.refresh_from_db()
+        self.assertEqual(essay.status, Essay.Status.REJECTED)
+        self.assertEqual(EssayReview.objects.get().mark, 2)
+        self.assertFalse(
+            self.candidate.groups.filter(name=SERVER_PLAYER_GROUP).exists()
+        )
+
+    def test_mark_out_of_range_is_rejected(self):
+        """The model validators (0-5) guard the form too: a mark of 9
+        re-renders the page with errors (200, no redirect) and saves
+        nothing — no review, essay still pending."""
+        essay = self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.post(
+            reverse("community:server_review_essay", args=[essay.pk]),
+            {"text": "Whatever.", "mark": 9, "action": "accept"},
+        )
+        self.assertEqual(response.status_code, 200)
+        essay.refresh_from_db()
+        self.assertEqual(essay.status, Essay.Status.CREATED)
+        self.assertEqual(EssayReview.objects.count(), 0)
+
+    def test_empty_comment_is_rejected(self):
+        """The comment is required: a verdict without feedback would
+        leave the candidate in the dark, which is exactly what this
+        feature exists to fix. Whitespace-only text does not count."""
+        essay = self.make_essay()
+        self.client.force_login(self.reviewer)
+        response = self.client.post(
+            reverse("community:server_review_essay", args=[essay.pk]),
+            {"text": "   ", "mark": 3, "action": "accept"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(EssayReview.objects.count(), 0)
+        essay.refresh_from_db()
+        self.assertEqual(essay.status, Essay.Status.CREATED)
+
+    def test_verdict_on_judged_essay_is_refused(self):
+        """Idempotence guard, same spirit as the console's: the detail
+        page only judges essays that are still CREATED, so a verdict
+        posted for an already-rejected essay changes nothing."""
+        essay = self.make_essay(status=Essay.Status.REJECTED)
+        self.client.force_login(self.reviewer)
+        response = self.client.post(
+            reverse("community:server_review_essay", args=[essay.pk]),
+            {"text": "Too late.", "mark": 1, "action": "accept"},
+        )
+        self.assertRedirects(
+            response, reverse("community:server_review_essay", args=[essay.pk])
+        )
+        essay.refresh_from_db()
+        self.assertEqual(essay.status, Essay.Status.REJECTED)
+        self.assertEqual(EssayReview.objects.count(), 0)
+
+    def test_judged_essay_renders_readonly_with_review(self):
+        """An already-judged essay opens without the form: the verdict
+        banner plus the stored review are shown instead, and no
+        verdict buttons remain on the page."""
+        essay = self.make_essay(status=Essay.Status.REJECTED)
+        EssayReview.objects.create(essay=essay, text="Too short.", mark=1)
+        self.client.force_login(self.reviewer)
+        response = self.client.get(
+            reverse("community:server_review_essay", args=[essay.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "REJECTED")
+        self.assertContains(response, "Too short.")
+        self.assertNotContains(response, 'value="accept"')
+
+    def test_existing_review_prefills_and_verdict_updates_it(self):
+        """The future automatic-reviewer case: a review already on the
+        essay opens the form prefilled, and the warden's verdict
+        updates that same record instead of creating a second one —
+        one essay, one review (OneToOne)."""
+        essay = self.make_essay()
+        EssayReview.objects.create(essay=essay, text="Draft review.", mark=3)
+        self.client.force_login(self.reviewer)
+        response = self.client.get(
+            reverse("community:server_review_essay", args=[essay.pk])
+        )
+        self.assertContains(response, "Draft review.")
+        self.client.post(
+            reverse("community:server_review_essay", args=[essay.pk]),
+            {"text": "Final word.", "mark": 5, "action": "accept"},
+        )
+        self.assertEqual(EssayReview.objects.count(), 1)
+        review = EssayReview.objects.get()
+        self.assertEqual(review.text, "Final word.")
+        self.assertEqual(review.mark, 5)

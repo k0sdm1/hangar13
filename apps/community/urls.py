@@ -12,6 +12,12 @@ urlpatterns = [
     path("server/", views.server, name="server"),
     path("server/entrance/", views.server_entrance, name="server_entrance"),
     path("server/review/", views.server_review, name="server_review"),
+    path(
+        "server/review/<int:essay_pk>/",
+        views.server_review_essay,
+        name="server_review_essay",
+    ),
+    path("review-badge/", views.review_badge, name="review_badge"),
     path("trading-bay/", views.trading_bay, name="trading_bay"),
     path("trading-bay/admin/", views.trading_bay_admin, name="trading_bay_admin"),
     path(

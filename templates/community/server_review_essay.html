@@ -1,0 +1,492 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Essay Review #{{ essay.pk }}{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {% if messages %}
+    <div class="app-messages">
+        {% for message in messages %}
+        <p class="app-message app-message--{{ message.tags }}">
+            <span class="sys-sep">//</span> {{ message }}
+        </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: WARDEN REVIEW" %}
+        <span class="sys-sep">//</span>
+        {% translate "ESSAY" %} #{{ essay.pk }}
+    </p>
+
+    <a class="back-link" href="{% url 'community:server_review' %}">
+        &lt; {% translate "BACK TO CONSOLE" %}
+    </a>
+
+    <section class="row mt-2">
+        <div class="col-12">
+            <article class="feature-card">
+                <h1 class="hero-title">
+                    {% translate "ESSAY" %} #{{ essay.pk }}
+                    <span class="hero-status hero-status--{{ essay.status }}">
+                        {% if essay.status == 'created' %}
+                            {% translate "PENDING" %}
+                        {% elif essay.status == 'approved' %}
+                            {% translate "ACCEPTED" %}
+                        {% else %}
+                            {% translate "REJECTED" %}
+                        {% endif %}
+                    </span>
+                </h1>
+
+                <div class="review-head">
+                    <span class="review-applicant">
+                        <span class="sys-sep">></span> {{ essay.user }}
+                    </span>
+                    <span class="review-meta">
+                        MC: {{ essay.minecraft_username }}
+                        <span class="sys-sep">//</span>
+                        {% translate "Submitted" %} {{ essay.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                </div>
+
+                <div class="essay-text">{{ essay.text }}</div>
+
+                {% if form %}
+                    {# Full page load: the verdict changes the header pending-essay badge #}
+                    <form method="post" hx-boost="false">
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.text.id_for_label }}">
+                                {% translate "WARDEN'S COMMENT" %}
+                            </label>
+                            {{ form.text }}
+                            {{ form.text.errors }}
+                            <p class="form-help">
+                                {% translate "Tell the candidate what the wardens saw — what convinced you and what still weakens the essay." %}
+                            </p>
+                        </div>
+
+                        <div class="form-group">
+                            <span class="form-label">
+                                {% translate "MARK" %} (0–5)
+                            </span>
+                            {% comment %} CSS-only star rating: radios in reverse DOM order inside a
+                               row-reverse flex — "checked/hovered + following siblings"
+                               lights the star and every star visually to its left. {% endcomment %}
+                            <div class="stars">
+                                {% for value in star_choices %}
+                                    <input
+                                        class="star-radio"
+                                        type="radio"
+                                        name="mark"
+                                        id="mark-{{ value }}"
+                                        value="{{ value }}"
+                                        {% if selected_mark == value %}checked{% endif %}
+                                    >
+                                    <label class="star" for="mark-{{ value }}">★</label>
+                                {% endfor %}
+                                <input
+                                    class="star-radio"
+                                    type="radio"
+                                    name="mark"
+                                    id="mark-0"
+                                    value="0"
+                                    {% if selected_mark == 0 %}checked{% endif %}
+                                >
+                                <label class="star-zero" for="mark-0">0</label>
+                            </div>
+                            {{ form.mark.errors }}
+                        </div>
+
+                        <div class="review-actions">
+                            <button class="btn btn-accept" type="submit" name="action" value="accept">
+                                {% translate "ACCEPT" %}
+                            </button>
+                            <button class="btn btn-reject" type="submit" name="action" value="reject">
+                                {% translate "REJECT" %}
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="verdict verdict--{{ essay.status }}">
+                        {% if essay.status == 'approved' %}
+                            {% translate "ACCEPTED" %}
+                        {% else %}
+                            {% translate "REJECTED" %}
+                        {% endif %}
+                    </div>
+                    {% if review %}
+                        <div class="review-box">
+                            <span class="form-label">{% translate "WARDEN'S REVIEW" %}</span>
+                            <div class="stars-static" title="{% translate 'Mark' %}: {{ review.mark }}/5">{{ review_stars }}</div>
+                            <div class="essay-text">{{ review.text }}</div>
+                            <p class="review-meta">
+                                {% translate "Reviewed" %} {{ review.reviewed_at|date:"Y-m-d H:i" }}
+                            </p>
+                        </div>
+                    {% else %}
+                        <p class="card-text">
+                            {% translate "No review was left for this essay." %}
+                        </p>
+                    {% endif %}
+                {% endif %}
+            </article>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 1.6rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    .hero-status {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+        border: 2px solid;
+        padding: 0.4rem 0.6rem;
+        text-shadow: 1px 1px 0 #000;
+    }
+
+    .hero-status--created {
+        color: var(--amber);
+        border-color: var(--amber);
+    }
+
+    .hero-status--approved {
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+    }
+
+    .hero-status--rejected {
+        color: #ff4444;
+        border-color: #ff4444;
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    .back-link {
+        display: inline-block;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        text-decoration: none;
+        letter-spacing: 1px;
+        margin: 0.8rem 0 1rem;
+    }
+
+    .back-link:hover {
+        color: var(--neon-green);
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-text {
+        font-size: 0.75rem;
+        line-height: 1.8;
+        color: #bbb;
+    }
+
+    .app-messages {
+        margin-bottom: 1.5rem;
+    }
+
+    .app-message {
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: #bbb;
+    }
+
+    .app-message--success {
+        border-color: var(--neon-green);
+        color: var(--neon-green);
+    }
+
+    .app-message--error {
+        border-color: #ff4444;
+        color: #ff4444;
+    }
+
+    .review-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .review-applicant {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    .review-meta {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .essay-text {
+        margin: 0.8rem 0 1.2rem;
+        padding: 0.8rem;
+        border: 1px dashed var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.4);
+        font-size: 0.72rem;
+        line-height: 1.9;
+        color: #bbb;
+        white-space: pre-wrap;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.8rem;
+        color: var(--amber);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .form-help {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    textarea {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-grey);
+        color: var(--neon-green);
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        line-height: 2;
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+        resize: vertical;
+        min-height: 160px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+    }
+
+    .errorlist {
+        list-style: none;
+        margin: 0.2rem 0 0;
+        padding: 0;
+        color: #ff4444;
+        font-size: 0.7rem;
+        line-height: 1.6;
+    }
+
+    /* --- CSS-only star rating (0-5) --- */
+
+    .stars {
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 0.5rem;
+        position: relative;
+        width: fit-content;
+    }
+
+    .star-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .star {
+        font-size: 1.6rem;
+        line-height: 1;
+        color: #4a4a4a;
+        cursor: pointer;
+        text-shadow: 1px 1px 0 #000;
+        transition: color 0.15s, text-shadow 0.15s;
+    }
+
+    /* Hover preview: DOM order is reversed (row-reverse), so a star's
+       following siblings are the visually preceding ones. */
+    .star:hover,
+    .stars:hover .star:hover ~ .star {
+        color: var(--amber);
+        text-shadow: 0 0 10px rgba(255, 176, 0, 0.7), 1px 1px 0 #000;
+    }
+
+    .star-radio:checked + .star,
+    .star-radio:checked ~ .star {
+        color: var(--amber);
+        text-shadow: 0 0 10px rgba(255, 176, 0, 0.7), 1px 1px 0 #000;
+    }
+
+    .star-radio:focus-visible + .star,
+    .star-radio:focus-visible + .star-zero {
+        outline: 2px solid var(--neon-green);
+        outline-offset: 2px;
+    }
+
+    .star-zero {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        color: #666;
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.65rem 0.6rem;
+        cursor: pointer;
+        box-shadow: 2px 2px 0 #000;
+        transition: color 0.15s, border-color 0.15s;
+    }
+
+    .star-radio:checked + .star-zero {
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35), 2px 2px 0 #000;
+    }
+
+    .stars-static {
+        font-size: 1.4rem;
+        color: var(--amber);
+        letter-spacing: 0.3rem;
+        text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+    }
+
+    .verdict {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border: 2px solid;
+        padding: 0.7rem 1rem;
+        margin: 1rem 0;
+        text-shadow: 1px 1px 0 #000;
+        display: inline-block;
+    }
+
+    .verdict--approved {
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+    }
+
+    .verdict--rejected {
+        color: #ff4444;
+        border-color: #ff4444;
+    }
+
+    .review-box {
+        border: 1px dashed var(--metal-shadow);
+        background-color: rgba(0, 0, 0, 0.4);
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        margin-bottom: 1rem;
+    }
+
+    .review-box .essay-text {
+        margin: 0;
+    }
+
+    .review-actions form,
+    .review-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    .review-actions .btn {
+        font-size: 0.65rem;
+        padding: 8px 16px;
+    }
+
+    .btn-accept {
+        border-color: var(--neon-green) !important;
+        color: var(--neon-green) !important;
+    }
+
+    .btn-reject {
+        border-color: #ff4444 !important;
+        color: #ff4444 !important;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

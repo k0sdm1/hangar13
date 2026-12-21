@@ -4,7 +4,12 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-from apps.community.models import Essay, TradingBayFluidItem, TradingBaySolidItem
+from apps.community.models import (
+    Essay,
+    EssayReview,
+    TradingBayFluidItem,
+    TradingBaySolidItem,
+)
 
 # The gate accepts only real Minecraft nicknames: 3-16 symbols,
 # letters, digits and underscore.
@@ -60,6 +65,28 @@ class EssayForm(forms.ModelForm):
                     "yours has %(given)s. The wardens expect a full story."
                 )
                 % {"required": MIN_ESSAY_WORDS, "given": words}
+            )
+        return text
+
+
+class EssayReviewForm(forms.ModelForm):
+    """Форма отзыва смотрителя на детальной странице проверки: текст
+    комментария и оценка от 0 до 5 звёзд. Связь с эссе проставляется
+    во вью, а не в форме — форма всегда обслуживает одно конкретное
+    эссе."""
+
+    class Meta:
+        model = EssayReview
+        fields = ["text", "mark"]
+        widgets = {
+            "text": forms.Textarea(attrs={"rows": 10}),
+        }
+
+    def clean_text(self):
+        text = self.cleaned_data["text"].strip()
+        if not text:
+            raise ValidationError(
+                _("The review needs words — a verdict without feedback " "is silence.")
             )
         return text
 

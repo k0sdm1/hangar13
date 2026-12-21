@@ -1,5 +1,5 @@
 # Create your models here.
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext as _
 
@@ -52,6 +52,44 @@ class Essay(models.Model):
 
     def __str__(self):
         return f"Essay #{self.pk} from {self.user} ({self.status})"
+
+
+class EssayReview(models.Model):
+    """
+    Отзыв смотрителя на эссе кандидата: текстовый комментарий и оценка
+    по шкале от 0 до 5 звёзд. Одна запись на эссе (OneToOne): отзыв
+    создаётся вместе с вердиктом на детальной странице проверки, а
+    в будущем текст отзыва может писать не только человек, но и
+    автоматический ревьюер. Саму модель эссе отзыв не затрагивает.
+    """
+
+    essay = models.OneToOneField(
+        Essay,
+        on_delete=models.CASCADE,
+        verbose_name="Эссе",
+        related_name="review",
+    )
+    text = models.TextField(
+        verbose_name="Текст отзыва",
+        help_text="Комментарий смотрителя: что убедило и что ещё ослабляет эссе.",
+    )
+    mark = models.PositiveSmallIntegerField(
+        verbose_name="Оценка",
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+        help_text="От 0 до 5 звёзд.",
+    )
+    reviewed_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Дата проверки",
+    )
+
+    def __str__(self):
+        return f"Review of essay #{self.essay_id} (mark {self.mark})"
+
+    @property
+    def stars(self):
+        """Звёздное представление оценки: закрашенные и пустые звёзды."""
+        return "★" * self.mark + "☆" * (5 - self.mark)
 
 
 class Project(models.Model):
