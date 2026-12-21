@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 23:03+0300\n"
+"POT-Creation-Date: 2026-12-22 00:27+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -135,15 +135,15 @@ msgstr ""
 "Вставьте полную ссылку на YouTube (https://www.youtube.com/watch?v=…) или "
 "просто 11-символьный id видео — хранится только id."
 
-#: .\apps\community\forms.py:168
+#: .\apps\community\forms.py:166
 msgid ""
 "This does not look like a YouTube video: paste a link like https://"
 "www.youtube.com/watch?v=… or the 11-symbol video id."
 msgstr ""
-"Похоже, это не YouTube-видео: вставьте ссылку вида "
-"https://www.youtube.com/watch?v=… или 11-символьный id видео."
+"Похоже, это не YouTube-видео: вставьте ссылку вида https://www.youtube.com/"
+"watch?v=… или 11-символьный id видео."
 
-#: .\apps\community\forms.py:174
+#: .\apps\community\forms.py:172
 msgid "This video is already on the airwaves."
 msgstr "Это видео уже в эфире."
 
@@ -163,12 +163,12 @@ msgstr ""
 msgid "Техническое название жидкости"
 msgstr ""
 
-#: .\apps\community\views\views.py:191
+#: .\apps\community\views\views.py:193
 msgid ""
 "You are already an accepted member of the server — the gate is open for you."
 msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
 
-#: .\apps\community\views\views.py:200
+#: .\apps\community\views\views.py:202
 msgid ""
 "Your application is still under review. Wait for the verdict before "
 "submitting another essay."
@@ -176,7 +176,7 @@ msgstr ""
 "Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
 "новое эссе."
 
-#: .\apps\community\views\views.py:209
+#: .\apps\community\views\views.py:211
 msgid ""
 "Before the essay: read the community rules and accept them. The wardens "
 "expect agreement before words."
@@ -184,7 +184,7 @@ msgstr ""
 "Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
 "прежде, чем слов."
 
-#: .\apps\community\views\views.py:227
+#: .\apps\community\views\views.py:229
 msgid ""
 "Application received. The wardens will consider your essay; the verdict "
 "arrives as a change of your role."
@@ -192,44 +192,44 @@ msgstr ""
 "Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
 "вашей роли."
 
-#: .\apps\community\views\views.py:262 .\apps\community\views\views.py:342
+#: .\apps\community\views\views.py:264 .\apps\community\views\views.py:344
 msgid "Unknown review action."
 msgstr "Неизвестное действие проверки."
 
-#: .\apps\community\views\views.py:272 .\apps\community\views\views.py:335
+#: .\apps\community\views\views.py:274 .\apps\community\views\views.py:337
 msgid "This essay is not pending anymore — it has already been reviewed."
 msgstr "Это эссе больше не на рассмотрении — его уже проверили."
 
-#: .\apps\community\views\views.py:284 .\apps\community\views\views.py:356
+#: .\apps\community\views\views.py:286 .\apps\community\views\views.py:358
 #, python-format
 msgid "Essay #%s accepted. The candidate joins the server."
 msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
 
-#: .\apps\community\views\views.py:289 .\apps\community\views\views.py:361
+#: .\apps\community\views\views.py:291 .\apps\community\views\views.py:363
 #, python-format
 msgid "Essay #%s rejected. The candidate may try again."
 msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
 
-#: .\apps\community\views\views.py:497
+#: .\apps\community\views\views.py:499
 #, python-format
 msgid "Solid item added to the trading bay: %(name)s"
 msgstr "Твёрдый предмет добавлен в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:507
+#: .\apps\community\views\views.py:509
 #, python-format
 msgid "Fluid added to the trading bay: %(name)s"
 msgstr "Жидкость добавлена в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:511
+#: .\apps\community\views\views.py:513
 msgid "Unknown item type."
 msgstr "Неизвестный тип предмета."
 
-#: .\apps\community\views\views.py:551
+#: .\apps\community\views\views.py:553
 #, python-format
 msgid "Trading bay entry updated: %(name)s"
 msgstr ""
 
-#: .\apps\community\views\views.py:622
+#: .\apps\community\views\views.py:655
 msgid "Proposal received — the hangar will listen and vote."
 msgstr "Предложение получено — ангар послушает и проголосует."
 
@@ -717,11 +717,12 @@ msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
 #: .\templates\blank.html:1724 .\templates\blank.html:1726
-#: .\templates\blank.html:1727
+#: .\templates\blank.html:1727 .\templates\community\music_votes.html:75
+#: .\templates\community\music_votes.html:211
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1725
+#: .\templates\blank.html:1725 .\templates\community\music_votes.html:211
 msgid "Stop"
 msgstr "Стоп"
 
@@ -730,6 +731,7 @@ msgid "Next"
 msgstr "Далее"
 
 #: .\templates\blank.html:1733 .\templates\blank.html:1734
+#: .\templates\community\music_votes.html:81
 msgid "Volume"
 msgstr "Громкость"
 
@@ -1048,13 +1050,73 @@ msgstr ""
 msgid "// PROPOSED TRACKS"
 msgstr "// ПРЕДЛОЖЕННЫЕ ТРЕКИ"
 
-#: .\templates\community\music_votes.html:49
+#: .\templates\community\music_votes.html:57
+msgid "proposed by"
+msgstr "предложил"
+
+#: .\templates\community\music_votes.html:60
+msgid "playlist"
+msgstr "Плейлист"
+
+#: .\templates\community\music_votes.html:68
+msgid "WATCH ORIGINAL"
+msgstr "СМОТРЕТЬ ОРИГИНАЛ"
+
+#: .\templates\community\music_votes.html:78
+msgid "Timeline"
+msgstr "Таймлайн"
+
+#: .\templates\community\music_votes.html:87
+msgid "Overall rating"
+msgstr "Общий рейтинг"
+
+#: .\templates\community\music_votes.html:90
+msgid "ratings"
+msgstr "оценок"
+
+#: .\templates\community\music_votes.html:97
+msgid "Rate 0"
+msgstr "Оценка 0"
+
+#: .\templates\community\music_votes.html:100
+msgid "Rate 1"
+msgstr "Оценка 1"
+
+#: .\templates\community\music_votes.html:103
+msgid "Rate 2"
+msgstr "Оценка 2"
+
+#: .\templates\community\music_votes.html:106
+msgid "Rate 3"
+msgstr "Оценка 3"
+
+#: .\templates\community\music_votes.html:109
+msgid "Rate 4"
+msgstr "Оценка 4"
+
+#: .\templates\community\music_votes.html:112
+msgid "Rate 5"
+msgstr "Оценка 5"
+
+#: .\templates\community\music_votes.html:116
+msgid "You cannot rate your own proposal."
+msgstr "Нельзя оценивать собственное предложение."
+
+#: .\templates\community\music_votes.html:119
+msgid "Log in to vote."
+msgstr "Войдите, чтобы голосовать."
+
+#: .\templates\community\music_votes.html:134
 msgid "No tracks proposed yet — be the first to put a track on the airwaves."
 msgstr "Треки ещё не предложены — станьте первым, кто выведет трек в эфир."
 
-#: .\templates\community\music_votes.html:59
+#: .\templates\community\music_votes.html:145
 msgid "PROPOSE YOUR TRACK"
 msgstr "ПРЕДЛОЖИТЬ СВОЙ ТРЕК"
+
+#: .\templates\community\music_votes.html:322
+msgid "Vote failed — try again."
+msgstr "Не удалось сохранить голос — попробуйте ещё раз."
 
 #: .\templates\community\projects\hangar13.html:14
 #: .\templates\community\projects\imex.html:14
@@ -1914,24 +1976,3 @@ msgstr "ЖИДКОСТИ"
 #| msgid "THE CHANNEL"
 msgid "SAVE CHANGES"
 msgstr "КАНАЛ"
-
-#~ msgid "name of the track..."
-#~ msgstr "название трека..."
-
-#~ msgid "Link to the music"
-#~ msgstr "Ссылка на музыку"
-
-#~ msgid "Note for the community"
-#~ msgstr "Заметка для сообщества"
-
-#~ msgid "why this track deserves the airwaves..."
-#~ msgstr "почему этот трек заслуживает эфира..."
-
-#~ msgid ""
-#~ "Everything the trading API serves, straight from the database. Search and "
-#~ "sort the inventory above, or create new entries at the bottom — each one "
-#~ "is inherited from the TradingBayItem base."
-#~ msgstr ""
-#~ "Всё, что отдаёт торговый API, прямо из базы данных. Ищите и сортируйте "
-#~ "инвентарь выше или создавайте новые записи внизу — каждая из них "
-#~ "наследуется от базовой TradingBayItem."

@@ -2249,3 +2249,261 @@ class ProposedTrackRateTests(TestCase):
         bad.rate = -1
         with self.assertRaises(ValidationError):
             bad.full_clean()
+
+
+class MusicBoardViewTests(TestCase):
+    """The voting board page (community:music_votes): it lists every
+    proposed track with its live aggregate, names the proposer, and
+    wires the per-track player and star control — including the two
+    lock-outs: a proposer never rates their own track, and an
+    anonymous visitor only gets a login prompt."""
+
+    def setUp(self):
+        """A proposer with one track already on the board."""
+        self.owner = User.objects.create_user(
+            username="owner", password="test-pass-123", email="owner@example.com"
+        )
+        self.voter = User.objects.create_user(
+            username="voter", password="test-pass-123", email="voter@example.com"
+        )
+        self.track = ProposedTrack.objects.create(
+            user=self.owner, name="Starship", url="dQw4w9WgXcQ", playlist="chill"
+        )
+
+    def vote(self, rate, user=None, track=None):
+        """Record a vote directly on the model (the board view only
+        reads these rows — it never writes them)."""
+        ProposedTrackRate.objects.create(
+            user=user or self.voter, track=track or self.track, rate=rate
+        )
+
+    def test_board_lists_track_with_name_proposer_and_video(self):
+        """The board renders the proposal's name, its proposer and the
+        YouTube sanity-check link (built from the stored video id), so
+        a visitor can both listen and verify the source."""
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Starship")
+        self.assertContains(response, "owner")  # proposer display name
+        self.assertContains(response, "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+
+    def test_board_shows_live_average_and_vote_count(self):
+        """The overall rating is the live aggregate: two marks (3 and
+        4) average to 3.5 over two votes, and both numbers are on the
+        page before anyone clicks anything."""
+        self.vote(3)
+        self.vote(4, user=self.owner)  # a second voter is fine here
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertContains(response, "3.5")
+        self.assertContains(response, "(2)")
+
+    def test_board_unrated_track_shows_a_dash(self):
+        """A track with no votes has no average to show — the board
+        prints an em dash instead of a misleading 0.0."""
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertContains(response, "—")
+        self.assertContains(response, "(0)")
+
+    def test_board_marks_the_owner_and_locks_their_stars(self):
+        """The proposer sees their own track with the star control
+        disabled and an explanatory hint — rating yourself would not
+        be fair, and the lock is rendered, not just enforced."""
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertContains(response, "You cannot rate your own proposal.")
+        # Every vote control inside the owner's track card is disabled
+        # (the 0 chip plus the five stars — six in all).
+        content = response.content.decode()
+        article = content.split('class="feature-card mv-track"')[1].split("</article>")[
+            0
+        ]
+        self.assertEqual(article.count("disabled"), 6)
+
+    def test_board_shows_the_visitor_own_vote(self):
+        """A visitor who already voted sees their mark lit: the row
+        carries their rate and the matching star renders with the "on"
+        class so the board remembers their choice."""
+        self.vote(4)
+        self.client.force_login(self.voter)
+        response = self.client.get(reverse("community:music_votes"))
+        track_row = [
+            row for row in response.context["tracks"] if row["id"] == self.track.pk
+        ][0]
+        self.assertEqual(track_row["user_rate"], 4)
+        self.assertFalse(track_row["is_owner"])
+
+    def test_board_anonymous_gets_a_login_prompt_not_stars(self):
+        """An anonymous visitor can read the board but not vote: the
+        star controls are disabled and a login link is offered."""
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertContains(response, reverse("login"))
+        content = response.content.decode()
+        self.assertIn("Log in to vote.", content)
+
+    def test_board_orders_newest_first(self):
+        """Proposals are listed newest first — verified with string
+        indexes so "Newer" must appear before "Older" in the HTML."""
+        ProposedTrack.objects.create(
+            user=self.owner, name="Older", url="old00000001", playlist="p"
+        )
+        ProposedTrack.objects.create(
+            user=self.owner, name="Newer", url="new00000001", playlist="p"
+        )
+        response = self.client.get(reverse("community:music_votes"))
+        content = response.content.decode()
+        self.assertLess(content.index("Newer"), content.index("Older"))
+
+    def test_board_empty_state_when_nothing_proposed(self):
+        """With no proposals the board still renders, but shows its
+        empty-state invitation instead of a track list."""
+        ProposedTrack.objects.all().delete()
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No tracks proposed yet")
+
+
+class MusicVoteApiTests(TestCase):
+    """The vote endpoint (api-music-vote): the board's single writing
+    piece. It casts or revises a 0–5 mark on a proposed track — one
+    row per (user, track), last value wins — and returns the fresh
+    aggregate so the page can repaint live. Gates: login required, no
+    self-ratings, strict 0–5 range."""
+
+    VOTE_URL = "api-music-vote"
+
+    def setUp(self):
+        """A proposer with a track on the board, plus a separate voter
+        (the proposer cannot rate their own track, so the happy path
+        needs someone else)."""
+        self.owner = User.objects.create_user(
+            username="owner", password="test-pass-123", email="owner@example.com"
+        )
+        self.voter = User.objects.create_user(
+            username="voter", password="test-pass-123", email="voter@example.com"
+        )
+        self.track = ProposedTrack.objects.create(
+            user=self.owner, name="Starship", url="dQw4w9WgXcQ", playlist="chill"
+        )
+
+    def cast(self, rate, user=None, track_id=None):
+        """POST the vote endpoint as the given user and return the
+        parsed response."""
+        self.client.force_login(user or self.voter)
+        response = self.client.post(
+            reverse(self.VOTE_URL),
+            data={
+                "trackId": self.track.pk if track_id is None else track_id,
+                "rate": rate,
+            },
+            content_type="application/json",
+        )
+        return response
+
+    def test_vote_requires_login(self):
+        """An anonymous visitor gets the 403 error envelope: a vote
+        belongs to an account, so the endpoint never writes for a
+        stranger."""
+        response = self.client.post(
+            reverse(self.VOTE_URL),
+            data={"trackId": self.track.pk, "rate": 4},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(response.json()["errors"])
+        self.assertEqual(ProposedTrackRate.objects.count(), 0)
+
+    def test_vote_creates_the_rate_and_returns_aggregate(self):
+        """The happy path: the first POST inserts the ProposedTrackRate
+        and answers with the fresh aggregate — rate 4, average 4.0 over
+        one vote — so the board can repaint without a refetch."""
+        response = self.cast(4)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()["data"]
+        self.assertEqual(data["rate"], 4)
+        self.assertEqual(data["average"], 4.0)
+        self.assertEqual(data["votes"], 1)
+        rate = ProposedTrackRate.objects.get()
+        self.assertEqual(rate.user, self.voter)
+        self.assertEqual(rate.track, self.track)
+        self.assertEqual(rate.rate, 4)
+
+    def test_revote_updates_the_same_row_instead_of_duplicating(self):
+        """The mechanic: click 1, change your mind, click 5. The second
+        POST revises the same row — still exactly one rate, now 5 — so
+        a user votes once but may revote freely."""
+        self.cast(1)
+        response = self.cast(5)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["rate"], 5)
+        self.assertEqual(ProposedTrackRate.objects.count(), 1)
+        self.assertEqual(ProposedTrackRate.objects.get().rate, 5)
+
+    def test_zero_is_a_real_votable_score(self):
+        """0 is a genuine mark, not "unrated": the endpoint accepts it
+        and stores it, and the aggregate reflects it (a single 0
+        averages to 0.0)."""
+        response = self.cast(0)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["rate"], 0)
+        self.assertEqual(response.json()["data"]["average"], 0.0)
+        self.assertEqual(ProposedTrackRate.objects.get().rate, 0)
+
+    def test_proposer_cannot_rate_their_own_track(self):
+        """Self-rating is refused with 403 — it would not be fair — and
+        no row is written."""
+        response = self.cast(5, user=self.owner)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(response.json()["errors"])
+        self.assertEqual(ProposedTrackRate.objects.count(), 0)
+
+    def test_rate_out_of_range_is_rejected(self):
+        """Marks outside 0–5 are rejected with 400 before anything is
+        stored — 6 above, -1 below."""
+        self.assertEqual(self.cast(6).status_code, 400)
+        self.assertEqual(self.cast(-1).status_code, 400)
+        self.assertEqual(ProposedTrackRate.objects.count(), 0)
+
+    def test_missing_track_id_is_rejected(self):
+        """A payload without trackId is a 400 — the endpoint cannot
+        guess which track to rate."""
+        self.client.force_login(self.voter)
+        response = self.client.post(
+            reverse(self.VOTE_URL),
+            data={"rate": 4},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["errors"])
+
+    def test_unknown_track_is_rejected(self):
+        """A track id that does not exist answers 404 without writing
+        anything."""
+        response = self.cast(4, track_id=999999)
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(response.json()["errors"])
+        self.assertEqual(ProposedTrackRate.objects.count(), 0)
+
+    def test_non_numeric_rate_is_rejected(self):
+        """A rate that is not a number fails the int() coercion and
+        comes back as a 400 rather than a 500."""
+        response = self.cast("not-a-number")
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["errors"])
+
+    def test_aggregate_averages_every_vote_to_one_decimal(self):
+        """With three voters (2, 4, 5) the average is 3.7 over three
+        votes — the response carries the true aggregate, not just the
+        caller's own mark. The proposer stays out: only non-owners can
+        vote, so the three marks come from three separate accounts."""
+        voter2 = User.objects.create_user(
+            username="voter2", password="test-pass-123", email="voter2@example.com"
+        )
+        voter3 = User.objects.create_user(
+            username="voter3", password="test-pass-123", email="voter3@example.com"
+        )
+        self.cast(2)  # the setUp voter
+        self.cast(4, user=voter2)
+        response = self.cast(5, user=voter3)  # the last vote returns the aggregate
+        data = response.json()["data"]
+        self.assertEqual(data["average"], 3.7)
+        self.assertEqual(data["votes"], 3)

@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -25,6 +25,8 @@ from apps.community.models import (
     SERVER_REVIEW_PRIORITY,
     Essay,
     Project,
+    ProposedTrack,
+    ProposedTrackRate,
     TradingBayFluidItem,
     TradingBaySolidItem,
 )
@@ -598,10 +600,40 @@ def music_votes(request):
     """Music voting board: the hangar community proposes tracks for the
     radio player, listens to each other's suggestions and votes on
     them — highly rated proposals may be approved by an admin and
-    added to the player. Proposals can now be created on the propose
-    page; the board's track list and the voting logic are a separate
-    step and are still to come."""
-    return render(request, "community/music_votes.html")
+    added to the player. Every proposal is listed newest-first with its
+    live rating aggregate; the logged-in visitor's own mark is carried
+    for the star highlight, and the proposer's own track is flagged so
+    the board locks it out of voting (rating yourself is not fair)."""
+    tracks = (
+        ProposedTrack.objects.select_related("user")
+        .annotate(avg_rating=Avg("rates__rate"), rating_count=Count("rates"))
+        .order_by("-pk")
+    )
+    # The visitor's own marks in one query, keyed by track id.
+    own_rates = {}
+    if request.user.is_authenticated:
+        own_rates = dict(
+            ProposedTrackRate.objects.filter(user=request.user).values_list(
+                "track_id", "rate"
+            )
+        )
+    track_list = [
+        {
+            "id": track.pk,
+            "name": track.name,
+            "video_id": track.url,
+            "playlist": track.playlist,
+            "proposer": track.user.display_name or track.user.username,
+            "is_owner": bool(
+                request.user.is_authenticated and track.user_id == request.user.pk
+            ),
+            "avg_rating": track.avg_rating,
+            "rating_count": track.rating_count,
+            "user_rate": own_rates.get(track.pk),
+        }
+        for track in tracks
+    ]
+    return render(request, "community/music_votes.html", {"tracks": track_list})
 
 
 @login_required

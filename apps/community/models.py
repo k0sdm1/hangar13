@@ -387,6 +387,12 @@ class ProposedTrackRate(models.Model):
     class Meta:
         verbose_name = "Оценка предложенного трека"
         verbose_name_plural = "Оценки предложенных треков"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "track"),
+                name="unique_rate_per_user_track",
+            ),
+        ]
 
     def __str__(self):
         return f"Оценка {self.rate} для '{self.track.name}' от {self.user}"
