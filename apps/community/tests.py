@@ -2083,3 +2083,28 @@ class EssayReviewDetailTests(TestCase):
         review = EssayReview.objects.get()
         self.assertEqual(review.text, "Final word.")
         self.assertEqual(review.mark, 5)
+
+
+class MusicVotesStubTests(TestCase):
+    """The music voting board behind the header's vote menu: the board
+    page and the proposal form are template-only stubs for now — no
+    model, no voting and no submission logic yet — so both simply
+    render for everyone."""
+
+    def test_music_votes_page_is_public(self):
+        """The board opens to everyone: a 200 without logging in, the
+        vote menu lives in the shell, and the page carries the button
+        leading to the proposal form."""
+        response = self.client.get(reverse("community:music_votes"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="voteButton"')
+        self.assertContains(response, reverse("community:music_propose"))
+
+    def test_music_propose_page_renders_and_never_errors(self):
+        """The proposal form renders too, and a POST is harmless until
+        submission handling lands: the stub view just re-renders the
+        page instead of failing on the method."""
+        url = reverse("community:music_propose")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        response = self.client.post(url, {"track_name": "test track"})
+        self.assertEqual(response.status_code, 200)

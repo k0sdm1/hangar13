@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 20:15+0300\n"
+"POT-Creation-Date: 2026-12-21 21:19+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -295,7 +295,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1777 .\templates\community\index.html:75
+#: .\templates\blank.html:1795 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -430,6 +430,8 @@ msgstr "Войти"
 
 #: .\templates\accounts\user_page.html:18 .\templates\community\index.html:22
 #: .\templates\community\members.html:12
+#: .\templates\community\music_propose.html:11
+#: .\templates\community\music_votes.html:11
 #: .\templates\community\projects\hangar13.html:12
 #: .\templates\community\projects\imex.html:12
 #: .\templates\community\projects\pessimistic_things.html:12
@@ -573,152 +575,160 @@ msgstr ""
 "день%(display_name_change.cooldown_days|pluralize)s. Следующее изменение "
 "возможно %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
 
-#: .\templates\blank.html:1635
+#: .\templates\blank.html:1640
 msgid "facility"
 msgstr "объект"
 
-#: .\templates\blank.html:1637
+#: .\templates\blank.html:1642
 msgid "home"
 msgstr "главная"
 
-#: .\templates\blank.html:1639
+#: .\templates\blank.html:1644
 msgid "my profile"
 msgstr "мой профиль"
 
-#: .\templates\blank.html:1641
+#: .\templates\blank.html:1646
 msgid "rules"
 msgstr "правила"
 
-#: .\templates\blank.html:1645
+#: .\templates\blank.html:1650
 msgid "community"
 msgstr "сообщество"
 
-#: .\templates\blank.html:1647
+#: .\templates\blank.html:1652
 msgid "members"
 msgstr "участники"
 
-#: .\templates\blank.html:1651
+#: .\templates\blank.html:1656
 msgid "gtnh"
 msgstr "gtnh"
 
-#: .\templates\blank.html:1653
+#: .\templates\blank.html:1658
 msgid "server"
 msgstr "сервер"
 
-#: .\templates\blank.html:1656
+#: .\templates\blank.html:1661
 msgid "review"
 msgstr "проверка"
 
-#: .\templates\blank.html:1662 .\templates\community\projects_about.html:53
+#: .\templates\blank.html:1667 .\templates\community\projects_about.html:53
 msgid "projects"
 msgstr "проекты"
 
-#: .\templates\blank.html:1664
+#: .\templates\blank.html:1669
 msgid "About projects"
 msgstr "О проектах"
 
-#: .\templates\blank.html:1665
+#: .\templates\blank.html:1670
 msgid "Hangar-13"
 msgstr ""
 
-#: .\templates\blank.html:1666
+#: .\templates\blank.html:1671
 msgid "Pessimistic Things"
 msgstr ""
 
-#: .\templates\blank.html:1667
+#: .\templates\blank.html:1672
 msgid "ImEx"
 msgstr ""
 
-#: .\templates\blank.html:1668
+#: .\templates\blank.html:1673
 msgid "trading bay"
 msgstr "торговый отсек"
 
-#: .\templates\blank.html:1672
+#: .\templates\blank.html:1677
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1674
+#: .\templates\blank.html:1679
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1675
+#: .\templates\blank.html:1680
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1688
+#: .\templates\blank.html:1692
+msgid "hangar13"
+msgstr ""
+
+#: .\templates\blank.html:1694
+msgid "add new music"
+msgstr "добавить новую музыку"
+
+#: .\templates\blank.html:1706
 msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
-#: .\templates\blank.html:1689
+#: .\templates\blank.html:1707
 msgid "No tracks"
 msgstr "Нет треков"
 
-#: .\templates\blank.html:1691
+#: .\templates\blank.html:1709
 msgid "Favorites"
 msgstr "Избранное"
 
-#: .\templates\blank.html:1692
+#: .\templates\blank.html:1710
 msgid "Add to favorites"
 msgstr "Добавить в избранное"
 
-#: .\templates\blank.html:1693
+#: .\templates\blank.html:1711
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
-#: .\templates\blank.html:1705 .\templates\blank.html:1707
-#: .\templates\blank.html:1708
+#: .\templates\blank.html:1723 .\templates\blank.html:1725
+#: .\templates\blank.html:1726
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1706
+#: .\templates\blank.html:1724
 msgid "Stop"
 msgstr "Стоп"
 
-#: .\templates\blank.html:1710 .\templates\blank.html:1711
+#: .\templates\blank.html:1728 .\templates\blank.html:1729
 msgid "Next"
 msgstr "Далее"
 
-#: .\templates\blank.html:1714 .\templates\blank.html:1715
+#: .\templates\blank.html:1732 .\templates\blank.html:1733
 msgid "Volume"
 msgstr "Громкость"
 
-#: .\templates\blank.html:1717 .\templates\blank.html:1719
+#: .\templates\blank.html:1735 .\templates\blank.html:1737
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: .\templates\blank.html:1718
+#: .\templates\blank.html:1736
 msgid "Expand"
 msgstr "Развернуть"
 
-#: .\templates\blank.html:1724 .\templates\blank.html:1725
+#: .\templates\blank.html:1742 .\templates\blank.html:1743
 msgid "Track position"
 msgstr "Позиция трека"
 
-#: .\templates\blank.html:1736 .\templates\blank.html:1757
+#: .\templates\blank.html:1754 .\templates\blank.html:1775
 msgid "Playlist"
 msgstr "Плейлист"
 
-#: .\templates\blank.html:1739
+#: .\templates\blank.html:1757
 msgid "All tracks"
 msgstr "Все треки"
 
-#: .\templates\blank.html:1740
+#: .\templates\blank.html:1758
 msgid "[no playlist]"
 msgstr "[без плейлиста]"
 
-#: .\templates\blank.html:1777 .\templates\community\index.html:76
+#: .\templates\blank.html:1795 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1786
+#: .\templates\blank.html:1804
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1793
+#: .\templates\blank.html:1811
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:2850
+#: .\templates\blank.html:2874
 msgid ""
 "This site uses cookies to keep you signed in and remember your settings. We "
 "don't use cookies for ads or tracking."
@@ -726,15 +736,15 @@ msgstr ""
 "Этот сайт использует cookie, чтобы удерживать вас в системе и запоминать "
 "ваши настройки. Для рекламы или отслеживания мы cookie не используем."
 
-#: .\templates\blank.html:2853
+#: .\templates\blank.html:2877
 msgid "Accept all cookies"
 msgstr "Принять все cookie"
 
-#: .\templates\blank.html:2876
+#: .\templates\blank.html:2900
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:2878
+#: .\templates\blank.html:2902
 msgid "go to review"
 msgstr "перейти к проверке"
 
@@ -947,6 +957,91 @@ msgstr "ДАЛЕЕ"
 #: .\templates\community\members.html:138
 msgid "The roster lists members from oldest to newest."
 msgstr "Состав выводит участников от старых к новым."
+
+#: .\templates\community\music_propose.html:13
+msgid "GATE: MUSIC PROPOSAL"
+msgstr "ШЛЮЗ: ПРЕДЛОЖЕНИЕ ТРЕКА"
+
+#: .\templates\community\music_propose.html:19
+msgid "PROPOSE A TRACK"
+msgstr "ПРЕДЛОЖИТЬ ТРЕК"
+
+#: .\templates\community\music_propose.html:21
+msgid ""
+"Send your track to the hangar radio: tell us what it is and where to find "
+"it. The community will listen and vote — the best proposals may be approved "
+"by an admin and added to the player."
+msgstr ""
+"Отправьте свой трек на радио ангара: расскажите, что это и где его найти. "
+"Сообщество выслушает и проголосует — лучшие предложения может одобрить "
+"админ и добавить в плеер."
+
+#: .\templates\community\music_propose.html:33
+msgid "// THE PROPOSAL"
+msgstr "// ПРЕДЛОЖЕНИЕ"
+
+#: .\templates\community\music_propose.html:38
+msgid "Track name"
+msgstr "Название трека"
+
+#: .\templates\community\music_propose.html:41
+msgid "name of the track..."
+msgstr "название трека..."
+
+#: .\templates\community\music_propose.html:45
+msgid "Link to the music"
+msgstr "Ссылка на музыку"
+
+#: .\templates\community\music_propose.html:48
+msgid "youtube link or video id..."
+msgstr "ссылка youtube или id видео..."
+
+#: .\templates\community\music_propose.html:52
+msgid "Note for the community"
+msgstr "Заметка для сообщества"
+
+#: .\templates\community\music_propose.html:54
+msgid "why this track deserves the airwaves..."
+msgstr "почему этот трек заслуживает эфира..."
+
+#: .\templates\community\music_propose.html:58
+msgid "PROPOSE"
+msgstr "ПРЕДЛОЖИТЬ"
+
+#: .\templates\community\music_propose.html:60
+msgid "BACK TO MUSIC VOTES"
+msgstr "НАЗАД К ГОЛОСОВАНИЯМ ЗА МУЗЫКУ"
+
+#: .\templates\community\music_votes.html:13
+msgid "GATE: MUSIC VOTES"
+msgstr "ШЛЮЗ: ГОЛОСОВАНИЯ ЗА МУЗЫКУ"
+
+#: .\templates\community\music_votes.html:19
+msgid "MUSIC VOTES"
+msgstr "ГОЛОСОВАНИЯ ЗА МУЗЫКУ"
+
+#: .\templates\community\music_votes.html:21
+msgid ""
+"The hangar's music voting booth: propose your own track, listen to what "
+"others suggest and vote for the music you want in the player. Proposals with "
+"high ratings may be approved by an admin and added to the hangar radio."
+msgstr ""
+"Музыкальное голосование ангара: предложьте свой трек, послушайте, что "
+"предлагают другие, и голосуйте за музыку, которую хотите слышать в плеере. "
+"Предложения с высоким рейтингом может одобрить админ и добавить на радио "
+"ангара."
+
+#: .\templates\community\music_votes.html:30
+msgid "// PROPOSED TRACKS"
+msgstr "// ПРЕДЛОЖЕННЫЕ ТРЕКИ"
+
+#: .\templates\community\music_votes.html:37
+msgid "No tracks proposed yet — be the first to put a track on the airwaves."
+msgstr "Треки ещё не предложены — станьте первым, кто выведет трек в эфир."
+
+#: .\templates\community\music_votes.html:47
+msgid "PROPOSE YOUR TRACK"
+msgstr "ПРЕДЛОЖИТЬ СВОЙ ТРЕК"
 
 #: .\templates\community\projects\hangar13.html:14
 #: .\templates\community\projects\imex.html:14

@@ -593,6 +593,23 @@ def project_detail(request, project_code):
     return render(request, project.template, {"project": project})
 
 
+def music_votes(request):
+    """Music voting board: the hangar community proposes tracks for the
+    radio player, listens to each other's suggestions and votes on
+    them — highly rated proposals may be approved by an admin and
+    added to the player. For now the page is a template-only stub:
+    no proposals exist yet and no voting logic is wired in."""
+    return render(request, "community/music_votes.html")
+
+
+def music_propose(request):
+    """Form for proposing a track to the radio player. Template-only
+    stub: the page renders, but submission handling (proposal model,
+    validation, voting) lands in a later step — the view simply
+    re-renders the page for now."""
+    return render(request, "community/music_propose.html")
+
+
 def page_400(request, exception):
     return render(request, "400.html", {}, status=400)
 

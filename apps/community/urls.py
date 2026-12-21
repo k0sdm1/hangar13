@@ -27,4 +27,6 @@ urlpatterns = [
     ),
     path("projects/", views.projects_about, name="about_projects"),
     path("projects/<str:project_code>/", views.project_detail, name="project_detail"),
+    path("music-votes/", views.music_votes, name="music_votes"),
+    path("music-votes/propose/", views.music_propose, name="music_propose"),
 ]

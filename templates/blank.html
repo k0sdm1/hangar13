@@ -1309,6 +1309,11 @@
         .nav-menu {
             position: relative; /* Anchors the dropdown below the button */
         }
+        /* The "vote" button reuses the .menu-dropdown styles below; it
+           only needs the same positioned anchor of its own. */
+        .nav-vote {
+            position: relative;
+        }
         .menu-dropdown {
             display: none;
             position: absolute;
@@ -1668,7 +1673,20 @@
                     </div>
                 </div>
             </li>
-            <li><button class="btn">vote</button></li>
+            <li class="nav-vote">
+                {# The vote dropdown: what the community votes for. One #}
+                {# category per project — hangar13 first — with flyout #}
+                {# panels inside, same mechanics as the "menu" dropdown. #}
+                <button class="btn" id="voteButton" type="button">vote</button>
+                <div class="menu-dropdown" id="voteDropdown">
+                    <div class="menu-item">
+                        <span class="menu-item-label">{% translate "hangar13" %}</span>
+                        <div class="menu-panel">
+                            <a class="menu-panel-link" href="{% url 'community:music_votes' %}">{% translate "add new music" %}</a>
+                        </div>
+                    </div>
+                </div>
+            </li>
             <li><button class="btn">send mail</button></li>
             {# Header radio: a persistent shell element (outside #content-area), #}
             {# so audio keeps playing across hx-boost navigation. Renders only #}
@@ -3113,27 +3131,35 @@
             });
         }
 
-        // Main "menu" dropdown: click the button to open/close it; hovering
-        // (or tapping, on touch devices) a category row activates its flyout
-        // panel on the right. The menu itself only closes on an outside
-        // click or Escape — inner clicks never dismiss it.
-        const menuButton = document.getElementById("menuButton");
-        const menuDropdown = document.getElementById("menuDropdown");
+        // Header dropdowns ("menu" and "vote"): click the button to
+        // open/close it; hovering (or tapping, on touch devices) a
+        // category row activates its flyout panel on the right. They
+        // only close on an outside click or Escape — inner clicks never
+        // dismiss them — and opening one closes the other, so only one
+        // header dropdown is ever open.
+        const headerDropdowns = [];
 
-        if (menuButton && menuDropdown) {
-            const menuItems = Array.from(menuDropdown.querySelectorAll(".menu-item"));
+        const setupHeaderDropdown = (buttonId, dropdownId) => {
+            const button = document.getElementById(buttonId);
+            const dropdown = document.getElementById(dropdownId);
+            if (!button || !dropdown) return;
+
+            const menuItems = Array.from(dropdown.querySelectorAll(".menu-item"));
 
             const setActiveItem = (item) => {
                 menuItems.forEach((i) => i.classList.toggle("active", i === item));
             };
 
-            menuButton.addEventListener("click", (e) => {
+            button.addEventListener("click", (e) => {
                 e.stopPropagation();
                 // Never show two header dropdowns at once
                 if (userDropdown) userDropdown.classList.remove("open");
-                menuDropdown.classList.toggle("open");
+                headerDropdowns.forEach((d) => {
+                    if (d !== dropdown) d.classList.remove("open");
+                });
+                dropdown.classList.toggle("open");
                 // Opening shows the first category's panel straight away
-                if (menuDropdown.classList.contains("open") && menuItems.length) {
+                if (dropdown.classList.contains("open") && menuItems.length) {
                     setActiveItem(menuItems[0]);
                 }
             });
@@ -3144,25 +3170,30 @@
                 item.addEventListener("mouseenter", () => setActiveItem(item));
                 // Touch fallback: tapping a row opens its panel. The
                 // stopPropagation keeps the outside-click handler from
-                // closing the menu on inner clicks.
+                // closing the dropdown on inner clicks.
                 item.addEventListener("click", (e) => {
                     e.stopPropagation();
                     setActiveItem(item);
                 });
             });
 
-            // Close when clicking anywhere outside the menu dropdown
+            // Close when clicking anywhere outside this dropdown
             document.addEventListener("click", (e) => {
-                if (!menuDropdown.contains(e.target)) {
-                    menuDropdown.classList.remove("open");
+                if (!dropdown.contains(e.target)) {
+                    dropdown.classList.remove("open");
                 }
             });
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
-                    menuDropdown.classList.remove("open");
+                    dropdown.classList.remove("open");
                 }
             });
-        }
+
+            headerDropdowns.push(dropdown);
+        };
+
+        setupHeaderDropdown("menuButton", "menuDropdown");
+        setupHeaderDropdown("voteButton", "voteDropdown");
 
         // Cookie notice: accepting records consent in the cookie the
         // server-side gate (cookie_notice context processor) checks, then

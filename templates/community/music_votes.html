@@ -1,0 +1,156 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Music Votes{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: MUSIC VOTES" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "MUSIC VOTES" %}</h1>
+            <p class="hero-sub">
+                {% translate "The hangar's music voting booth: propose your own track, listen to what others suggest and vote for the music you want in the player. Proposals with high ratings may be approved by an admin and added to the hangar radio." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- Proposed tracks -->
+    <section class="row gy-3 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">
+                {% translate "// PROPOSED TRACKS" %}
+            </h2>
+
+            {# The proposals list renders here once the proposal model #}
+            {# and voting logic land — for now the board is empty. #}
+            <div class="feature-card mv-empty">
+                <p class="mv-empty-text">
+                    {% translate "No tracks proposed yet — be the first to put a track on the airwaves." %}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Propose -->
+    <section class="row">
+        <div class="col-12 text-center">
+            <a class="btn mv-propose-btn" href="{% url 'community:music_propose' %}">
+                {% translate "PROPOSE YOUR TRACK" %}
+            </a>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    /* Empty board readout */
+    .mv-empty {
+        text-align: center;
+        padding: 2rem 1.2rem;
+    }
+
+    .mv-empty-text {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        line-height: 2;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+    }
+
+    /* Propose call-to-action */
+    .mv-propose-btn {
+        display: inline-block;
+        margin-top: 0.5rem;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+        .mv-empty-text {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}
