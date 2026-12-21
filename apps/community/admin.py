@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from apps.community.models import (
     Essay,
+    FavoritedTrack,
     Project,
     TradingBaySolidItem,
     TradingBayFluidItem,
@@ -74,3 +75,12 @@ class RadioPlaylistAdmin(admin.ModelAdmin):
 @admin.register(RadioTrack)
 class RadioTrackAdmin(admin.ModelAdmin):
     pass
+
+
+@admin.register(FavoritedTrack)
+class FavoritedTrackAdmin(admin.ModelAdmin):
+    list_display = ("track", "user", "added_at")
+    list_filter = ("track__playlist",)
+    search_fields = ("track__name", "user__username")
+    ordering = ("-added_at",)
+    list_select_related = ("track", "user")

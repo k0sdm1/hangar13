@@ -1,8 +1,8 @@
 # Unit tests for the apps.community app. They cover the GTNH whitelist
 # flow (rules gate, essay application, warden review, the reviewer
 # notification), the community pages (about/projects), the trading bay
-# (pricelist API, admin console, public browse page) and the radio API
-# behind the header player.
+# (pricelist API, admin console, public browse page), the radio API
+# behind the header player and its per-account favorites.
 #
 # Run this suite per app: `manage.py test apps.community`. Both apps
 # ship a top-level tests.py and the project inserts apps/ into sys.path,
@@ -19,6 +19,7 @@ from apps.community.models import (
     SERVER_PLAYER_GROUP,
     Essay,
     EssayReview,
+    FavoritedTrack,
     Project,
     RadioPlaylist,
     RadioTrack,
@@ -1719,6 +1720,171 @@ class RadioApiTests(TestCase):
             reverse("api-radio-get-playlist-tracks", kwargs={"pk": "not-a-number"})
         )
         self.assertEqual(response.status_code, 404)
+
+
+class FavoritesApiTests(TestCase):
+    """The favorites API behind the radio's star toggle: the account's
+    own favorited tracks (enabled only, in added order) and the
+    add/remove toggle — both closed to anonymous visitors."""
+
+    def setUp(self):
+        """Two accounts, one playlist holding an enabled and a disabled
+        track — the same furniture as RadioApiTests, plus a second user
+        to prove favorites never leak across accounts."""
+        self.user = User.objects.create_user(
+            username="listener",
+            password="test-pass-123",
+            email="listener@example.com",
+        )
+        self.other = User.objects.create_user(
+            username="other",
+            password="test-pass-123",
+            email="other@example.com",
+        )
+        self.playlist = RadioPlaylist.objects.create(name="Chillwave")
+        self.first = RadioTrack.objects.create(
+            playlist=self.playlist, name="Alpha", url="video-alpha"
+        )
+        self.second = RadioTrack.objects.create(
+            playlist=self.playlist, name="Beta", url="video-beta"
+        )
+        self.disabled = RadioTrack.objects.create(
+            playlist=self.playlist, name="Zeta", url="video-zeta", is_enabled=False
+        )
+
+    def favorite(self, track, user=None):
+        """Record a favorite for the given user (the main listener by
+        default)."""
+        return FavoritedTrack.objects.create(user=user or self.user, track=track)
+
+    def toggle(self, track_id):
+        """POST the toggle endpoint as the logged-in listener and
+        return the response."""
+        self.client.force_login(self.user)
+        return self.client.post(
+            reverse("api-radio-favorites"),
+            data={"trackId": track_id},
+            content_type="application/json",
+        )
+
+    def test_favorites_get_requires_login(self):
+        """An anonymous GET gets the 403 error envelope: favorites
+        belong to an account, there is nothing anonymous to serve."""
+        response = self.client.get(reverse("api-radio-favorites"))
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(response.json()["errors"])
+
+    def test_toggle_favorite_requires_login(self):
+        """The same gate on the toggle: an anonymous POST never
+        touches the favorites table."""
+        response = self.client.post(
+            reverse("api-radio-favorites"),
+            data={"trackId": self.first.pk},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(FavoritedTrack.objects.exists())
+
+    def test_get_returns_own_favorites_in_added_order(self):
+        """The list is the account's own favorites in added order —
+        Beta before Alpha because it was favorited first — and every
+        payload entry carries the same track shape the radio serves
+        everywhere else (videoId, name, playlistId)."""
+        self.favorite(self.second)
+        self.favorite(self.first)
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("api-radio-favorites"))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertFalse(data["errors"])
+        tracks = data["data"]["tracks"]
+        self.assertEqual([track["name"] for track in tracks], ["Beta", "Alpha"])
+        self.assertEqual(tracks[0]["videoId"], "video-beta")
+        self.assertEqual(tracks[0]["playlistId"], self.playlist.pk)
+
+    def test_get_filters_disabled_favorites(self):
+        """A disabled track never plays, so it never leaks into the
+        favorites list even while favorited — and it comes back once
+        the admins re-enable it (the favorite survives the outage)."""
+        self.favorite(self.first)
+        self.favorite(self.disabled)
+        self.client.force_login(self.user)
+        url = reverse("api-radio-favorites")
+
+        def favorite_names():
+            return [
+                track["name"] for track in self.client.get(url).json()["data"]["tracks"]
+            ]
+
+        self.assertEqual(favorite_names(), ["Alpha"])
+        self.disabled.is_enabled = True
+        self.disabled.save()
+        self.assertEqual(favorite_names(), ["Alpha", "Zeta"])
+
+    def test_get_mixed_returns_the_same_set(self):
+        """?sort=mixed shuffles the order but keeps the set: the same
+        enabled favorites come back, compared as a sorted list."""
+        self.favorite(self.first)
+        self.favorite(self.second)
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("api-radio-favorites"), {"sort": "mixed"})
+        tracks = response.json()["data"]["tracks"]
+        self.assertEqual(sorted(track["name"] for track in tracks), ["Alpha", "Beta"])
+
+    def test_toggle_adds_then_removes(self):
+        """The star is a single toggle: one POST adds (favorited true),
+        the next removes (favorited false), and the database row
+        follows it both ways."""
+        response = self.toggle(self.first.pk)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["data"]["favorited"])
+        self.assertTrue(
+            FavoritedTrack.objects.filter(user=self.user, track=self.first).exists()
+        )
+        response = self.toggle(self.first.pk)
+        self.assertFalse(response.json()["data"]["favorited"])
+        self.assertFalse(
+            FavoritedTrack.objects.filter(user=self.user, track=self.first).exists()
+        )
+
+    def test_toggle_unknown_track_returns_404(self):
+        """A track id that does not exist answers 404 without
+        touching the favorites table."""
+        response = self.toggle(999999)
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(response.json()["errors"])
+        self.assertFalse(FavoritedTrack.objects.exists())
+
+    def test_toggle_without_track_id_returns_400(self):
+        """A payload without trackId is rejected with 400 — the
+        toggle needs to know which track to star."""
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("api-radio-favorites"),
+            data={},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["errors"])
+
+    def test_favorites_are_per_account(self):
+        """Favorites never leak across accounts: the list is scoped to
+        the requesting user, and toggling leaves everyone else's rows
+        untouched — the same track can be favorited by both."""
+        self.favorite(self.first, user=self.other)
+        self.client.force_login(self.user)
+        tracks = self.client.get(reverse("api-radio-favorites")).json()["data"][
+            "tracks"
+        ]
+        self.assertEqual(tracks, [])
+        self.toggle(self.first.pk)
+        self.assertEqual(FavoritedTrack.objects.count(), 2)
+        self.assertTrue(
+            FavoritedTrack.objects.filter(user=self.user, track=self.first).exists()
+        )
+        self.assertTrue(
+            FavoritedTrack.objects.filter(user=self.other, track=self.first).exists()
+        )
 
 
 class EssayReviewDetailTests(TestCase):

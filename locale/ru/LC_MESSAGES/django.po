@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 22:33+0300\n"
+"POT-Creation-Date: 2026-12-21 20:15+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -74,26 +74,26 @@ msgstr "Это отображаемое имя уже занято."
 msgid "The visible name has been updated."
 msgstr "Отображаемое имя обновлено."
 
-#: .\apps\community\forms.py:24
+#: .\apps\community\forms.py:29
 msgid "Minecraft username"
 msgstr "Никнейм в Minecraft"
 
-#: .\apps\community\forms.py:27
+#: .\apps\community\forms.py:32
 msgid ""
 "The exact name you will play from — this is what goes into the whitelist."
 msgstr ""
 "Точный никнейм, с которого вы будете играть — именно он попадёт в белый "
 "список."
 
-#: .\apps\community\forms.py:33
+#: .\apps\community\forms.py:38
 msgid "Essay"
 msgstr "Эссе"
 
-#: .\apps\community\forms.py:35
+#: .\apps\community\forms.py:40
 msgid "At least 300 words. Convince the wardens that you are worthy."
 msgstr "Не менее 300 слов. Убедите стражей, что вы этого достойны."
 
-#: .\apps\community\forms.py:47
+#: .\apps\community\forms.py:52
 msgid ""
 "A Minecraft username is 3-16 characters long and may contain only letters, "
 "digits and underscore."
@@ -101,7 +101,7 @@ msgstr ""
 "Никнейм в Minecraft длиной 3-16 символов может содержать только буквы, цифры "
 "и подчёркивание."
 
-#: .\apps\community\forms.py:59
+#: .\apps\community\forms.py:64
 #, python-format
 msgid ""
 "The essay must contain at least %(required)s words; yours has %(given)s. The "
@@ -110,28 +110,32 @@ msgstr ""
 "Эссе должно содержать не менее %(required)s слов; в вашем — %(given)s. "
 "Стражи ждут полную историю."
 
-#: .\apps\community\models.py:142
+#: .\apps\community\forms.py:89
+msgid "The review needs words — a verdict without feedback is silence."
+msgstr ""
+
+#: .\apps\community\models.py:180
 msgid "ID мода из которого идет предмет"
 msgstr ""
 
-#: .\apps\community\models.py:145
+#: .\apps\community\models.py:183
 msgid "Имя (код) предмета"
 msgstr "Имя (код) предмета"
 
-#: .\apps\community\models.py:148
+#: .\apps\community\models.py:186
 msgid "meta (damage) предмета"
 msgstr ""
 
-#: .\apps\community\models.py:172
+#: .\apps\community\models.py:210
 msgid "Техническое название жидкости"
 msgstr ""
 
-#: .\apps\community\views\views.py:184
+#: .\apps\community\views\views.py:190
 msgid ""
 "You are already an accepted member of the server — the gate is open for you."
 msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
 
-#: .\apps\community\views\views.py:193
+#: .\apps\community\views\views.py:199
 msgid ""
 "Your application is still under review. Wait for the verdict before "
 "submitting another essay."
@@ -139,7 +143,7 @@ msgstr ""
 "Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
 "новое эссе."
 
-#: .\apps\community\views\views.py:202
+#: .\apps\community\views\views.py:208
 msgid ""
 "Before the essay: read the community rules and accept them. The wardens "
 "expect agreement before words."
@@ -147,7 +151,7 @@ msgstr ""
 "Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
 "прежде, чем слов."
 
-#: .\apps\community\views\views.py:220
+#: .\apps\community\views\views.py:226
 msgid ""
 "Application received. The wardens will consider your essay; the verdict "
 "arrives as a change of your role."
@@ -155,39 +159,39 @@ msgstr ""
 "Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
 "вашей роли."
 
-#: .\apps\community\views\views.py:252
+#: .\apps\community\views\views.py:261 .\apps\community\views\views.py:341
 msgid "Unknown review action."
 msgstr "Неизвестное действие проверки."
 
-#: .\apps\community\views\views.py:262
+#: .\apps\community\views\views.py:271 .\apps\community\views\views.py:334
 msgid "This essay is not pending anymore — it has already been reviewed."
 msgstr "Это эссе больше не на рассмотрении — его уже проверили."
 
-#: .\apps\community\views\views.py:274
+#: .\apps\community\views\views.py:283 .\apps\community\views\views.py:355
 #, python-format
 msgid "Essay #%s accepted. The candidate joins the server."
 msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
 
-#: .\apps\community\views\views.py:279
+#: .\apps\community\views\views.py:288 .\apps\community\views\views.py:360
 #, python-format
 msgid "Essay #%s rejected. The candidate may try again."
 msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
 
-#: .\apps\community\views\views.py:399
+#: .\apps\community\views\views.py:496
 #, python-format
 msgid "Solid item added to the trading bay: %(name)s"
 msgstr "Твёрдый предмет добавлен в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:409
+#: .\apps\community\views\views.py:506
 #, python-format
 msgid "Fluid added to the trading bay: %(name)s"
 msgstr "Жидкость добавлена в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:413
+#: .\apps\community\views\views.py:510
 msgid "Unknown item type."
 msgstr "Неизвестный тип предмета."
 
-#: .\apps\community\views\views.py:453
+#: .\apps\community\views\views.py:550
 #, python-format
 msgid "Trading bay entry updated: %(name)s"
 msgstr ""
@@ -291,7 +295,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1675 .\templates\community\index.html:75
+#: .\templates\blank.html:1777 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -433,6 +437,7 @@ msgstr "Войти"
 #: .\templates\community\rules.html:23 .\templates\community\server.html:23
 #: .\templates\community\server_entrance.html:13
 #: .\templates\community\server_review.html:21
+#: .\templates\community\server_review_essay.html:21
 #: .\templates\community\trading_bay.html:11
 #: .\templates\community\trading_bay_admin.html:21
 #: .\templates\community\trading_bay_admin_edit.html:21
@@ -474,7 +479,7 @@ msgid "USER NAME"
 msgstr "ИМЯ ПОЛЬЗОВАТЕЛЯ"
 
 #: .\templates\accounts\user_page.html:66
-#: .\templates\accounts\user_page.html:146
+#: .\templates\accounts\user_page.html:153
 msgid "VISIBLE NAME"
 msgstr "ОТОБРАЖАЕМОЕ ИМЯ"
 
@@ -498,62 +503,64 @@ msgstr "ЯЗЫК"
 msgid "Pick the language of this facility."
 msgstr "Выберите язык этого объекта."
 
-#: .\templates\accounts\user_page.html:104
-#: .\templates\accounts\user_page.html:159
+#: .\templates\accounts\user_page.html:107
+#: .\templates\accounts\user_page.html:166
 msgid "Save"
 msgstr "Сохранить"
 
-#: .\templates\accounts\user_page.html:111
+#: .\templates\accounts\user_page.html:114
 msgid "WINTER DECORATIONS"
 msgstr "ЗИМНЕЕ ОФОРМЛЕНИЕ"
 
-#: .\templates\accounts\user_page.html:113
+#: .\templates\accounts\user_page.html:116
 msgid "Toggle the seasonal hangar decorations for yourself."
 msgstr "Переключить сезонное оформление ангара для себя."
 
-#: .\templates\accounts\user_page.html:118
-msgid "Toggle the winter decorations for yourself"
-msgstr "Переключить зимнее оформление для себя"
-
-#: .\templates\accounts\user_page.html:119
-msgid "Winter decorations"
-msgstr "Зимнее оформление"
-
-#: .\templates\accounts\user_page.html:120
-#: .\templates\accounts\user_page.html:137
+#: .\templates\accounts\user_page.html:123
+#: .\templates\accounts\user_page.html:127
+#: .\templates\accounts\user_page.html:144
 msgid "On"
 msgstr "Вкл"
 
-#: .\templates\accounts\user_page.html:120
-#: .\templates\accounts\user_page.html:138
+#: .\templates\accounts\user_page.html:124
+#: .\templates\accounts\user_page.html:127
+#: .\templates\accounts\user_page.html:145
 msgid "Off"
 msgstr "Выкл"
 
-#: .\templates\accounts\user_page.html:127
+#: .\templates\accounts\user_page.html:125
+msgid "Toggle the winter decorations for yourself"
+msgstr "Переключить зимнее оформление для себя"
+
+#: .\templates\accounts\user_page.html:126
+msgid "Winter decorations"
+msgstr "Зимнее оформление"
+
+#: .\templates\accounts\user_page.html:134
 msgid "HANGAR RADIO"
 msgstr "РАДИО В АНГАРЕ"
 
-#: .\templates\accounts\user_page.html:129
+#: .\templates\accounts\user_page.html:136
 msgid "Toggle the audio player in the hangar header."
 msgstr "Переключить аудиоплеер в шапке ангара для себя."
 
-#: .\templates\accounts\user_page.html:133
+#: .\templates\accounts\user_page.html:140
 msgid "Radio"
 msgstr "Радио"
 
-#: .\templates\accounts\user_page.html:148
+#: .\templates\accounts\user_page.html:155
 msgid "The name other hangar residents see instead of your login name."
 msgstr "Имя, которое другие жители ангара видят вместо вашего логина."
 
-#: .\templates\accounts\user_page.html:149
+#: .\templates\accounts\user_page.html:156
 msgid "How often you may change it depends on your rank."
 msgstr "Как часто вы можете его менять, зависит от вашего ранга."
 
-#: .\templates\accounts\user_page.html:158
+#: .\templates\accounts\user_page.html:165
 msgid "New visible name"
 msgstr "Новое отображаемое имя"
 
-#: .\templates\accounts\user_page.html:163
+#: .\templates\accounts\user_page.html:170
 #, python-format
 msgid ""
 "Your rank allows changing the visible name every "
@@ -566,148 +573,152 @@ msgstr ""
 "день%(display_name_change.cooldown_days|pluralize)s. Следующее изменение "
 "возможно %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
 
-#: .\templates\blank.html:1558
+#: .\templates\blank.html:1635
 msgid "facility"
 msgstr "объект"
 
-#: .\templates\blank.html:1560
+#: .\templates\blank.html:1637
 msgid "home"
 msgstr "главная"
 
-#: .\templates\blank.html:1562
+#: .\templates\blank.html:1639
 msgid "my profile"
 msgstr "мой профиль"
 
-#: .\templates\blank.html:1564
+#: .\templates\blank.html:1641
 msgid "rules"
 msgstr "правила"
 
-#: .\templates\blank.html:1568
+#: .\templates\blank.html:1645
 msgid "community"
 msgstr "сообщество"
 
-#: .\templates\blank.html:1570
+#: .\templates\blank.html:1647
 msgid "members"
 msgstr "участники"
 
-#: .\templates\blank.html:1574
+#: .\templates\blank.html:1651
 msgid "gtnh"
 msgstr "gtnh"
 
-#: .\templates\blank.html:1576
+#: .\templates\blank.html:1653
 msgid "server"
 msgstr "сервер"
 
-#: .\templates\blank.html:1579
+#: .\templates\blank.html:1656
 msgid "review"
 msgstr "проверка"
 
-#: .\templates\blank.html:1585 .\templates\community\projects_about.html:53
+#: .\templates\blank.html:1662 .\templates\community\projects_about.html:53
 msgid "projects"
 msgstr "проекты"
 
-#: .\templates\blank.html:1587
+#: .\templates\blank.html:1664
 msgid "About projects"
 msgstr "О проектах"
 
-#: .\templates\blank.html:1588
+#: .\templates\blank.html:1665
 msgid "Hangar-13"
 msgstr ""
 
-#: .\templates\blank.html:1589
+#: .\templates\blank.html:1666
 msgid "Pessimistic Things"
 msgstr ""
 
-#: .\templates\blank.html:1590
+#: .\templates\blank.html:1667
 msgid "ImEx"
 msgstr ""
 
-#: .\templates\blank.html:1591
+#: .\templates\blank.html:1668
 msgid "trading bay"
 msgstr "торговый отсек"
 
-#: .\templates\blank.html:1595
+#: .\templates\blank.html:1672
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1597
+#: .\templates\blank.html:1674
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1598
+#: .\templates\blank.html:1675
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1611
+#: .\templates\blank.html:1688
 msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
-#: .\templates\blank.html:1612
+#: .\templates\blank.html:1689
 msgid "No tracks"
 msgstr "Нет треков"
 
-#: .\templates\blank.html:1624 .\templates\blank.html:1626
-#: .\templates\blank.html:1627
+#: .\templates\blank.html:1691
+msgid "Favorites"
+msgstr "Избранное"
+
+#: .\templates\blank.html:1692
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+#: .\templates\blank.html:1693
+msgid "Remove from favorites"
+msgstr "Убрать из избранного"
+
+#: .\templates\blank.html:1705 .\templates\blank.html:1707
+#: .\templates\blank.html:1708
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1625
+#: .\templates\blank.html:1706
 msgid "Stop"
 msgstr "Стоп"
 
-#: .\templates\blank.html:1629 .\templates\blank.html:1630
+#: .\templates\blank.html:1710 .\templates\blank.html:1711
 msgid "Next"
 msgstr "Далее"
 
-#: .\templates\blank.html:1633 .\templates\blank.html:1634
+#: .\templates\blank.html:1714 .\templates\blank.html:1715
 msgid "Volume"
 msgstr "Громкость"
 
-#: .\templates\blank.html:1636 .\templates\blank.html:1638
+#: .\templates\blank.html:1717 .\templates\blank.html:1719
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: .\templates\blank.html:1637
+#: .\templates\blank.html:1718
 msgid "Expand"
 msgstr "Развернуть"
 
-#: .\templates\blank.html:1643 .\templates\blank.html:1644
+#: .\templates\blank.html:1724 .\templates\blank.html:1725
 msgid "Track position"
 msgstr "Позиция трека"
 
-#: .\templates\blank.html:1655
+#: .\templates\blank.html:1736 .\templates\blank.html:1757
 msgid "Playlist"
 msgstr "Плейлист"
 
-#: .\templates\blank.html:1658
+#: .\templates\blank.html:1739
 msgid "All tracks"
 msgstr "Все треки"
 
-#: .\templates\blank.html:1659
+#: .\templates\blank.html:1740
 msgid "[no playlist]"
 msgstr "[без плейлиста]"
 
-#: .\templates\blank.html:1675 .\templates\community\index.html:76
+#: .\templates\blank.html:1777 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1684
+#: .\templates\blank.html:1786
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1691
+#: .\templates\blank.html:1793
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:2398
-msgid "pending essays await the warden's verdict"
-msgstr "эссе ожидают вердикта стражи"
-
-#: .\templates\blank.html:2400
-msgid "go to review"
-msgstr "перейти к проверке"
-
-#: .\templates\blank.html:2413
+#: .\templates\blank.html:2850
 msgid ""
 "This site uses cookies to keep you signed in and remember your settings. We "
 "don't use cookies for ads or tracking."
@@ -715,9 +726,17 @@ msgstr ""
 "Этот сайт использует cookie, чтобы удерживать вас в системе и запоминать "
 "ваши настройки. Для рекламы или отслеживания мы cookie не используем."
 
-#: .\templates\blank.html:2416
+#: .\templates\blank.html:2853
 msgid "Accept all cookies"
 msgstr "Принять все cookie"
+
+#: .\templates\blank.html:2876
+msgid "pending essays await the warden's verdict"
+msgstr "эссе ожидают вердикта стражи"
+
+#: .\templates\blank.html:2878
+msgid "go to review"
+msgstr "перейти к проверке"
 
 #: .\templates\community\index.html:14
 msgid ""
@@ -1301,7 +1320,9 @@ msgid "// YOUR APPLICATION"
 msgstr "// ВАША ЗАЯВКА"
 
 #: .\templates\community\server.html:89 .\templates\community\server.html:138
-#: .\templates\community\server_review.html:98
+#: .\templates\community\server_review.html:93
+#: .\templates\community\server_review_essay.html:41
+#: .\templates\community\server_review_essay.html:123
 msgid "ACCEPTED"
 msgstr "ПРИНЯТО"
 
@@ -1366,7 +1387,29 @@ msgstr "Шлюз ждёт. Напишите своё эссе и сделайт�
 msgid "YOUR ESSAY ARCHIVE"
 msgstr "АРХИВ ВАШИХ ЭССЕ"
 
-#: .\templates\community\server.html:160
+#: .\templates\community\server.html:154
+#: .\templates\community\server_review.html:112
+#: .\templates\community\server_review_essay.html:130
+#, fuzzy
+#| msgid "GATE: WARDEN REVIEW"
+msgid "WARDEN'S REVIEW"
+msgstr "ШЛЮЗ: ПРОВЕРКА СТРАЖЕЙ"
+
+#: .\templates\community\server.html:158
+#: .\templates\community\server_review.html:116
+#: .\templates\community\server_review_essay.html:131
+msgid "Mark"
+msgstr ""
+
+#: .\templates\community\server.html:164
+#: .\templates\community\server_review.html:122
+#: .\templates\community\server_review_essay.html:134
+#, fuzzy
+#| msgid "review"
+msgid "Reviewed"
+msgstr "проверка"
+
+#: .\templates\community\server.html:179
 msgid "Worthiness is not granted — it is proven."
 msgstr "Достоинство не даруют — его доказывают."
 
@@ -1408,6 +1451,7 @@ msgstr ""
 "настойчивых."
 
 #: .\templates\community\server_review.html:23
+#: .\templates\community\server_review_essay.html:23
 msgid "GATE: WARDEN REVIEW"
 msgstr "ШЛЮЗ: ПРОВЕРКА СТРАЖЕЙ"
 
@@ -1416,9 +1460,14 @@ msgid "ESSAY REVIEW"
 msgstr "ПРОВЕРКА ЭССЕ"
 
 #: .\templates\community\server_review.html:30
+#, fuzzy
+#| msgid ""
+#| "Pending applications awaiting the warden's verdict. Accepting admits the "
+#| "candidate to the server; rejecting sends them back to the gate."
 msgid ""
-"Pending applications awaiting the warden's verdict. Accepting admits the "
-"candidate to the server; rejecting sends them back to the gate."
+"Pending applications awaiting the warden's verdict. Open an essay to leave a "
+"review and judge it — accepting admits the candidate to the server; "
+"rejecting sends them back to the gate."
 msgstr ""
 "Заявки в ожидании вердикта стражи. Принятие допускает кандидата к серверу; "
 "отклонение возвращает его к шлюзу."
@@ -1427,27 +1476,25 @@ msgstr ""
 msgid "Read the essay"
 msgstr "Прочитать эссе"
 
-#: .\templates\community\server_review.html:60
-msgid "ACCEPT"
-msgstr "ПРИНЯТЬ"
+#: .\templates\community\server_review.html:59
+#, fuzzy
+#| msgid "NO PENDING ESSAYS"
+msgid "OPEN ESSAY"
+msgstr "НЕТ ЭССЕ НА РАССМОТРЕНИИ"
 
-#: .\templates\community\server_review.html:63
-msgid "REJECT"
-msgstr "ОТКЛОНИТЬ"
-
-#: .\templates\community\server_review.html:75
+#: .\templates\community\server_review.html:70
 msgid "NO PENDING ESSAYS"
 msgstr "НЕТ ЭССЕ НА РАССМОТРЕНИИ"
 
-#: .\templates\community\server_review.html:77
+#: .\templates\community\server_review.html:72
 msgid "The queue is empty. Every essay has been judged — for now."
 msgstr "Очередь пуста. Каждое эссе рассмотрено — пока что."
 
-#: .\templates\community\server_review.html:87
+#: .\templates\community\server_review.html:82
 msgid "// REVIEW ARCHIVE"
 msgstr "// АРХИВ ПРОВЕРОК"
 
-#: .\templates\community\server_review.html:89
+#: .\templates\community\server_review.html:84
 msgid ""
 "Essays already judged, newest first — what a candidate wrote and what "
 "verdict it received."
@@ -1455,9 +1502,55 @@ msgstr ""
 "Эссе, которые уже рассмотрены, сначала новые — что написал кандидат и какой "
 "вердикт получил."
 
-#: .\templates\community\server_review.html:100
+#: .\templates\community\server_review.html:95
+#: .\templates\community\server_review_essay.html:43
+#: .\templates\community\server_review_essay.html:125
 msgid "REJECTED"
 msgstr "ОТКЛОНЕНО"
+
+#: .\templates\community\server_review_essay.html:25
+#: .\templates\community\server_review_essay.html:36
+msgid "ESSAY"
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:29
+#: .\templates\community\trading_bay_admin_edit.html:81
+msgid "BACK TO CONSOLE"
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:39
+msgid "PENDING"
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:55
+msgid "Submitted"
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:69
+msgid "WARDEN'S COMMENT"
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:74
+msgid ""
+"Tell the candidate what the wardens saw — what convinced you and what still "
+"weakens the essay."
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:80
+msgid "MARK"
+msgstr ""
+
+#: .\templates\community\server_review_essay.html:113
+msgid "ACCEPT"
+msgstr "ПРИНЯТЬ"
+
+#: .\templates\community\server_review_essay.html:116
+msgid "REJECT"
+msgstr "ОТКЛОНИТЬ"
+
+#: .\templates\community\server_review_essay.html:139
+msgid "No review was left for this essay."
+msgstr ""
 
 #: .\templates\community\trading_bay.html:13
 msgid "GATE: TRADING BAY"
@@ -1713,10 +1806,6 @@ msgstr "ЖИДКОСТИ"
 #| msgid "THE CHANNEL"
 msgid "SAVE CHANGES"
 msgstr "КАНАЛ"
-
-#: .\templates\community\trading_bay_admin_edit.html:81
-msgid "BACK TO CONSOLE"
-msgstr ""
 
 #~ msgid ""
 #~ "Everything the trading API serves, straight from the database. Search and "

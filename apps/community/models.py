@@ -280,3 +280,41 @@ class RadioTrack(models.Model):
         if self.playlist:
             return f"Трек '{self.name}' из плейлиста '{self.playlist}'"
         return f"Трек '{self.name}'"
+
+
+class FavoritedTrack(models.Model):
+    """
+    Трек, добавленный пользователем в избранное радио. Одна запись на
+    пару пользователь-трек: звезда в плеере добавляет трек в избранное
+    и снимает его оттуда же повторным нажатием.
+    """
+
+    track = models.ForeignKey(
+        RadioTrack,
+        on_delete=models.CASCADE,
+        verbose_name="Трек",
+        related_name="favorited_by",
+    )
+    user = models.ForeignKey(
+        "accounts.CustomUser",
+        on_delete=models.CASCADE,
+        verbose_name="Пользователь",
+        related_name="favorited_tracks",
+    )
+    added_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Дата добавления",
+    )
+
+    class Meta:
+        verbose_name = "Избранный трек"
+        verbose_name_plural = "Избранные треки"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "track"),
+                name="unique_favorited_track_per_user",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Избранное: '{self.track.name}' от {self.user}"
