@@ -32,6 +32,7 @@ from apps.community.models import (
     TradingBaySolidItem,
 )
 from apps.community.views.views import RULES_AGREEMENT_SESSION_KEY
+from services.community.playlist_matching import find_matching_playlists
 
 User = get_user_model()
 
@@ -2327,7 +2328,9 @@ class MusicBoardViewTests(TestCase):
         self.client.force_login(self.voter)
         response = self.client.get(reverse("community:music_votes"))
         track_row = [
-            row for row in response.context["tracks"] if row["id"] == self.track.pk
+            row
+            for row in response.context["pending_tracks"]
+            if row["id"] == self.track.pk
         ][0]
         self.assertEqual(track_row["user_rate"], 4)
         self.assertFalse(track_row["is_owner"])
@@ -2350,6 +2353,85 @@ class MusicBoardViewTests(TestCase):
             user=self.owner, name="Newer", url="new00000001", playlist="p"
         )
         response = self.client.get(reverse("community:music_votes"))
+        content = response.content.decode()
+        self.assertLess(content.index("Newer"), content.index("Older"))
+
+    def test_board_sort_control_marks_the_active_order(self):
+        """The board carries the SORT switch with its three orders, and
+        the active one arrives preselected so the page never lies about
+        what it is showing."""
+        response = self.client.get(
+            reverse("community:music_votes") + "?sort=rating_asc"
+        )
+        content = response.content.decode()
+        self.assertIn('name="sort"', content)
+        self.assertIn('<option value="rating_asc" selected', content)
+
+    def test_board_best_rated_sort_orders_by_average_descending(self):
+        """SORT=rating_desc puts the higher aggregate on top: marks of
+        5 and 4 (average 4.5) must precede 1 and 2 (average 1.5)."""
+        hot = ProposedTrack.objects.create(
+            user=self.owner, name="Hot", url="hot000000001", playlist="p"
+        )
+        cold = ProposedTrack.objects.create(
+            user=self.owner, name="Cold", url="cold00000001", playlist="p"
+        )
+        # One row per (user, track), so the second mark on each track
+        # comes from the owner (proposers may rate other people's tracks).
+        self.vote(5, track=hot)
+        self.vote(4, user=self.owner, track=hot)
+        self.vote(1, track=cold)
+        self.vote(2, user=self.owner, track=cold)
+        response = self.client.get(
+            reverse("community:music_votes") + "?sort=rating_desc"
+        )
+        content = response.content.decode()
+        self.assertLess(content.index("Hot"), content.index("Cold"))
+
+    def test_board_lowest_rated_sort_orders_by_average_ascending(self):
+        """SORT=rating_asc mirrors it: the lower aggregate leads."""
+        hot = ProposedTrack.objects.create(
+            user=self.owner, name="Hot", url="hot000000002", playlist="p"
+        )
+        cold = ProposedTrack.objects.create(
+            user=self.owner, name="Cold", url="cold00000002", playlist="p"
+        )
+        self.vote(5, track=hot)
+        self.vote(4, user=self.owner, track=hot)
+        self.vote(1, track=cold)
+        self.vote(2, user=self.owner, track=cold)
+        response = self.client.get(
+            reverse("community:music_votes") + "?sort=rating_asc"
+        )
+        content = response.content.decode()
+        self.assertLess(content.index("Cold"), content.index("Hot"))
+
+    def test_board_rating_sorts_keep_unrated_tracks_at_the_bottom(self):
+        """A proposal with no marks has no aggregate to rank by, so it
+        stays below the rated ones in both rating directions instead of
+        posing as the best or the worst on the board."""
+        zephyr = ProposedTrack.objects.create(
+            user=self.owner, name="Zephyr", url="zephyr00001", playlist="p"
+        )
+        self.vote(3, track=zephyr)
+        for sort_key in ("rating_desc", "rating_asc"):
+            with self.subTest(sort_key=sort_key):
+                response = self.client.get(
+                    reverse("community:music_votes") + "?sort=" + sort_key
+                )
+                content = response.content.decode()
+                self.assertLess(content.index("Zephyr"), content.index("Starship"))
+
+    def test_board_unknown_sort_falls_back_to_newest_first(self):
+        """An unknown sort value is ignored: the board keeps its
+        newest-first default rather than erroring or emptying."""
+        ProposedTrack.objects.create(
+            user=self.owner, name="Older", url="old00000003", playlist="p"
+        )
+        ProposedTrack.objects.create(
+            user=self.owner, name="Newer", url="new00000003", playlist="p"
+        )
+        response = self.client.get(reverse("community:music_votes") + "?sort=bogus")
         content = response.content.decode()
         self.assertLess(content.index("Newer"), content.index("Older"))
 
@@ -2507,3 +2589,311 @@ class MusicVoteApiTests(TestCase):
         data = response.json()["data"]
         self.assertEqual(data["average"], 3.7)
         self.assertEqual(data["votes"], 3)
+
+
+class ProposedTrackReviewTests(TestCase):
+    """The admin review surface for proposed tracks: the detail page
+    (community:music_track_review) gated on the same hangar-admin tier
+    as the essay console, the read-only playlist matcher that ranks
+    existing playlists against the proposal's free-form tag, and the
+    two verdicts — approve creates a real RadioTrack (to an existing,
+    a newly named or no playlist) and flips the proposal to approved,
+    reject flips it to rejected. Nothing is ever deleted: decided
+    proposals stay as history, render read-only, leave the board's
+    voting section for the history one and stop collecting votes."""
+
+    def setUp(self):
+        """Three sides: a proposer with one pending proposal tagged
+        "chill", a hangar admin (group carrying GroupMetadata priority
+        9000, the SERVER_REVIEW_PRIORITY tier) and a plain member the
+        gate must refuse."""
+        self.proposer = User.objects.create_user(
+            username="proposer", password="test-pass-123", email="proposer@example.com"
+        )
+        self.track = ProposedTrack.objects.create(
+            user=self.proposer, name="Starship", url="dQw4w9WgXcQ", playlist="chill"
+        )
+        self.admin = User.objects.create_user(
+            username="admin", password="test-pass-123", email="admin@example.com"
+        )
+        admin_group = Group.objects.create(name="Admin")
+        GroupMetadata.objects.create(group=admin_group, priority=9000, is_special=True)
+        self.admin.groups.add(admin_group)
+        self.member = User.objects.create_user(
+            username="member", password="test-pass-123", email="member@example.com"
+        )
+
+    def review_url(self):
+        """The review page URL of the setUp proposal."""
+        return reverse("community:music_track_review", args=[self.track.pk])
+
+    def approve(self, **overrides):
+        """POST the approve action as the admin and return the
+        response; every form field can be overridden."""
+        data = {
+            "action": "approve",
+            "name": "Starship",
+            "url": "dQw4w9WgXcQ",
+            "playlist": "",
+            "new_playlist_name": "",
+        }
+        data.update(overrides)
+        return self.client.post(self.review_url(), data)
+
+    def test_new_proposals_default_to_pending(self):
+        """A freshly created proposal carries the pending status —
+        the default the whole review flow starts from."""
+        self.assertEqual(self.track.status, ProposedTrack.Status.PENDING)
+
+    def test_review_requires_login(self):
+        """Anonymous visitors are bounced to the login page — the
+        review is @login_required before the admin gate."""
+        response = self.client.get(self.review_url())
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("login")))
+
+    def test_review_refuses_non_admin_members(self):
+        """A logged-in member without the priority-9000 group gets
+        403 — the review console is hangar admin only."""
+        self.client.force_login(self.member)
+        response = self.client.get(self.review_url())
+        self.assertEqual(response.status_code, 403)
+
+    def test_review_renders_for_admin(self):
+        """The admin sees the proposal detail: its name, the status
+        chip, the matcher panel and the approve form with its action
+        buttons."""
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Starship")
+        self.assertContains(response, "PENDING")
+        self.assertContains(response, "PLAYLIST MATCH")
+        self.assertContains(response, 'name="action"')
+
+    def test_unknown_proposal_is_404(self):
+        """A review URL pointing at a proposal that does not exist
+        answers 404 — no guesswork, no half page."""
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse("community:music_track_review", args=[999999])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_matcher_ranks_exact_and_contains_and_drops_noise(self):
+        """The matcher ranks a playlist named exactly like the tag
+        first, then one whose name contains it, and drops anything
+        below the similarity floor."""
+        exact = RadioPlaylist.objects.create(name="Chill")
+        contains = RadioPlaylist.objects.create(name="Chill Beats")
+        noise = RadioPlaylist.objects.create(name="Hard Rock")
+        matches = find_matching_playlists("chill", [noise, contains, exact])
+        self.assertEqual([p for p, _score, _kind in matches], [exact, contains])
+        self.assertEqual([kind for _p, _score, kind in matches], ["exact", "contains"])
+
+    def test_matcher_finds_similar_names(self):
+        """A near-miss tag (a typo-level difference) still surfaces
+        as a "similar" candidate rather than vanishing."""
+        playlist = RadioPlaylist.objects.create(name="Hangar Ambience")
+        matches = find_matching_playlists("hangar ambient", [playlist])
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0][2], "similar")
+
+    def test_matcher_returns_nothing_for_a_blank_tag(self):
+        """An empty (or whitespace-only) playlist tag has nothing to
+        match against — the matcher answers with an empty list."""
+        RadioPlaylist.objects.create(name="Chill")
+        self.assertEqual(find_matching_playlists("", RadioPlaylist.objects.all()), [])
+        self.assertEqual(
+            find_matching_playlists("   ", RadioPlaylist.objects.all()), []
+        )
+
+    def test_review_page_shows_matches_without_touching_the_database(self):
+        """The suggestions render on the page, and merely looking at
+        it creates no playlist, no RadioTrack and flips no status —
+        every database change stays an explicit admin action."""
+        RadioPlaylist.objects.create(name="Chill")
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url())
+        self.assertContains(response, "Chill")
+        self.assertContains(response, "exact match")
+        self.assertEqual(RadioPlaylist.objects.count(), 1)
+        self.assertEqual(RadioTrack.objects.count(), 0)
+        self.assertEqual(self.track.status, ProposedTrack.Status.PENDING)
+
+    def test_approve_form_starts_filled_from_the_proposal(self):
+        """The approve form opens pre-filled with the proposal's own
+        name, video id and playlist tag — the admin edits, does not
+        retype."""
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url())
+        self.assertContains(response, 'value="Starship"')
+        self.assertContains(response, 'value="dQw4w9WgXcQ"')
+        self.assertContains(response, 'value="chill"')
+
+    def test_approve_links_the_track_to_a_chosen_playlist(self):
+        """Approving with an existing playlist from the dropdown
+        creates the RadioTrack linked to it and flips the proposal to
+        approved — the proposal row itself is kept, never deleted."""
+        playlist = RadioPlaylist.objects.create(name="Chill")
+        self.client.force_login(self.admin)
+        response = self.approve(playlist=str(playlist.pk))
+        self.assertRedirects(
+            response,
+            reverse("community:music_votes"),
+            fetch_redirect_response=False,
+        )
+        radio_track = RadioTrack.objects.get()
+        self.assertEqual(radio_track.name, "Starship")
+        self.assertEqual(radio_track.url, "dQw4w9WgXcQ")
+        self.assertEqual(radio_track.playlist, playlist)
+        self.track.refresh_from_db()
+        self.assertEqual(self.track.status, ProposedTrack.Status.APPROVED)
+        self.assertTrue(ProposedTrack.objects.filter(pk=self.track.pk).exists())
+
+    def test_approve_with_a_new_playlist_name_creates_it(self):
+        """Filling in a new playlist name wins over the dropdown: the
+        playlist is created from it and the track lands inside."""
+        self.client.force_login(self.admin)
+        self.approve(new_playlist_name="Deep Space")
+        playlist = RadioPlaylist.objects.get()
+        self.assertEqual(playlist.name, "Deep Space")
+        self.assertEqual(RadioTrack.objects.get().playlist, playlist)
+        self.track.refresh_from_db()
+        self.assertEqual(self.track.status, ProposedTrack.Status.APPROVED)
+
+    def test_approve_with_an_existing_name_reuses_the_playlist(self):
+        """A new name matching an existing playlist (case
+        insensitive) reuses it instead of creating a duplicate."""
+        existing = RadioPlaylist.objects.create(name="Deep Space")
+        self.client.force_login(self.admin)
+        self.approve(new_playlist_name="deep space")
+        self.assertEqual(RadioPlaylist.objects.count(), 1)
+        self.assertEqual(RadioTrack.objects.get().playlist, existing)
+
+    def test_approve_without_a_playlist_leaves_the_track_alone(self):
+        """With the dropdown empty and no new name, the track is
+        created unlinked — playing on its own, in no playlist."""
+        self.client.force_login(self.admin)
+        self.approve()
+        self.assertIsNone(RadioTrack.objects.get().playlist)
+        self.assertEqual(RadioPlaylist.objects.count(), 0)
+        self.track.refresh_from_db()
+        self.assertEqual(self.track.status, ProposedTrack.Status.APPROVED)
+
+    def test_approve_rejects_a_video_already_on_the_airwaves(self):
+        """A video that is already a real RadioTrack cannot be
+        approved again: the form comes back with the error, nothing
+        new is created and the proposal stays pending."""
+        RadioTrack.objects.create(name="Other", url="dQw4w9WgXcQ")
+        self.client.force_login(self.admin)
+        response = self.approve()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "already on the airwaves")
+        self.assertEqual(RadioTrack.objects.count(), 1)
+        self.track.refresh_from_db()
+        self.assertEqual(self.track.status, ProposedTrack.Status.PENDING)
+
+    def test_reject_flips_the_status_without_touching_the_radio(self):
+        """Rejecting marks the proposal rejected, creates no
+        RadioTrack and returns the admin to the board — the proposal
+        stays in the database as history."""
+        self.client.force_login(self.admin)
+        response = self.client.post(self.review_url(), {"action": "reject"})
+        self.assertRedirects(
+            response,
+            reverse("community:music_votes"),
+            fetch_redirect_response=False,
+        )
+        self.track.refresh_from_db()
+        self.assertEqual(self.track.status, ProposedTrack.Status.REJECTED)
+        self.assertEqual(RadioTrack.objects.count(), 0)
+        self.assertTrue(ProposedTrack.objects.filter(pk=self.track.pk).exists())
+
+    def test_unknown_action_is_refused(self):
+        """An action that is neither approve nor reject changes
+        nothing — the admin is bounced back to the review page with
+        the proposal still pending."""
+        self.client.force_login(self.admin)
+        response = self.client.post(self.review_url(), {"action": "teleport"})
+        self.assertRedirects(response, self.review_url())
+        self.assertEqual(self.track.status, ProposedTrack.Status.PENDING)
+        self.assertEqual(RadioTrack.objects.count(), 0)
+
+    def test_decided_proposal_renders_read_only(self):
+        """An approved proposal shows its verdict instead of the
+        approve form — the page is history, not a second chance."""
+        self.track.status = ProposedTrack.Status.APPROVED
+        self.track.save()
+        self.client.force_login(self.admin)
+        response = self.client.get(self.review_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "APPROVED")
+        self.assertNotContains(response, 'name="action"')
+
+    def test_posting_to_a_decided_proposal_changes_nothing(self):
+        """A second verdict on an already-decided proposal is
+        refused: the admin is redirected back, the status stands and
+        no track is created."""
+        self.track.status = ProposedTrack.Status.REJECTED
+        self.track.save()
+        self.client.force_login(self.admin)
+        response = self.approve()
+        self.assertRedirects(response, self.review_url())
+        self.assertEqual(self.track.status, ProposedTrack.Status.REJECTED)
+        self.assertEqual(RadioTrack.objects.count(), 0)
+
+    def test_board_lists_pending_above_the_closed_history(self):
+        """The board splits in two: the still-pending proposal stays
+        in the voting section on top, the decided ones render below
+        under HISTORY carrying their status badges."""
+        ProposedTrack.objects.create(
+            user=self.proposer,
+            name="Approved Tune",
+            url="appr00000001",
+            playlist="chill",
+            status=ProposedTrack.Status.APPROVED,
+        )
+        ProposedTrack.objects.create(
+            user=self.proposer,
+            name="Rejected Tune",
+            url="rej00000002",
+            playlist="chill",
+            status=ProposedTrack.Status.REJECTED,
+        )
+        response = self.client.get(reverse("community:music_votes"))
+        content = response.content.decode()
+        self.assertLess(content.index("Starship"), content.index("Approved Tune"))
+        self.assertContains(response, "HISTORY")
+        self.assertIn("mv-status--approved", content)
+        self.assertIn("mv-status--rejected", content)
+        self.assertEqual(len(response.context["pending_tracks"]), 1)
+        self.assertEqual(len(response.context["closed_tracks"]), 2)
+
+    def test_board_shows_the_review_link_only_for_admins(self):
+        """The REVIEW link into the review page is rendered for the
+        hangar admin only — members and anonymous visitors never see
+        it."""
+        review_url = reverse("community:music_track_review", args=[self.track.pk])
+        self.client.force_login(self.member)
+        member_board = self.client.get(reverse("community:music_votes"))
+        self.assertNotContains(member_board, review_url)
+        self.client.force_login(self.admin)
+        admin_board = self.client.get(reverse("community:music_votes"))
+        self.assertContains(admin_board, review_url)
+
+    def test_vote_endpoint_refuses_a_decided_proposal(self):
+        """Once a proposal is decided it stops collecting marks: a
+        vote on an approved or rejected proposal is a 400 and writes
+        no rate row."""
+        self.track.status = ProposedTrack.Status.APPROVED
+        self.track.save()
+        self.client.force_login(self.member)
+        response = self.client.post(
+            reverse("api-music-vote"),
+            data={"trackId": self.track.pk, "rate": 4},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["errors"])
+        self.assertEqual(ProposedTrackRate.objects.count(), 0)

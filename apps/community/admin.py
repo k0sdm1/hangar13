@@ -10,6 +10,7 @@ from apps.community.models import (
     TradingBayFluidItem,
     RadioPlaylist,
     RadioTrack,
+    EssayReview,
 )
 
 
@@ -79,6 +80,11 @@ class RadioTrackAdmin(admin.ModelAdmin):
     pass
 
 
+@admin.register(EssayReview)
+class EssayReviewAdmin(admin.ModelAdmin):
+    pass
+
+
 @admin.register(FavoritedTrack)
 class FavoritedTrackAdmin(admin.ModelAdmin):
     list_display = ("track", "user", "added_at")
@@ -90,7 +96,8 @@ class FavoritedTrackAdmin(admin.ModelAdmin):
 
 @admin.register(ProposedTrack)
 class ProposedTrackAdmin(admin.ModelAdmin):
-    list_display = ("name", "user", "playlist", "url")
+    list_display = ("name", "user", "playlist", "url", "status")
+    list_filter = ("status",)
     search_fields = ("name", "user__username", "playlist")
     list_select_related = ("user",)
 

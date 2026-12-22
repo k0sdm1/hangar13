@@ -9,6 +9,8 @@ from apps.community.models import (
     Essay,
     EssayReview,
     ProposedTrack,
+    RadioPlaylist,
+    RadioTrack,
     TradingBayFluidItem,
     TradingBaySolidItem,
 )
@@ -22,6 +24,34 @@ MINECRAFT_USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,16}$")
 YOUTUBE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 MIN_ESSAY_WORDS = 300
+
+
+def extract_youtube_video_id(value):
+    """Accept a bare 11-symbol video id or a full YouTube link and
+    return the id; raise ValidationError for anything else. Shared by
+    the proposal form and the admin's approve form so both store the
+    same thing from the same kind of input."""
+    value = value.strip()
+    # Полные ссылки принимаются для удобства; из youtu.be и
+    # youtube.com/watch?v=… вычленяется id видео.
+    if "://" in value:
+        parsed = urlsplit(value)
+        host = parsed.netloc.lower()
+        if host.startswith("www."):
+            host = host[4:]
+        if host == "youtu.be":
+            value = parsed.path.lstrip("/").split("/")[0]
+        elif host.endswith("youtube.com") or host.endswith("youtube-nocookie.com"):
+            value = parse_qs(parsed.query).get("v", [""])[0]
+    if not YOUTUBE_VIDEO_ID_RE.fullmatch(value):
+        raise ValidationError(
+            _(
+                "This does not look like a YouTube video: paste a link "
+                "like https://www.youtube.com/watch?v=… or the 11-symbol "
+                "video id."
+            )
+        )
+    return value
 
 
 class EssayForm(forms.ModelForm):
@@ -148,26 +178,85 @@ class ProposedTrackForm(forms.ModelForm):
         }
 
     def clean_url(self):
-        value = self.cleaned_data["url"].strip()
-        # Полные ссылки принимаются для удобства; из youtu.be и
-        # youtube.com/watch?v=… вычленяется id видео.
-        if "://" in value:
-            parsed = urlsplit(value)
-            host = parsed.netloc.lower()
-            if host.startswith("www."):
-                host = host[4:]
-            if host == "youtu.be":
-                value = parsed.path.lstrip("/").split("/")[0]
-            elif host.endswith("youtube.com") or host.endswith("youtube-nocookie.com"):
-                value = parse_qs(parsed.query).get("v", [""])[0]
-        if not YOUTUBE_VIDEO_ID_RE.fullmatch(value):
-            raise ValidationError(
-                _(
-                    "This does not look like a YouTube video: paste a link "
-                    "like https://www.youtube.com/watch?v=… or the 11-symbol "
-                    "video id."
-                )
-            )
+        value = extract_youtube_video_id(self.cleaned_data["url"])
         if ProposedTrack.objects.filter(url=value).exists():
             raise ValidationError(_("This video is already on the airwaves."))
         return value
+
+
+class RadioTrackProposalForm(forms.ModelForm):
+    """Форма одобрения предложения на детальной странице проверки:
+    из ProposalTrack создаётся настоящий RadioTrack ангара. Название
+    и видео подставляются из предложения (админ может их поправить),
+    а плейлист — на выбор: существующий из списка (совпавшие по
+    поиску — первыми), новый (имя из предложения, можно изменить) или
+    вовсе без плейлиста. Имя нового плейлиста приоритетнее списка:
+    если оно заполнено, трек ложится именно в него — существующий
+    плейлист с таким же именем переиспользуется, иначе создаётся
+    новый. Сам поиск совпадений ничего не создаёт — решение всегда
+    за админом."""
+
+    playlist = forms.ChoiceField(
+        required=False,
+        label=_("Playlist"),
+        help_text=_(
+            "Pick an existing playlist for the track — matching ones "
+            "are at the top. Leave it empty to play the track on its own."
+        ),
+    )
+    new_playlist_name = forms.CharField(
+        required=False,
+        label=_("New playlist name"),
+        help_text=_(
+            "Fill this in to put the track into a playlist created from "
+            "this name — an existing playlist with the same name is "
+            "reused instead. This wins over the dropdown."
+        ),
+    )
+
+    class Meta:
+        model = RadioTrack
+        fields = ["name", "url"]
+        labels = {
+            "name": _("Track name"),
+            "url": _("YouTube link or video id"),
+        }
+
+    def __init__(self, *args, proposal=None, matches=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        if proposal is not None:
+            self.fields["name"].initial = proposal.name
+            self.fields["url"].initial = proposal.url
+            self.fields["new_playlist_name"].initial = proposal.playlist
+
+        # "[no playlist]" first, then the matcher's candidates in match
+        # order, then every remaining playlist alphabetically.
+        matched = [playlist for playlist, _score, _kind in matches]
+        matched_ids = {playlist.pk for playlist in matched}
+        choices = [("", _("[no playlist]"))]
+        choices += [(str(playlist.pk), playlist.name) for playlist in matched]
+        choices += [
+            (str(playlist.pk), playlist.name)
+            for playlist in RadioPlaylist.objects.exclude(pk__in=matched_ids).order_by(
+                "name"
+            )
+        ]
+        self.fields["playlist"].choices = choices
+
+    def clean_url(self):
+        value = extract_youtube_video_id(self.cleaned_data["url"])
+        if RadioTrack.objects.filter(url=value).exists():
+            raise ValidationError(_("This video is already on the airwaves."))
+        return value
+
+    def clean_new_playlist_name(self):
+        return self.cleaned_data["new_playlist_name"].strip()
+
+    def clean_playlist(self):
+        value = self.cleaned_data["playlist"]
+        if not value:
+            return None
+        playlist = RadioPlaylist.objects.filter(pk=value).first()
+        if playlist is None:
+            raise ValidationError(_("Pick a playlist from the list."))
+        return playlist

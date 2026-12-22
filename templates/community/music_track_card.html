@@ -1,0 +1,116 @@
+{% load i18n %}
+{% comment %} One music-votes board card. Rendered by both board sections — the
+   pending list (voting open) and the closed history (read-only). The
+   `closed` flag, set with `{% include ... with closed=True %}`, swaps
+   the star control for a status badge and disables everything the
+   vote endpoint would reject. {% endcomment %}
+<article class="feature-card mv-track{% if closed %} mv-track--closed{% endif %}"
+         data-track-id="{{ track.id }}"
+         data-video-id="{{ track.video_id }}"
+         data-user-rate="{{ track.user_rate|default_if_none:'' }}">
+
+    <div class="mv-track-top">
+        <div class="mv-track-id">
+            <h3 class="mv-track-name">
+                {{ track.name }}
+                {% if closed %}
+                <span class="mv-status mv-status--{{ track.status }}">
+                    {% if track.status == "approved" %}
+                        {% translate "APPROVED" %}
+                    {% else %}
+                        {% translate "REJECTED" %}
+                    {% endif %}
+                </span>
+                {% endif %}
+            </h3>
+            <p class="mv-track-meta">
+                {% translate "proposed by" %}
+                <span class="mv-track-proposer">{{ track.proposer }}</span>
+                <span class="sys-sep">//</span>
+                {% translate "playlist" %}:
+                <span class="mv-track-playlist">{{ track.playlist }}</span>
+            </p>
+        </div>
+        <div class="mv-track-actions">
+            {% if is_admin %}
+            <a class="mv-review-link" href="{% url 'community:music_track_review' track.id %}">
+                {% translate "REVIEW" %}
+            </a>
+            {% endif %}
+            <a class="mv-yt-link"
+               href="https://www.youtube.com/watch?v={{ track.video_id }}"
+               target="_blank" rel="noopener">
+                <span class="mv-yt-icon">▶</span>
+                {% translate "WATCH ORIGINAL" %}
+            </a>
+        </div>
+    </div>
+
+    {# Simple preview player: timeline, volume, play/stop — nothing else. #}
+    <div class="mv-player">
+        <button type="button" class="mv-play-btn"
+                aria-label="{% translate 'Play' %}" title="{% translate 'Play' %}">▶</button>
+        <span class="mv-time">0:00/0:00</span>
+        <input type="range" class="mv-seek" min="0" max="1000" value="0" step="1"
+               aria-label="{% translate 'Timeline' %}">
+        <span class="mv-vol-label">VOL</span>
+        <input type="range" class="mv-vol" min="0" max="100" value="100" step="1"
+               aria-label="{% translate 'Volume' %}">
+    </div>
+
+    {# Overall rating + the visitor's own star vote. 0 is a real score, #}
+    {# so it gets its own chip next to the five stars. Decided proposals #}
+    {# keep their final aggregate as a readout — no stars, no hints. #}
+    <div class="mv-rating">
+        <div class="mv-rating-overall" title="{% translate 'Overall rating' %}">
+            <span class="mv-avg" data-avg>{% if track.rating_count %}{{ track.avg_rating|floatformat:1 }}{% else %}—{% endif %}</span>
+            <span class="mv-votes" data-votes>({{ track.rating_count }})</span>
+            <span class="mv-rating-word">{% translate "ratings" %}</span>
+        </div>
+
+        {% if closed %}
+        <p class="mv-rating-hint">
+            {% if track.status == "approved" %}
+                {% translate "This proposal is approved — the track is on the airwaves." %}
+            {% else %}
+                {% translate "This proposal is rejected — voting is closed." %}
+            {% endif %}
+        </p>
+        {% else %}
+        <div class="mv-stars">
+            <button type="button" class="mv-zero{% if track.user_rate == 0 %} on{% endif %}"
+                    data-rate="0"
+                    {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+                    aria-label="{% translate 'Rate 0' %}" title="{% translate 'Rate 0' %}">0</button>
+            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 1 %} on{% endif %}"
+                    data-rate="1" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+                    aria-label="{% translate 'Rate 1' %}" title="{% translate 'Rate 1' %}">★</button>
+            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 2 %} on{% endif %}"
+                    data-rate="2" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+                    aria-label="{% translate 'Rate 2' %}" title="{% translate 'Rate 2' %}">★</button>
+            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 3 %} on{% endif %}"
+                    data-rate="3" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+                    aria-label="{% translate 'Rate 3' %}" title="{% translate 'Rate 3' %}">★</button>
+            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 4 %} on{% endif %}"
+                    data-rate="4" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+                    aria-label="{% translate 'Rate 4' %}" title="{% translate 'Rate 4' %}">★</button>
+            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 5 %} on{% endif %}"
+                    data-rate="5" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+                    aria-label="{% translate 'Rate 5' %}" title="{% translate 'Rate 5' %}">★</button>
+        </div>
+
+        {% if track.is_owner %}
+        <p class="mv-rating-hint">{% translate "You cannot rate your own proposal." %}</p>
+        {% elif not user.is_authenticated %}
+        <p class="mv-rating-hint">
+            <a href="{% url 'login' %}">{% translate "Log in to vote." %}</a>
+        </p>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    {# Offscreen YouTube host — audio-only preview, like the header radio. #}
+    <div class="mv-host-wrap" aria-hidden="true">
+        <div id="mv-host-{{ track.id }}"></div>
+    </div>
+</article>

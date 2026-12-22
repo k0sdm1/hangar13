@@ -32,7 +32,8 @@ class MusicViewSet(viewsets.ViewSet):
         Gates: anonymous visitors get 403 (a vote belongs to an account),
         a proposer may not rate their own proposal (403 — it would not
         be fair), a malformed trackId a 400/404 and a rate outside 0–5 a
-        400.
+        400. Decided proposals (approved or rejected on the review page)
+        no longer collect marks — a vote on one is a 400.
         """
         if not request.user.is_authenticated:
             return Response(
@@ -82,6 +83,15 @@ class MusicViewSet(viewsets.ViewSet):
                     "message": "You cannot rate your own proposal.",
                 },
                 status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if track.status != ProposedTrack.Status.PENDING:
+            return Response(
+                {
+                    "errors": True,
+                    "message": "This proposal has already been decided.",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         # get_or_create keeps the unique (user, track) constraint

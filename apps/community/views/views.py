@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Case, Count, Q, Value, When
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -17,6 +17,7 @@ from apps.community.forms import (
     EssayForm,
     EssayReviewForm,
     ProposedTrackForm,
+    RadioTrackProposalForm,
     TradingBayFluidItemForm,
     TradingBaySolidItemForm,
 )
@@ -27,9 +28,11 @@ from apps.community.models import (
     Project,
     ProposedTrack,
     ProposedTrackRate,
+    RadioPlaylist,
     TradingBayFluidItem,
     TradingBaySolidItem,
 )
+from services.community.playlist_matching import find_matching_playlists
 
 
 def index(request):
@@ -596,6 +599,17 @@ def project_detail(request, project_code):
     return render(request, project.template, {"project": project})
 
 
+# Board sorting: the default read is newest-first; the rating sorts
+# push unrated proposals to the bottom of both directions. Avg leaves
+# unrated tracks NULL and backends disagree on where NULLs land in an
+# ORDER BY, so the CASE flag says it explicitly instead.
+MUSIC_VOTE_UNRATED_LAST = Case(When(rating_count=0, then=Value(1)), default=Value(0))
+MUSIC_VOTE_SORTS = {
+    "rating_desc": [MUSIC_VOTE_UNRATED_LAST, "-avg_rating"],
+    "rating_asc": [MUSIC_VOTE_UNRATED_LAST, "avg_rating"],
+}
+
+
 def music_votes(request):
     """Music voting board: the hangar community proposes tracks for the
     radio player, listens to each other's suggestions and votes on
@@ -603,12 +617,23 @@ def music_votes(request):
     added to the player. Every proposal is listed newest-first with its
     live rating aggregate; the logged-in visitor's own mark is carried
     for the star highlight, and the proposer's own track is flagged so
-    the board locks it out of voting (rating yourself is not fair)."""
-    tracks = (
-        ProposedTrack.objects.select_related("user")
-        .annotate(avg_rating=Avg("rates__rate"), rating_count=Count("rates"))
-        .order_by("-pk")
+    the board locks it out of voting (rating yourself is not fair).
+    The SORT switch reorders the board by the aggregate — best or worst
+    rated first, with unrated proposals held at the bottom; any unknown
+    value falls back to the newest-first default. Decided proposals
+    (approved or rejected on the review page) drop out of the voting
+    section and are shown below it as history; hangar admins get a
+    REVIEW link on every card."""
+    sort_key = request.GET.get("sort", "").strip()
+    if sort_key not in MUSIC_VOTE_SORTS:
+        sort_key = ""
+    tracks = ProposedTrack.objects.select_related("user").annotate(
+        avg_rating=Avg("rates__rate"), rating_count=Count("rates")
     )
+    if sort_key:
+        tracks = tracks.order_by(*MUSIC_VOTE_SORTS[sort_key])
+    else:
+        tracks = tracks.order_by("-pk")
     # The visitor's own marks in one query, keyed by track id.
     own_rates = {}
     if request.user.is_authenticated:
@@ -630,10 +655,31 @@ def music_votes(request):
             "avg_rating": track.avg_rating,
             "rating_count": track.rating_count,
             "user_rate": own_rates.get(track.pk),
+            "status": track.status,
         }
         for track in tracks
     ]
-    return render(request, "community/music_votes.html", {"tracks": track_list})
+    # The board splits into two sections: proposals still open for votes
+    # on top, and the decided ones below as history — approved or
+    # rejected, they never leave the page, they just stop collecting
+    # marks. The split happens here so the template only renders.
+    pending_tracks = [
+        entry for entry in track_list if entry["status"] == ProposedTrack.Status.PENDING
+    ]
+    closed_tracks = [
+        entry for entry in track_list if entry["status"] != ProposedTrack.Status.PENDING
+    ]
+    is_admin = request.user.is_authenticated and _is_hangar_admin(request.user)
+    return render(
+        request,
+        "community/music_votes.html",
+        {
+            "pending_tracks": pending_tracks,
+            "closed_tracks": closed_tracks,
+            "is_admin": is_admin,
+            "sort_key": sort_key,
+        },
+    )
 
 
 @login_required
@@ -657,6 +703,93 @@ def music_propose(request):
     else:
         form = ProposedTrackForm()
     return render(request, "community/music_propose.html", {"form": form})
+
+
+@login_required
+def music_track_review(request, track_pk):
+    """Admin's detail page for a single proposed track, reached from
+    the REVIEW link on the voting board (hangar-admin gate, the same
+    tier as the essay console). It shows the proposal with its
+    community rating plus the matcher's playlist suggestions — the
+    matching is read-only: it never creates or links anything by
+    itself. The admin then either approves — creating a real
+    RadioTrack from the proposal, linked to an existing playlist, to
+    a newly named one, or to no playlist at all — or rejects the
+    proposal outright. Both decisions flip the ProposedTrack status
+    (approved / rejected); the row itself is never deleted, it only
+    leaves the voting section of the board. Decided proposals render
+    read-only."""
+    if not _is_hangar_admin(request.user):
+        raise PermissionDenied
+    track = get_object_or_404(ProposedTrack.objects.select_related("user"), pk=track_pk)
+    aggregate = ProposedTrackRate.objects.filter(track=track).aggregate(
+        avg_rating=Avg("rate"), rating_count=Count("id")
+    )
+    # Read-only suggestions: the matcher ranks every existing playlist
+    # against the proposal's free-form playlist tag. Linking or
+    # creating a playlist stays an explicit admin decision below.
+    matches = find_matching_playlists(track.playlist, RadioPlaylist.objects.all())
+
+    form = None
+    if request.method == "POST":
+        if track.status != ProposedTrack.Status.PENDING:
+            messages.error(
+                request,
+                _(
+                    "This proposal is not pending anymore — it has already "
+                    "been decided."
+                ),
+            )
+            return redirect("community:music_track_review", track.pk)
+        action = request.POST.get("action")
+        if action not in ("approve", "reject"):
+            messages.error(request, _("Unknown review action."))
+            return redirect("community:music_track_review", track.pk)
+        if action == "reject":
+            track.status = ProposedTrack.Status.REJECTED
+            track.save()
+            messages.success(
+                request,
+                _("Proposal #%s rejected. It stays on the board as history.")
+                % track.pk,
+            )
+            return redirect("community:music_votes")
+        form = RadioTrackProposalForm(request.POST, proposal=track, matches=matches)
+        if form.is_valid():
+            radio_track = form.save(commit=False)
+            playlist = form.cleaned_data["playlist"]
+            new_name = form.cleaned_data["new_playlist_name"]
+            if new_name:
+                # A filled-in name wins over the dropdown: an existing
+                # playlist with the same name is reused, otherwise a
+                # new one is created. Nothing is ever created without
+                # this field being filled.
+                playlist = RadioPlaylist.objects.filter(name__iexact=new_name).first()
+                if playlist is None:
+                    playlist = RadioPlaylist.objects.create(name=new_name)
+            radio_track.playlist = playlist
+            radio_track.save()
+            track.status = ProposedTrack.Status.APPROVED
+            track.save()
+            messages.success(
+                request,
+                _("Proposal #%s approved — the track is on the airwaves.") % track.pk,
+            )
+            return redirect("community:music_votes")
+    elif track.status == ProposedTrack.Status.PENDING:
+        form = RadioTrackProposalForm(proposal=track, matches=matches)
+
+    return render(
+        request,
+        "community/music_track_review.html",
+        {
+            "track": track,
+            "form": form,
+            "matches": matches,
+            "avg_rating": aggregate["avg_rating"],
+            "rating_count": aggregate["rating_count"],
+        },
+    )
 
 
 def page_400(request, exception):

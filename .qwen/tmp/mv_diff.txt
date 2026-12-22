@@ -1,0 +1,275 @@
+warning: in the working copy of 'templates/community/music_votes.html', LF will be replaced by CRLF the next time Git touches it
+diff --git a/templates/community/music_votes.html b/templates/community/music_votes.html
+index 48cf510..16d2207 100644
+--- a/templates/community/music_votes.html
++++ b/templates/community/music_votes.html
+@@ -42,90 +42,28 @@
+                 {% translate "// PROPOSED TRACKS" %}
+             </h2>
+
+-            {% if tracks %}
++            {% if pending_tracks %}
++            {# The sort lives in the URL as a GET parameter, so the
++               chosen order survives reloads and hx-boost swaps — the
++               same mechanics as the trading bay's sort switch. #}
++            <form method="get" action="" class="mv-sort-form">
++                <div class="mv-controls">
++                    <span class="mv-controls-label">{% translate "SORT" %}</span>
++                    <select class="mv-sort" name="sort"
++                            aria-label="{% translate 'SORT' %}"
++                            onchange="this.form.requestSubmit()">
++                        <option value="" {% if sort_key == "" %}selected{% endif %}>{% translate "NEWEST FIRST" %}</option>
++                        <option value="rating_desc" {% if sort_key == "rating_desc" %}selected{% endif %}>{% translate "BEST RATED" %}</option>
++                        <option value="rating_asc" {% if sort_key == "rating_asc" %}selected{% endif %}>{% translate "LOWEST RATED" %}</option>
++                    </select>
++                </div>
++            </form>
+             <div class="mv-track-list">
+-                {% for track in tracks %}
+-                <article class="feature-card mv-track"
+-                         data-track-id="{{ track.id }}"
+-                         data-video-id="{{ track.video_id }}"
+-                         data-user-rate="{{ track.user_rate|default_if_none:'' }}">
+-
+-                    <div class="mv-track-top">
+-                        <div class="mv-track-id">
+-                            <h3 class="mv-track-name">{{ track.name }}</h3>
+-                            <p class="mv-track-meta">
+-                                {% translate "proposed by" %}
+-                                <span class="mv-track-proposer">{{ track.proposer }}</span>
+-                                <span class="sys-sep">//</span>
+-                                {% translate "playlist" %}:
+-                                <span class="mv-track-playlist">{{ track.playlist }}</span>
+-                            </p>
+-                        </div>
+-                        <a class="mv-yt-link"
+-                           href="https://www.youtube.com/watch?v={{ track.video_id }}"
+-                           target="_blank" rel="noopener">
+-                            <span class="mv-yt-icon">▶</span>
+-                            {% translate "WATCH ORIGINAL" %}
+-                        </a>
+-                    </div>
+-
+-                    {# Simple preview player: timeline, volume, play/stop — nothing else. #}
+-                    <div class="mv-player">
+-                        <button type="button" class="mv-play-btn"
+-                                aria-label="{% translate 'Play' %}" title="{% translate 'Play' %}">▶</button>
+-                        <span class="mv-time">0:00/0:00</span>
+-                        <input type="range" class="mv-seek" min="0" max="1000" value="0" step="1"
+-                               aria-label="{% translate 'Timeline' %}">
+-                        <span class="mv-vol-label">VOL</span>
+-                        <input type="range" class="mv-vol" min="0" max="100" value="100" step="1"
+-                               aria-label="{% translate 'Volume' %}">
+-                    </div>
+-
+-                    {# Overall rating + the visitor's own star vote. 0 is a real score, #}
+-                    {# so it gets its own chip next to the five stars. #}
+-                    <div class="mv-rating">
+-                        <div class="mv-rating-overall" title="{% translate 'Overall rating' %}">
+-                            <span class="mv-avg" data-avg>{% if track.rating_count %}{{ track.avg_rating|floatformat:1 }}{% else %}—{% endif %}</span>
+-                            <span class="mv-votes" data-votes>({{ track.rating_count }})</span>
+-                            <span class="mv-rating-word">{% translate "ratings" %}</span>
+-                        </div>
+-
+-                        <div class="mv-stars">
+-                            <button type="button" class="mv-zero{% if track.user_rate == 0 %} on{% endif %}"
+-                                    data-rate="0"
+-                                    {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+-                                    aria-label="{% translate 'Rate 0' %}" title="{% translate 'Rate 0' %}">0</button>
+-                            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 1 %} on{% endif %}"
+-                                    data-rate="1" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+-                                    aria-label="{% translate 'Rate 1' %}" title="{% translate 'Rate 1' %}">★</button>
+-                            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 2 %} on{% endif %}"
+-                                    data-rate="2" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+-                                    aria-label="{% translate 'Rate 2' %}" title="{% translate 'Rate 2' %}">★</button>
+-                            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 3 %} on{% endif %}"
+-                                    data-rate="3" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+-                                    aria-label="{% translate 'Rate 3' %}" title="{% translate 'Rate 3' %}">★</button>
+-                            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 4 %} on{% endif %}"
+-                                    data-rate="4" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+-                                    aria-label="{% translate 'Rate 4' %}" title="{% translate 'Rate 4' %}">★</button>
+-                            <button type="button" class="mv-star{% if track.user_rate and track.user_rate >= 5 %} on{% endif %}"
+-                                    data-rate="5" {% if track.is_owner or not user.is_authenticated %}disabled{% endif %}
+-                                    aria-label="{% translate 'Rate 5' %}" title="{% translate 'Rate 5' %}">★</button>
+-                        </div>
+-
+-                        {% if track.is_owner %}
+-                        <p class="mv-rating-hint">{% translate "You cannot rate your own proposal." %}</p>
+-                        {% elif not user.is_authenticated %}
+-                        <p class="mv-rating-hint">
+-                            <a href="{% url 'login' %}">{% translate "Log in to vote." %}</a>
+-                        </p>
+-                        {% endif %}
+-                    </div>
+-
+-                    {# Offscreen YouTube host — audio-only preview, like the header radio. #}
+-                    <div class="mv-host-wrap" aria-hidden="true">
+-                        <div id="mv-host-{{ track.id }}"></div>
+-                    </div>
+-                </article>
++                {# The card lives in its own include so the closed
++                   history below renders the exact same markup with a
++                   read-only twist. #}
++                {% for track in pending_tracks %}
++                {% include "community/music_track_card.html" %}
+                 {% endfor %}
+             </div>
+             {% else %}
+@@ -138,6 +76,25 @@
+         </div>
+     </section>
+
++    <!-- Decided proposals: history -->
++    {% if closed_tracks %}
++    <section class="row gy-3 mb-4">
++        <div class="col-12">
++            <h2 class="section-title">
++                {% translate "// HISTORY" %}
++            </h2>
++            <p class="mv-history-note">
++                {% translate "Decided proposals: an approved track is on the airwaves, a rejected one stays here as history. Voting is closed on both." %}
++            </p>
++            <div class="mv-track-list">
++                {% for track in closed_tracks %}
++                {% include "community/music_track_card.html" with closed=True %}
++                {% endfor %}
++            </div>
++        </div>
++    </section>
++    {% endif %}
++
+     <!-- Propose -->
+     <section class="row">
+         <div class="col-12 text-center">
+@@ -393,6 +350,19 @@
+                     if (!btn || btn.disabled) { return; }
+                     submitVote(row, parseInt(btn.dataset.rate, 10));
+                 });
++
++                /* Hover preview: pointing at a star lights it and every
++                   star to its left (like the essay review widget); leaving
++                   the row puts the visitor's own mark back. Locked rows
++                   (owner/anonymous) never preview. */
++                stars.addEventListener("mouseover", function (e) {
++                    var btn = e.target.closest("button[data-rate]");
++                    if (!btn || btn.disabled) { return; }
++                    paintStars(row, parseInt(btn.dataset.rate, 10));
++                });
++                stars.addEventListener("mouseleave", function () {
++                    paintStars(row, parseInt(row.dataset.userRate, 10) || 0);
++                });
+             }
+         });
+     })();
+@@ -515,6 +485,35 @@
+         margin-top: 0.5rem;
+     }
+
++    /* ---- Board sort switch ---- */
++    .mv-controls {
++        display: flex;
++        align-items: center;
++        gap: 0.6rem;
++        margin-bottom: 0.9rem;
++    }
++
++    .mv-controls-label {
++        font-size: 0.7rem;
++        color: var(--metal-grey);
++        text-transform: uppercase;
++        letter-spacing: 1px;
++    }
++
++    .mv-sort {
++        background-color: rgba(0, 0, 0, 0.5);
++        border: 2px solid var(--metal-shadow);
++        color: #ddd;
++        padding: 0.5rem 0.7rem;
++        font-size: 0.72rem;
++    }
++
++    .mv-sort:focus {
++        outline: none;
++        border-color: var(--neon-green);
++        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
++    }
++
+     /* ---- Proposed-track board ---- */
+     .mv-track-list {
+         display: flex;
+@@ -608,6 +607,75 @@
+         font-size: 0.7rem;
+     }
+
++    /* ---- Card actions: admin REVIEW link ---- */
++    .mv-track-actions {
++        display: flex;
++        align-items: flex-start;
++        gap: 0.6rem;
++        flex-wrap: wrap;
++        flex-shrink: 0;
++    }
++
++    .mv-review-link {
++        display: inline-flex;
++        align-items: center;
++        gap: 0.5rem;
++        flex-shrink: 0;
++        font-family: 'Press Start 2P', 'Segoe UI Symbol', sans-serif;
++        font-size: 0.55rem;
++        line-height: 1;
++        text-transform: uppercase;
++        text-decoration: none;
++        color: var(--neon-green);
++        text-shadow: 0 0 6px rgba(57, 255, 20, 0.55);
++        background-color: rgba(0, 0, 0, 0.35);
++        border: 2px solid var(--neon-green);
++        padding: 8px 10px;
++        box-shadow: 2px 2px 0 #000;
++        transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
++    }
++
++    .mv-review-link:hover {
++        color: var(--amber);
++        border-color: var(--amber);
++        text-shadow: 0 0 8px rgba(255, 176, 0, 0.8);
++        box-shadow: 2px 2px 0 #000, 0 0 10px rgba(255, 176, 0, 0.35);
++    }
++
++    /* ---- Closed-history card: status badge + dimmed row ---- */
++    .mv-status {
++        display: inline-block;
++        font-family: 'Press Start 2P', cursive;
++        font-size: 0.5rem;
++        letter-spacing: 1px;
++        border: 2px solid;
++        padding: 0.35rem 0.5rem;
++        vertical-align: middle;
++        text-shadow: 1px 1px 0 #000;
++    }
++
++    .mv-status--approved {
++        color: var(--neon-green);
++        border-color: var(--neon-green);
++    }
++
++    .mv-status--rejected {
++        color: #ff4444;
++        border-color: #ff4444;
++    }
++
++    .mv-track--closed {
++        opacity: 0.85;
++    }
++
++    .mv-history-note {
++        font-size: 0.7rem;
++        color: var(--metal-grey);
++        text-transform: uppercase;
++        letter-spacing: 1px;
++        margin-bottom: 1rem;
++    }
++
+     /* ---- Simple preview player ---- */
+     .mv-player {
+         display: flex;

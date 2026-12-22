@@ -328,7 +328,18 @@ class ProposedTrack(models.Model):
     предложить одно и то же видео дважды. Голосование сообщества за
     предложения — отдельная задача, сама оценка живёт в
     ProposedTrackRate.
+
+    Жизненный цикл: по умолчанию В ожидании; админ ангара на
+    детальной странице проверки либо создаёт из предложения настоящий
+    RadioTrack (тогда статус становится Одобрено), либо полностью
+    отклоняет предложение (Отклонено). Решение никогда не удаляет
+    строку — история предложений остаётся в базе.
     """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "В ожидании"
+        APPROVED = "approved", "Одобрено"
+        REJECTED = "rejected", "Отклонено"
 
     user = models.ForeignKey(
         "accounts.CustomUser",
@@ -349,6 +360,11 @@ class ProposedTrack(models.Model):
     )
     playlist = models.CharField(
         verbose_name="Плейлист",
+    )
+    status = models.CharField(
+        choices=Status.choices,
+        verbose_name="Статус предложения",
+        default=Status.PENDING,
     )
 
     class Meta:
