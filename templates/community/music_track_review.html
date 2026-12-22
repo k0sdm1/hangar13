@@ -102,9 +102,9 @@
                 </div>
 
                 {% if form %}
-                    {# Full page load, like the essay review: the verdict #}
-                    {# moves the proposal out of the board's voting section. #}
-                    <form method="post" hx-boost="false" class="mr-form">
+                    {# Boosted like the essay review: the post-verdict #}
+                    {# redirect re-renders the board, no full reload needed. #}
+                    <form method="post" class="mr-form">
                         {% csrf_token %}
                         {{ form.non_field_errors }}
 

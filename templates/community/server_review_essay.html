@@ -59,8 +59,9 @@
                 <div class="essay-text">{{ essay.text }}</div>
 
                 {% if form %}
-                    {# Full page load: the verdict changes the header pending-essay badge #}
-                    <form method="post" hx-boost="false">
+                    {# Boosted on purpose: the header pending-essay badge refreshes #}
+                    {# itself via the review_badge fragment on htmx:afterSettle. #}
+                    <form method="post">
                         {% csrf_token %}
                         {{ form.non_field_errors }}
 
