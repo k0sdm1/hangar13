@@ -25,6 +25,9 @@ venv/
 # Media
 media/
 
+# Session scratch space (agent temp files — never commit these)
+.qwen/tmp/
+
 
 .env
 .vscode/

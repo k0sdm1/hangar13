@@ -151,20 +151,21 @@ msgstr "Это видео уже в эфире."
 msgid ""
 "Pick an existing playlist for the track — matching ones are at the top. "
 "Leave it empty to play the track on its own."
-msgstr ""
+msgstr "Выберите существующий плейлист для трека — подходящие наверху."
+"Оставьте пустым, чтобы трек играл сам по себе."
 
 #: .\apps\community\forms.py:209
-#, fuzzy
-#| msgid "New visible name"
 msgid "New playlist name"
-msgstr "Новое отображаемое имя"
+msgstr "Новое имя плейлиста"
 
 #: .\apps\community\forms.py:211
 msgid ""
 "Fill this in to put the track into a playlist created from this name — an "
 "existing playlist with the same name is reused instead. This wins over the "
 "dropdown."
-msgstr ""
+msgstr "Заполните это поле, чтобы поместить трек в плейлист, созданный из"
+"этого имени — существующий плейлист с таким же именем будет переиспользован. "
+"Это поле приоритетнее выпадающего списка."
 
 #: .\apps\community\forms.py:236 .\templates\blank.html:1759
 msgid "[no playlist]"
@@ -172,7 +173,7 @@ msgstr "[без плейлиста]"
 
 #: .\apps\community\forms.py:261
 msgid "Pick a playlist from the list."
-msgstr ""
+msgstr "Выберите плейлист из списка."
 
 #: .\apps\community\models.py:180
 msgid "ID мода из которого идет предмет"
@@ -262,22 +263,19 @@ msgid "Proposal received — the hangar will listen and vote."
 msgstr "Предложение получено — ангар послушает и проголосует."
 
 #: .\apps\community\views\views.py:739
-#, fuzzy
-#| msgid "This essay is not pending anymore — it has already been reviewed."
 msgid "This proposal is not pending anymore — it has already been decided."
-msgstr "Это эссе больше не на рассмотрении — его уже проверили."
+msgstr "Это предложение больше не на рассмотрении — по нему уже вынесено"
+"решение."
 
 #: .\apps\community\views\views.py:753
 #, python-format
 msgid "Proposal #%s rejected. It stays on the board as history."
-msgstr ""
+msgstr "Предложение #%s отклонено. Оно остаётся на доске как история."
 
 #: .\apps\community\views\views.py:776
-#, fuzzy, python-format
-#| msgid ""
-#| "No tracks proposed yet — be the first to put a track on the airwaves."
+#, python-format
 msgid "Proposal #%s approved — the track is on the airwaves."
-msgstr "Треки ещё не предложены — станьте первым, кто выведет трек в эфир."
+msgstr "Предложение #%s одобрено — трек в эфире."
 
 #: .\templates\400.html:8 .\templates\403.html:8 .\templates\404.html:8
 msgid "SYSTEM STATUS: Warning"
@@ -1074,7 +1072,7 @@ msgstr "НАЗАД К ГОЛОСОВАНИЯМ ЗА МУЗЫКУ"
 #: .\templates\community\music_track_review.html:41
 #: .\templates\community\music_track_review.html:152
 msgid "APPROVED"
-msgstr ""
+msgstr "ОДОБРЕНО"
 
 #: .\templates\community\music_track_card.html:22
 #: .\templates\community\music_track_review.html:43
@@ -1095,10 +1093,8 @@ msgid "playlist"
 msgstr "Плейлист"
 
 #: .\templates\community\music_track_card.html:38
-#, fuzzy
-#| msgid "UNDER REVIEW"
 msgid "REVIEW"
-msgstr "НА РАССМОТРЕНИИ"
+msgstr "ПРОВЕРКА"
 
 #: .\templates\community\music_track_card.html:45
 msgid "WATCH ORIGINAL"
@@ -1118,14 +1114,12 @@ msgid "ratings"
 msgstr "оценок"
 
 #: .\templates\community\music_track_card.html:75
-#, fuzzy
-#| msgid "This video is already on the airwaves."
 msgid "This proposal is approved — the track is on the airwaves."
-msgstr "Это видео уже в эфире."
+msgstr "Это предложение одобрено — трек вышел в эфир."
 
 #: .\templates\community\music_track_card.html:77
 msgid "This proposal is rejected — voting is closed."
-msgstr ""
+msgstr "Это предложение отклонено — голосование закрыто."
 
 #: .\templates\community\music_track_card.html:85
 msgid "Rate 0"
@@ -1160,70 +1154,61 @@ msgid "Log in to vote."
 msgstr "Войдите, чтобы голосовать."
 
 #: .\templates\community\music_track_review.html:23
-#, fuzzy
-#| msgid "GATE: MUSIC VOTES"
 msgid "GATE: MUSIC REVIEW"
-msgstr "ШЛЮЗ: ГОЛОСОВАНИЯ ЗА МУЗЫКУ"
+msgstr "ШЛЮЗ: ПРОВЕРКА МУЗЫКИ"
 
 #: .\templates\community\music_track_review.html:25
 #: .\templates\community\music_track_review.html:36
-#, fuzzy
-#| msgid "PROPOSE"
 msgid "PROPOSAL"
-msgstr "ПРЕДЛОЖИТЬ"
+msgstr "ПРЕДЛОЖЕНИЕ"
 
 #: .\templates\community\music_track_review.html:29
-#, fuzzy
-#| msgid "BACK TO THE GATE"
 msgid "BACK TO THE BOARD"
-msgstr "НАЗАД К ШЛЮЗУ"
+msgstr "НАЗАД К ДОСКЕ"
 
 #: .\templates\community\music_track_review.html:39
 #: .\templates\community\server_review_essay.html:39
 msgid "PENDING"
-msgstr ""
+msgstr "В ОЖИДАНИИ"
 
 #: .\templates\community\music_track_review.html:64
-#, fuzzy
-#| msgid "COMMUNITY ROSTER"
 msgid "COMMUNITY RATING"
-msgstr "СОСТАВ СООБЩЕСТВА"
+msgstr "РЕЙТИНГ СООБЩЕСТВА"
 
 #: .\templates\community\music_track_review.html:70
-#, fuzzy
-#| msgid "ratings"
 msgid "no ratings yet"
-msgstr "оценок"
+msgstr "оценок пока нет"
 
 #: .\templates\community\music_track_review.html:78
 msgid "PLAYLIST MATCH"
-msgstr ""
+msgstr "ПОХОЖИЕ ПЛЕЙЛИСТЫ"
 
 #: .\templates\community\music_track_review.html:86
 msgid "exact match"
-msgstr ""
+msgstr "точное совпадение"
 
 #: .\templates\community\music_track_review.html:88
 msgid "name contains the tag"
-msgstr ""
+msgstr "имя содержит тег"
 
 #: .\templates\community\music_track_review.html:90
 msgid "similar name"
-msgstr ""
+msgstr "похожее имя"
 
 #: .\templates\community\music_track_review.html:99
 msgid ""
 "Nothing matched the proposed playlist tag — pick an existing playlist from "
 "the dropdown or type a new name."
-msgstr ""
+msgstr "Ничего не совпало с предложенным тегом плейлиста — выберите"
+"существующий плейлист из списка или введите новое имя."
 
 #: .\templates\community\music_track_review.html:122
 msgid "Stored as the bare video id; a full YouTube link is accepted too."
-msgstr ""
+msgstr "Хранится как чистый id видео; принимается и полная ссылка на YouTube."
 
 #: .\templates\community\music_track_review.html:142
 msgid "APPROVE — ADD TO RADIO"
-msgstr ""
+msgstr "ОДОБРИТЬ — ДОБАВИТЬ НА РАДИО"
 
 #: .\templates\community\music_track_review.html:145
 #: .\templates\community\server_review_essay.html:116
@@ -1234,13 +1219,15 @@ msgstr "ОТКЛОНИТЬ"
 msgid ""
 "This proposal was approved — a real RadioTrack was created from it and the "
 "proposal stays here as history."
-msgstr ""
+msgstr "Это предложение одобрено — из него создан настоящий трек радио, а"
+"само предложение остаётся здесь как история."
 
 #: .\templates\community\music_track_review.html:161
 msgid ""
 "This proposal was rejected — the track never joined the airwaves, and the "
 "proposal stays here as history."
-msgstr ""
+msgstr "Это предложение отклонено — трек так и не попал в эфир, а предложение"
+"остаётся здесь как история."
 
 #: .\templates\community\music_votes.html:13
 msgid "GATE: MUSIC VOTES"
@@ -1287,16 +1274,15 @@ msgid "No tracks proposed yet — be the first to put a track on the airwaves."
 msgstr "Треки ещё не предложены — станьте первым, кто выведет трек в эфир."
 
 #: .\templates\community\music_votes.html:80
-#, fuzzy
-#| msgid "// INVENTORY"
 msgid "// HISTORY"
-msgstr "// ИНВЕНТАРЬ"
+msgstr "// ИСТОРИЯ"
 
 #: .\templates\community\music_votes.html:83
 msgid ""
 "Decided proposals: an approved track is on the airwaves, a rejected one "
 "stays here as history. Voting is closed on both."
-msgstr ""
+msgstr "Завершённые предложения: одобренный трек — в эфире, отклонённое"
+"предложение остаётся здесь как история. Голосование закрыто для обоих."
 
 #: .\templates\community\music_votes.html:98
 msgid "PROPOSE YOUR TRACK"
