@@ -22,6 +22,15 @@
         </div>
     </section>
 
+    {# The community vote for the next tradable object lives on its own board #}
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <a class="btn" href="{% url 'community:trading_bay_votes' %}">
+                {% translate "VOTE FOR THE NEXT ITEM" %}
+            </a>
+        </div>
+    </section>
+
     {# Inventory: what the API serves, searchable and sortable #}
     <section class="row mb-4">
         <div class="col-12">

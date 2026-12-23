@@ -1,0 +1,220 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Propose an Item{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: TRADING BAY PROPOSAL" %}
+    </p>
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "PROPOSE AN ITEM" %}</h1>
+            <p class="hero-sub">
+                {% translate "Name the object you want to see in the trading bay — in your own words, the technical identifier is optional. Set the buy and sell prices; a zero price means the object is not bought or not sold. The community will vote — the best proposals may be approved by an admin and added to the pricelist." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- Proposal form -->
+    <section class="row">
+        <div class="col-12 col-lg-8 offset-lg-2">
+            <div class="feature-card">
+                <h2 class="card-title">{% translate "// THE PROPOSAL" %}</h2>
+
+                {% if form.non_field_errors %}
+                <div class="field-error">
+                    {% for error in form.non_field_errors %}
+                    <p>⚠ {{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form class="tbp-form" method="post" action="{% url 'community:trading_bay_propose' %}">
+                    {% csrf_token %}
+
+                    {# The proposer is set by the view; the form only #}
+                    {# carries name, item_ref and the two prices. #}
+                    {% for field in form %}
+                    <div class="tbp-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <p class="tbp-field-help">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="field-error">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="tbp-form-actions">
+                        <button type="submit" class="btn">{% translate "PROPOSE" %}</button>
+                        <a class="btn tbp-back-btn" href="{% url 'community:trading_bay_votes' %}">
+                            {% translate "BACK TO ITEM VOTES" %}
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    .feature-card .card-title {
+        color: var(--amber);
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+    }
+
+    /* --- FORM FIELDS --- */
+    .tbp-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .tbp-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .tbp-field label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--metal-grey);
+    }
+
+    .tbp-field input,
+    .tbp-field textarea {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        color: #ddd;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.75rem;
+        width: 100%;
+    }
+
+    .tbp-field input:focus,
+    .tbp-field textarea:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.25);
+    }
+
+    .tbp-field input::placeholder,
+    .tbp-field textarea::placeholder {
+        color: #666;
+    }
+
+    .tbp-field-help {
+        font-size: 0.6rem;
+        color: var(--metal-grey);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .field-error {
+        color: #ff4444;
+        font-size: 0.6rem;
+        line-height: 1.8;
+        margin-top: 2px;
+    }
+
+    .field-error p {
+        margin: 0 0 4px;
+    }
+
+    .tbp-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .tbp-back-btn {
+        text-decoration: none;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

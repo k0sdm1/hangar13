@@ -221,6 +221,107 @@ class TradingBayFluidItem(TradingBayItem):
         }
 
 
+class ProposedTradingBayItem(models.Model):
+    """
+    Предложение нового товара в Trading Bay: предложивший своими
+    словами описывает, что он хочет покупать или продавать, при желании
+    добавляет технический идентификатор («id:meta»), и указывает
+    цены покупки и продажи — нулевая цена означает, что товар по
+    ней не покупается или не продаётся. Техническое представление
+    товара (твёрдый или жидкость) определяется уже при создании
+    настоящего TradingBaySolidItem или TradingBayFluidItem из
+    одобренного предложения админом ангара; решение никогда не
+    удаляет строку — история предложений остаётся в базе.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "В ожидании"
+        APPROVED = "approved", "Одобрено"
+        REJECTED = "rejected", "Отклонено"
+
+    user = models.ForeignKey(
+        "accounts.CustomUser",
+        on_delete=models.CASCADE,
+        verbose_name="Предложивший",
+        related_name="proposed_trading_bay_items",
+    )
+    name = models.CharField(
+        verbose_name="Название объекта",
+        help_text="Что предложивший хочет покупать или продавать — своими словами.",
+    )
+    item_ref = models.CharField(
+        blank=True,
+        verbose_name="Технический идентификатор",
+        help_text="Необязательный «id:meta» — идентификатор объекта с метаданными.",
+    )
+    buy_price = models.FloatField(
+        verbose_name="Цена покупки",
+        validators=[MinValueValidator(0.0)],
+        help_text="Ноль означает, что объект не покупается.",
+    )
+    sell_price = models.FloatField(
+        verbose_name="Цена продажи",
+        validators=[MinValueValidator(0.0)],
+        help_text="Ноль означает, что объект не продаётся.",
+    )
+    status = models.CharField(
+        choices=Status.choices,
+        verbose_name="Статус предложения",
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Дата предложения",
+    )
+
+    class Meta:
+        verbose_name = "Предложенный товар Trading Bay"
+        verbose_name_plural = "Предложенные товары Trading Bay"
+
+    def __str__(self):
+        return f"Предложен объект '{self.name}' от {self.user} ({self.status})"
+
+
+class ProposedTradingBayItemRate(models.Model):
+    """
+    Оценка предложенного товара участником сообщества: от 0 до 5.
+    Одна оценка на пару пользователь-предложение; механизм
+    голосования — отдельная задача, здесь только сама запись
+    оценки пользователя.
+    """
+
+    user = models.ForeignKey(
+        "accounts.CustomUser",
+        on_delete=models.CASCADE,
+        verbose_name="Оценивший",
+        related_name="proposed_trading_bay_item_rates",
+    )
+    item = models.ForeignKey(
+        ProposedTradingBayItem,
+        on_delete=models.CASCADE,
+        verbose_name="Предложенный товар",
+        related_name="rates",
+    )
+    rate = models.PositiveSmallIntegerField(
+        verbose_name="Оценка",
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
+        help_text="От 0 до 5.",
+    )
+
+    class Meta:
+        verbose_name = "Оценка предложенного товара"
+        verbose_name_plural = "Оценки предложенных товаров"
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "item"),
+                name="unique_proposed_item_rate_per_user",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Оценка {self.rate} для '{self.item.name}' от {self.user}"
+
+
 class RadioPlaylist(models.Model):
     """
     Модель плейлиста радио ангара.

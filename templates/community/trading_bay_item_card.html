@@ -1,0 +1,122 @@
+{% load i18n %}
+{% comment %} One trading bay vote board card: a proposed tradable object
+   with its prices, the live rating aggregate and the visitor's own
+   0–5 star vote. Rendered by both board sections — the pending list
+   (voting open) and the closed history (read-only). The `closed` flag,
+   set with `{% include ... with closed=True %}`, swaps the star form
+   for a status badge and the voting hints. {% endcomment %}
+<article class="feature-card tbv-card{% if closed %} tbv-card--closed{% endif %}">
+
+    <div class="tbv-card-top">
+        <div class="tbv-card-id">
+            <h3 class="tbv-card-name">
+                {{ item.name }}
+                {% if closed %}
+                <span class="tbv-status tbv-status--{{ item.status }}">
+                    {% if item.status == "approved" %}
+                        {% translate "APPROVED" %}
+                    {% else %}
+                        {% translate "REJECTED" %}
+                    {% endif %}
+                </span>
+                {% endif %}
+            </h3>
+            <p class="tbv-card-meta">
+                {% translate "proposed by" %}
+                <span class="tbv-card-proposer">{{ item.proposer }}</span>
+                {% if item.item_ref %}
+                <span class="sys-sep">//</span>
+                {% translate "ref" %}:
+                <span class="tbv-card-ref">{{ item.item_ref }}</span>
+                {% endif %}
+            </p>
+            {# Prices the way the pricelist shows them: a zero price is "[-]". #}
+            <p class="tbv-card-prices">
+                <span class="tbv-price tbv-price--buy">
+                    {% translate "BUY" %}:
+                    {% if item.buy_price %}{{ item.buy_price }}{% else %}[-]{% endif %}
+                </span>
+                <span class="tbv-price tbv-price--sell">
+                    {% translate "SELL" %}:
+                    {% if item.sell_price %}{{ item.sell_price }}{% else %}[-]{% endif %}
+                </span>
+            </p>
+        </div>
+    </div>
+
+    {# Overall rating + the visitor's own star vote. 0 is a real score, #}
+    {# so it gets its own chip next to the five stars. Decided proposals #}
+    {# keep their final aggregate as a readout — no stars, no hints. #}
+    <div class="tbv-rating">
+        <div class="tbv-rating-overall" title="{% translate 'Overall rating' %}">
+            <span class="tbv-avg">{% if item.rating_count %}{{ item.avg_rating|floatformat:1 }}{% else %}—{% endif %}</span>
+            <span class="tbv-votes">({{ item.rating_count }})</span>
+            <span class="tbv-rating-word">{% translate "ratings" %}</span>
+        </div>
+
+        {% if closed %}
+        <p class="tbv-rating-hint">
+            {% if item.status == "approved" %}
+                {% translate "This proposal is approved — the item may enter the trading bay." %}
+            {% else %}
+                {% translate "This proposal is rejected — voting is closed." %}
+            {% endif %}
+        </p>
+        {% elif item.is_owner %}
+        <p class="tbv-rating-hint">{% translate "You cannot rate your own proposal." %}</p>
+        {% elif not user.is_authenticated %}
+        <p class="tbv-rating-hint">
+            <a href="{% url 'login' %}">{% translate "Log in to vote." %}</a>
+        </p>
+        {% else %}
+        {% comment %} One auto-submitting form per card: clicking a star is the
+           vote (last click wins on a repeat). The radios are the essay
+           review's CSS-only widget — reversed DOM order inside a
+           row-reverse flex, so a checked/hovered star lights itself and
+           every star visually to its left. onchange uses requestSubmit()
+           so hx-boost swaps the re-rendered board instead of reloading. {% endcomment %}
+        <form class="tbv-vote-form" method="post"
+              action="{% url 'community:trading_bay_rate' item.id %}">
+            {% csrf_token %}
+            <div class="stars">
+                <input class="star-radio" type="radio" name="rate"
+                       id="tbv-rate-{{ item.id }}-5" value="5"
+                       {% if item.user_rate == 5 %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+                <label class="star" for="tbv-rate-{{ item.id }}-5"
+                       aria-label="{% translate 'Rate 5' %}" title="{% translate 'Rate 5' %}">★</label>
+                <input class="star-radio" type="radio" name="rate"
+                       id="tbv-rate-{{ item.id }}-4" value="4"
+                       {% if item.user_rate == 4 %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+                <label class="star" for="tbv-rate-{{ item.id }}-4"
+                       aria-label="{% translate 'Rate 4' %}" title="{% translate 'Rate 4' %}">★</label>
+                <input class="star-radio" type="radio" name="rate"
+                       id="tbv-rate-{{ item.id }}-3" value="3"
+                       {% if item.user_rate == 3 %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+                <label class="star" for="tbv-rate-{{ item.id }}-3"
+                       aria-label="{% translate 'Rate 3' %}" title="{% translate 'Rate 3' %}">★</label>
+                <input class="star-radio" type="radio" name="rate"
+                       id="tbv-rate-{{ item.id }}-2" value="2"
+                       {% if item.user_rate == 2 %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+                <label class="star" for="tbv-rate-{{ item.id }}-2"
+                       aria-label="{% translate 'Rate 2' %}" title="{% translate 'Rate 2' %}">★</label>
+                <input class="star-radio" type="radio" name="rate"
+                       id="tbv-rate-{{ item.id }}-1" value="1"
+                       {% if item.user_rate == 1 %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+                <label class="star" for="tbv-rate-{{ item.id }}-1"
+                       aria-label="{% translate 'Rate 1' %}" title="{% translate 'Rate 1' %}">★</label>
+                <input class="star-radio" type="radio" name="rate"
+                       id="tbv-rate-{{ item.id }}-0" value="0"
+                       {% if item.user_rate == 0 %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+                <label class="star-zero" for="tbv-rate-{{ item.id }}-0"
+                       aria-label="{% translate 'Rate 0' %}" title="{% translate 'Rate 0' %}">0</label>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</article>

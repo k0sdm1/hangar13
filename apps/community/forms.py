@@ -9,6 +9,8 @@ from apps.community.models import (
     Essay,
     EssayReview,
     ProposedTrack,
+    ProposedTradingBayItem,
+    ProposedTradingBayItemRate,
     RadioPlaylist,
     RadioTrack,
     TradingBayFluidItem,
@@ -182,6 +184,68 @@ class ProposedTrackForm(forms.ModelForm):
         if ProposedTrack.objects.filter(url=value).exists():
             raise ValidationError(_("This video is already on the airwaves."))
         return value
+
+
+class ProposedTradingBayItemForm(forms.ModelForm):
+    """Форма предложения следующего товара в Trading Bay: предложивший
+    называет объект своими словами, при желании добавляет технический
+    идентификатор «id:meta» и указывает цены покупки и продажи.
+    Нулевая цена означает, что объект по ней не покупается или не
+    продаётся, поэтому обе цены не могут быть нулевыми сразу — товар
+    хотя бы как-то должен обращаться. Предложивший проставляется во
+    вью, а не в форме: форма всегда обслуживает конкретного
+    пользователя."""
+
+    class Meta:
+        model = ProposedTradingBayItem
+        fields = ["name", "item_ref", "buy_price", "sell_price"]
+        labels = {
+            "name": _("Object name"),
+            "item_ref": _("Technical identifier (optional)"),
+            "buy_price": _("Buy price"),
+            "sell_price": _("Sell price"),
+        }
+        help_texts = {
+            "name": _(
+                "What you want to buy or sell from the trading bay — in "
+                "your own words."
+            ),
+            "item_ref": _(
+                "Optional «id:meta» — the item's technical identifier "
+                "with metadata, if you know it."
+            ),
+            "buy_price": _("Zero means the object is not bought."),
+            "sell_price": _("Zero means the object is not sold."),
+        }
+
+    def clean_name(self):
+        return self.cleaned_data["name"].strip()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        buy_price = cleaned_data.get("buy_price")
+        sell_price = cleaned_data.get("sell_price")
+        if buy_price is not None and sell_price is not None:
+            if buy_price <= 0 and sell_price <= 0:
+                raise ValidationError(
+                    _(
+                        "The object must be buyable or sellable — set a "
+                        "non-zero buy or sell price."
+                    )
+                )
+        return cleaned_data
+
+
+class ProposedTradingBayItemRateForm(forms.ModelForm):
+    """Оценка предложенного товара: от 0 до 5. Звёзды на доске
+    голосования нарисованы вручную в шаблоне, поэтому форма нужна
+    только для проверки самого числа; пользователь и товар
+    проставляются во вью."""
+
+    class Meta:
+        model = ProposedTradingBayItemRate
+        fields = ["rate"]
+        labels = {"rate": _("Rating")}
 
 
 class RadioTrackProposalForm(forms.ModelForm):

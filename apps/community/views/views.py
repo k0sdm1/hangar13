@@ -17,6 +17,8 @@ from apps.community.forms import (
     EssayForm,
     EssayReviewForm,
     ProposedTrackForm,
+    ProposedTradingBayItemForm,
+    ProposedTradingBayItemRateForm,
     RadioTrackProposalForm,
     TradingBayFluidItemForm,
     TradingBaySolidItemForm,
@@ -28,6 +30,8 @@ from apps.community.models import (
     Project,
     ProposedTrack,
     ProposedTrackRate,
+    ProposedTradingBayItem,
+    ProposedTradingBayItemRate,
     RadioPlaylist,
     TradingBayFluidItem,
     TradingBaySolidItem,
@@ -577,6 +581,153 @@ def trading_bay(request):
     return render(
         request, "community/trading_bay.html", _trading_bay_inventory(request)
     )
+
+
+# Board sorting for the trading bay proposal vote, mirroring the music
+# board: the default read is newest-first; the rating sorts push
+# unrated proposals to the bottom of both directions.
+TRADING_BAY_VOTE_UNRATED_LAST = Case(
+    When(rating_count=0, then=Value(1)), default=Value(0)
+)
+TRADING_BAY_VOTE_SORTS = {
+    "rating_desc": [TRADING_BAY_VOTE_UNRATED_LAST, "-avg_rating"],
+    "rating_asc": [TRADING_BAY_VOTE_UNRATED_LAST, "avg_rating"],
+}
+
+
+def trading_bay_votes(request):
+    """Voting board for the next tradable object: the community
+    proposes what should enter the trading bay — in their own words,
+    with optional «id:meta» — and rates each other's proposals 0–5.
+    Every open proposal is listed with its live rating aggregate; the
+    logged-in visitor's own mark is carried for the star highlight,
+    and a proposal locks itself out of voting for its own author.
+    Decided proposals drop out of the voting section and stay below it
+    as history. The SORT switch reorders the board like the music one;
+    an unknown value falls back to the newest-first default."""
+    sort_key = request.GET.get("sort", "").strip()
+    if sort_key not in TRADING_BAY_VOTE_SORTS:
+        sort_key = ""
+    items = ProposedTradingBayItem.objects.select_related("user").annotate(
+        avg_rating=Avg("rates__rate"), rating_count=Count("rates")
+    )
+    if sort_key:
+        items = items.order_by(*TRADING_BAY_VOTE_SORTS[sort_key])
+    else:
+        items = items.order_by("-pk")
+    # The visitor's own marks in one query, keyed by item id.
+    own_rates = {}
+    if request.user.is_authenticated:
+        own_rates = dict(
+            ProposedTradingBayItemRate.objects.filter(user=request.user).values_list(
+                "item_id", "rate"
+            )
+        )
+    item_list = [
+        {
+            "id": item.pk,
+            "name": item.name,
+            "item_ref": item.item_ref,
+            "buy_price": item.buy_price,
+            "sell_price": item.sell_price,
+            "proposer": item.user.display_name or item.user.username,
+            "created_at": item.created_at,
+            "is_owner": bool(
+                request.user.is_authenticated and item.user_id == request.user.pk
+            ),
+            "avg_rating": item.avg_rating,
+            "rating_count": item.rating_count,
+            "user_rate": own_rates.get(item.pk),
+            "status": item.status,
+        }
+        for item in items
+    ]
+    # Open proposals on top, decided ones below as history — the split
+    # happens here so the template only renders.
+    pending_items = [
+        entry
+        for entry in item_list
+        if entry["status"] == ProposedTradingBayItem.Status.PENDING
+    ]
+    closed_items = [
+        entry
+        for entry in item_list
+        if entry["status"] != ProposedTradingBayItem.Status.PENDING
+    ]
+    return render(
+        request,
+        "community/trading_bay_votes.html",
+        {
+            "pending_items": pending_items,
+            "closed_items": closed_items,
+            "sort_key": sort_key,
+        },
+    )
+
+
+@login_required
+def trading_bay_propose(request):
+    """Form for proposing the next tradable object: the proposer names
+    it in their own words, optionally adds the «id:meta» technical
+    identifier and sets the buy and sell prices — a zero price marks
+    the object as not bought or not sold. A valid submission stores the
+    ProposedTradingBayItem under the logged-in user and returns them to
+    the voting board."""
+    if request.method == "POST":
+        form = ProposedTradingBayItemForm(request.POST)
+        if form.is_valid():
+            item = form.save(commit=False)
+            item.user = request.user
+            item.save()
+            messages.success(
+                request,
+                _("Proposal received — the hangar will weigh it and vote."),
+            )
+            return redirect("community:trading_bay_votes")
+    else:
+        form = ProposedTradingBayItemForm()
+    return render(request, "community/trading_bay_propose.html", {"form": form})
+
+
+@login_required
+def trading_bay_rate(request, item_pk):
+    """Records or updates the visitor's 0–5 rating of a proposal, then
+    sends them back to the board. The star widget on the board is a
+    plain form (one auto-submitting radio per star), so hx-boost swaps
+    the re-rendered board in without a full reload; the same row is
+    updated on a repeat vote — last click wins. Only open proposals
+    accept votes, and an author cannot rate their own proposal."""
+    if request.method != "POST":
+        return redirect("community:trading_bay_votes")
+    item = get_object_or_404(ProposedTradingBayItem, pk=item_pk)
+    if item.status != ProposedTradingBayItem.Status.PENDING:
+        messages.error(
+            request,
+            _("This proposal is not open for votes anymore."),
+        )
+        return redirect("community:trading_bay_votes")
+    if item.user_id == request.user.pk:
+        messages.error(
+            request,
+            _("You cannot rate your own proposal."),
+        )
+        return redirect("community:trading_bay_votes")
+    rate_obj = ProposedTradingBayItemRate.objects.filter(
+        user=request.user, item=item
+    ).first()
+    form = ProposedTradingBayItemRateForm(request.POST, instance=rate_obj)
+    if form.is_valid():
+        rating = form.save(commit=False)
+        rating.user = request.user
+        rating.item = item
+        rating.save()
+        messages.success(request, _("Rating recorded."))
+    else:
+        messages.error(
+            request,
+            _("That rating is not valid — pick a mark from 0 to 5."),
+        )
+    return redirect("community:trading_bay_votes")
 
 
 def projects_about(request):

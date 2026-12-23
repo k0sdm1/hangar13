@@ -25,6 +25,13 @@ urlpatterns = [
         views.trading_bay_admin_edit,
         name="trading_bay_admin_edit",
     ),
+    path("trading-bay/votes/", views.trading_bay_votes, name="trading_bay_votes"),
+    path("trading-bay/propose/", views.trading_bay_propose, name="trading_bay_propose"),
+    path(
+        "trading-bay/votes/<int:item_pk>/rate/",
+        views.trading_bay_rate,
+        name="trading_bay_rate",
+    ),
     path("projects/", views.projects_about, name="about_projects"),
     path("projects/<str:project_code>/", views.project_detail, name="project_detail"),
     path("music-votes/", views.music_votes, name="music_votes"),

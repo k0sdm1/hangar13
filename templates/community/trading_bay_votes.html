@@ -1,0 +1,499 @@
+{% extends 'blank.html' %}
+{% load i18n %}
+
+{% block title %}Hangar 13 // Item Votes{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <p class="sys-line">
+        <span class="sys-dot online"></span>
+        {% translate "SYSTEM STATUS: ONLINE" %}
+        <span class="sys-sep">//</span>
+        {% translate "GATE: TRADING BAY VOTES" %}
+    </p>
+
+    <!-- Terminal messages (e.g. the rating confirmation) -->
+    {% if messages %}
+    <ul class="sys-msg-list">
+        {% for message in messages %}
+        <li class="sys-msg sys-msg--{{ message.tags }}">
+            <span class="sys-dot"></span>
+            {{ message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <!-- Hero -->
+    <section class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="hero-title">{% translate "ITEM VOTES" %}</h1>
+            <p class="hero-sub">
+                {% translate "The hangar's trading bay vote: propose what should be sold or bought next, rate each other's proposals and the best-rated ones may be approved by an admin and added to the pricelist." %}
+            </p>
+        </div>
+    </section>
+
+    <!-- Proposed items -->
+    <section class="row gy-3 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">
+                {% translate "// PROPOSED ITEMS" %}
+            </h2>
+
+            {% if pending_items %}
+            {# Sort lives in the URL as a GET parameter, so the order survives reloads and hx-boost swaps. #}
+            <form method="get" action="" class="tbv-sort-form">
+                <div class="tbv-controls">
+                    <span class="tbv-controls-label">{% translate "SORT" %}</span>
+                    <select class="tbv-sort" name="sort"
+                            aria-label="{% translate 'SORT' %}"
+                            onchange="this.form.requestSubmit()">
+                        <option value="" {% if sort_key == "" %}selected{% endif %}>{% translate "NEWEST FIRST" %}</option>
+                        <option value="rating_desc" {% if sort_key == "rating_desc" %}selected{% endif %}>{% translate "BEST RATED" %}</option>
+                        <option value="rating_asc" {% if sort_key == "rating_asc" %}selected{% endif %}>{% translate "LOWEST RATED" %}</option>
+                    </select>
+                </div>
+            </form>
+            <div class="tbv-card-list">
+                {# The card lives in its own include, so the closed history below renders the same markup read-only. #}
+                {% for item in pending_items %}
+                {% include "community/trading_bay_item_card.html" %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="feature-card tbv-empty">
+                <p class="tbv-empty-text">
+                    {% translate "No items proposed yet — be the first to name the next tradable object." %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Decided proposals: history -->
+    {% if closed_items %}
+    <section class="row gy-3 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">
+                {% translate "// HISTORY" %}
+            </h2>
+            <p class="tbv-history-note">
+                {% translate "Decided proposals: an approved item may enter the trading bay, a rejected one stays here as history. Voting is closed on both." %}
+            </p>
+            <div class="tbv-card-list">
+                {% for item in closed_items %}
+                {% include "community/trading_bay_item_card.html" with closed=True %}
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Propose -->
+    <section class="row">
+        <div class="col-12 text-center">
+            <a class="btn tbv-propose-btn" href="{% url 'community:trading_bay_propose' %}">
+                {% translate "PROPOSE AN ITEM" %}
+            </a>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    .hero-title {
+        font-size: 2.4rem;
+        color: var(--amber);
+        letter-spacing: 4px;
+        text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255, 176, 0, 0.55);
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-sub {
+        color: var(--neon-green);
+        font-size: 0.85rem;
+        line-height: 1.8;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .sys-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .sys-sep {
+        color: var(--rust-light);
+    }
+
+    .sys-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neon-green);
+        box-shadow: 0 0 8px var(--neon-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .sys-msg-list {
+        list-style: none;
+        margin: 0 0 1.5rem;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sys-msg {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 8px 12px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: 2px solid var(--metal-shadow);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .sys-msg--success {
+        color: var(--neon-green);
+        border-color: rgba(57, 255, 20, 0.45);
+    }
+
+    .sys-msg--error {
+        color: var(--rust-light);
+        border-color: rgba(140, 90, 60, 0.75);
+    }
+
+    .section-title {
+        color: var(--neon-green);
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+        margin-bottom: 1rem;
+    }
+
+    .feature-card {
+        border: 3px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 1.2rem;
+        box-shadow: 3px 3px 0 #000;
+    }
+
+    .feature-card:hover {
+        border-color: var(--metal-grey);
+    }
+
+    /* Empty board readout */
+    .tbv-empty {
+        text-align: center;
+        padding: 2rem 1.2rem;
+    }
+
+    .tbv-empty-text {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.7rem;
+        line-height: 2;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+    }
+
+    /* Propose call-to-action */
+    .tbv-propose-btn {
+        display: inline-block;
+        margin-top: 0.5rem;
+    }
+
+    /* ---- Board sort switch ---- */
+    .tbv-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .tbv-controls-label {
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .tbv-sort {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-shadow);
+        color: #ddd;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.72rem;
+    }
+
+    .tbv-sort:focus {
+        outline: none;
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35);
+    }
+
+    /* ---- Proposed-item board ---- */
+    .tbv-card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    .tbv-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .tbv-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .tbv-card-id {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .tbv-card-name {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.8rem;
+        line-height: 1.6;
+        color: var(--amber);
+        text-shadow: 0 0 8px rgba(255, 176, 0, 0.45);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        word-break: break-word;
+    }
+
+    .tbv-card-meta {
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .tbv-card-proposer {
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.35);
+    }
+
+    .tbv-card-ref {
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.35);
+        word-break: break-all;
+    }
+
+    /* Proposed buy/sell prices, shown like the pricelist: zero is "[-]" */
+    .tbv-card-prices {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    .tbv-price {
+        font-family: 'Press Start 2P', 'Segoe UI Symbol', sans-serif;
+        font-size: 0.55rem;
+        line-height: 1;
+        text-transform: uppercase;
+        background-color: rgba(0, 0, 0, 0.35);
+        border: 2px solid var(--metal-grey);
+        padding: 8px 10px;
+        box-shadow: 2px 2px 0 #000;
+    }
+
+    .tbv-price--buy {
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.45);
+    }
+
+    .tbv-price--sell {
+        color: var(--amber);
+        text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+    }
+
+    /* ---- Closed-history card: status badge + dimmed card ---- */
+    .tbv-status {
+        display: inline-block;
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.5rem;
+        letter-spacing: 1px;
+        border: 2px solid;
+        padding: 0.35rem 0.5rem;
+        vertical-align: middle;
+        text-shadow: 1px 1px 0 #000;
+    }
+
+    .tbv-status--approved {
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+    }
+
+    .tbv-status--rejected {
+        color: #ff4444;
+        border-color: #ff4444;
+    }
+
+    .tbv-card--closed {
+        opacity: 0.85;
+    }
+
+    .tbv-history-note {
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    /* ---- Rating readout + star vote ---- */
+    .tbv-rating {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .tbv-rating-overall {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+    }
+
+    .tbv-avg {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.9rem;
+        color: var(--amber);
+        text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+    }
+
+    .tbv-votes {
+        font-size: 0.7rem;
+        color: var(--metal-grey);
+    }
+
+    .tbv-rating-word {
+        font-size: 0.6rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .tbv-rating-hint {
+        font-size: 0.65rem;
+        color: var(--metal-grey);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .tbv-rating-hint a {
+        color: var(--neon-green);
+        text-shadow: 0 0 6px rgba(57, 255, 20, 0.35);
+    }
+
+    .tbv-vote-form {
+        display: contents;
+    }
+
+    /* --- CSS-only star rating (0-5), the essay review widget --- */
+    .stars {
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 0.5rem;
+        position: relative;
+        width: fit-content;
+    }
+
+    .star-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .star {
+        font-size: 1.6rem;
+        line-height: 1;
+        color: #4a4a4a;
+        cursor: pointer;
+        text-shadow: 1px 1px 0 #000;
+        transition: color 0.15s, text-shadow 0.15s;
+    }
+
+    /* Hover preview: DOM order is reversed (row-reverse), so a star's
+       following siblings are the visually preceding ones. */
+    .star:hover,
+    .stars:hover .star:hover ~ .star {
+        color: var(--amber);
+        text-shadow: 0 0 10px rgba(255, 176, 0, 0.7), 1px 1px 0 #000;
+    }
+
+    .star-radio:checked + .star,
+    .star-radio:checked ~ .star {
+        color: var(--amber);
+        text-shadow: 0 0 10px rgba(255, 176, 0, 0.7), 1px 1px 0 #000;
+    }
+
+    .star-radio:focus-visible + .star,
+    .star-radio:focus-visible + .star-zero {
+        outline: 2px solid var(--neon-green);
+        outline-offset: 2px;
+    }
+
+    .star-zero {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.6rem;
+        color: #666;
+        border: 2px solid var(--metal-shadow);
+        background-color: rgba(20, 20, 20, 0.8);
+        padding: 0.65rem 0.6rem;
+        cursor: pointer;
+        box-shadow: 2px 2px 0 #000;
+        transition: color 0.15s, border-color 0.15s;
+    }
+
+    .star-radio:checked + .star-zero {
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+        box-shadow: 0 0 8px rgba(57, 255, 20, 0.35), 2px 2px 0 #000;
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+        }
+        .hero-sub {
+            font-size: 0.7rem;
+        }
+        .sys-line {
+            font-size: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}

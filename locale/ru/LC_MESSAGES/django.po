@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 01:06+0300\n"
+"POT-Creation-Date: 2026-12-23 04:04+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -74,7 +74,7 @@ msgstr "Это отображаемое имя уже занято."
 msgid "The visible name has been updated."
 msgstr "Отображаемое имя обновлено."
 
-#: .\apps\community\forms.py:49
+#: .\apps\community\forms.py:51
 msgid ""
 "This does not look like a YouTube video: paste a link like https://"
 "www.youtube.com/watch?v=… or the 11-symbol video id."
@@ -82,26 +82,26 @@ msgstr ""
 "Похоже, это не YouTube-видео: вставьте ссылку вида https://www.youtube.com/"
 "watch?v=… или 11-символьный id видео."
 
-#: .\apps\community\forms.py:65
+#: .\apps\community\forms.py:67
 msgid "Minecraft username"
 msgstr "Никнейм в Minecraft"
 
-#: .\apps\community\forms.py:68
+#: .\apps\community\forms.py:70
 msgid ""
 "The exact name you will play from — this is what goes into the whitelist."
 msgstr ""
 "Точный никнейм, с которого вы будете играть — именно он попадёт в белый "
 "список."
 
-#: .\apps\community\forms.py:74
+#: .\apps\community\forms.py:76
 msgid "Essay"
 msgstr "Эссе"
 
-#: .\apps\community\forms.py:76
+#: .\apps\community\forms.py:78
 msgid "At least 300 words. Convince the wardens that you are worthy."
 msgstr "Не менее 300 слов. Убедите стражей, что вы этого достойны."
 
-#: .\apps\community\forms.py:88
+#: .\apps\community\forms.py:90
 msgid ""
 "A Minecraft username is 3-16 characters long and may contain only letters, "
 "digits and underscore."
@@ -109,7 +109,7 @@ msgstr ""
 "Никнейм в Minecraft длиной 3-16 символов может содержать только буквы, цифры "
 "и подчёркивание."
 
-#: .\apps\community\forms.py:100
+#: .\apps\community\forms.py:102
 #, python-format
 msgid ""
 "The essay must contain at least %(required)s words; yours has %(given)s. The "
@@ -118,24 +118,24 @@ msgstr ""
 "Эссе должно содержать не менее %(required)s слов; в вашем — %(given)s. "
 "Стражи ждут полную историю."
 
-#: .\apps\community\forms.py:125
+#: .\apps\community\forms.py:127
 msgid "The review needs words — a verdict without feedback is silence."
 msgstr ""
 
-#: .\apps\community\forms.py:168 .\apps\community\forms.py:221
+#: .\apps\community\forms.py:170 .\apps\community\forms.py:285
 msgid "Track name"
 msgstr "Название трека"
 
-#: .\apps\community\forms.py:169 .\apps\community\forms.py:222
+#: .\apps\community\forms.py:171 .\apps\community\forms.py:286
 msgid "YouTube link or video id"
 msgstr "Ссылка на YouTube или id видео"
 
-#: .\apps\community\forms.py:170 .\apps\community\forms.py:201
-#: .\templates\blank.html:1755 .\templates\blank.html:1776
+#: .\apps\community\forms.py:172 .\apps\community\forms.py:265
+#: .\templates\blank.html:1756 .\templates\blank.html:1777
 msgid "Playlist"
 msgstr "Плейлист"
 
-#: .\apps\community\forms.py:174
+#: .\apps\community\forms.py:176
 msgid ""
 "Paste a full YouTube link (https://www.youtube.com/watch?v=…) or just the 11-"
 "symbol video id — only the id is stored."
@@ -143,35 +143,84 @@ msgstr ""
 "Вставьте полную ссылку на YouTube (https://www.youtube.com/watch?v=…) или "
 "просто 11-символьный id видео — хранится только id."
 
-#: .\apps\community\forms.py:183 .\apps\community\forms.py:249
+#: .\apps\community\forms.py:185 .\apps\community\forms.py:313
 msgid "This video is already on the airwaves."
 msgstr "Это видео уже в эфире."
 
 #: .\apps\community\forms.py:203
+msgid "Object name"
+msgstr "Название объекта"
+
+#: .\apps\community\forms.py:204
+msgid "Technical identifier (optional)"
+msgstr "Технический идентификатор (необязательно)"
+
+#: .\apps\community\forms.py:205
+msgid "Buy price"
+msgstr "Цена покупки"
+
+#: .\apps\community\forms.py:206
+msgid "Sell price"
+msgstr "Цена продажи"
+
+#: .\apps\community\forms.py:210
+msgid "What you want to buy or sell from the trading bay — in your own words."
+msgstr "Что вы хотите покупать или продавать в торговом отсеке — своими словами."
+
+#: .\apps\community\forms.py:214
+msgid ""
+"Optional «id:meta» — the item's technical identifier with metadata, if you "
+"know it."
+msgstr ""
+"Необязательный «id:meta» — технический идентификатор объекта с метаданными, "
+"если он вам известен."
+
+#: .\apps\community\forms.py:217
+msgid "Zero means the object is not bought."
+msgstr "Ноль означает, что объект не покупается."
+
+#: .\apps\community\forms.py:218
+msgid "Zero means the object is not sold."
+msgstr "Ноль означает, что объект не продаётся."
+
+#: .\apps\community\forms.py:232
+msgid ""
+"The object must be buyable or sellable — set a non-zero buy or sell price."
+msgstr ""
+"Объект должен покупаться или продаваться — укажите ненулевую цену покупки "
+"или продажи."
+
+#: .\apps\community\forms.py:248
+msgid "Rating"
+msgstr "Оценка"
+
+#: .\apps\community\forms.py:267
 msgid ""
 "Pick an existing playlist for the track — matching ones are at the top. "
 "Leave it empty to play the track on its own."
-msgstr "Выберите существующий плейлист для трека — подходящие наверху."
-"Оставьте пустым, чтобы трек играл сам по себе."
+msgstr ""
+"Выберите существующий плейлист для трека — подходящие наверху.Оставьте "
+"пустым, чтобы трек играл сам по себе."
 
-#: .\apps\community\forms.py:209
+#: .\apps\community\forms.py:273
 msgid "New playlist name"
 msgstr "Новое имя плейлиста"
 
-#: .\apps\community\forms.py:211
+#: .\apps\community\forms.py:275
 msgid ""
 "Fill this in to put the track into a playlist created from this name — an "
 "existing playlist with the same name is reused instead. This wins over the "
 "dropdown."
-msgstr "Заполните это поле, чтобы поместить трек в плейлист, созданный из"
-"этого имени — существующий плейлист с таким же именем будет переиспользован. "
-"Это поле приоритетнее выпадающего списка."
+msgstr ""
+"Заполните это поле, чтобы поместить трек в плейлист, созданный изэтого имени "
+"— существующий плейлист с таким же именем будет переиспользован. Это поле "
+"приоритетнее выпадающего списка."
 
-#: .\apps\community\forms.py:236 .\templates\blank.html:1759
+#: .\apps\community\forms.py:300 .\templates\blank.html:1760
 msgid "[no playlist]"
 msgstr "[без плейлиста]"
 
-#: .\apps\community\forms.py:261
+#: .\apps\community\forms.py:325
 msgid "Pick a playlist from the list."
 msgstr "Выберите плейлист из списка."
 
@@ -191,12 +240,12 @@ msgstr ""
 msgid "Техническое название жидкости"
 msgstr ""
 
-#: .\apps\community\views\views.py:196
+#: .\apps\community\views\views.py:200
 msgid ""
 "You are already an accepted member of the server — the gate is open for you."
 msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
 
-#: .\apps\community\views\views.py:205
+#: .\apps\community\views\views.py:209
 msgid ""
 "Your application is still under review. Wait for the verdict before "
 "submitting another essay."
@@ -204,7 +253,7 @@ msgstr ""
 "Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
 "новое эссе."
 
-#: .\apps\community\views\views.py:214
+#: .\apps\community\views\views.py:218
 msgid ""
 "Before the essay: read the community rules and accept them. The wardens "
 "expect agreement before words."
@@ -212,7 +261,7 @@ msgstr ""
 "Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
 "прежде, чем слов."
 
-#: .\apps\community\views\views.py:232
+#: .\apps\community\views\views.py:236
 msgid ""
 "Application received. The wardens will consider your essay; the verdict "
 "arrives as a change of your role."
@@ -220,59 +269,81 @@ msgstr ""
 "Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
 "вашей роли."
 
-#: .\apps\community\views\views.py:267 .\apps\community\views\views.py:347
-#: .\apps\community\views\views.py:746
+#: .\apps\community\views\views.py:271 .\apps\community\views\views.py:351
+#: .\apps\community\views\views.py:897
 msgid "Unknown review action."
 msgstr "Неизвестное действие проверки."
 
-#: .\apps\community\views\views.py:277 .\apps\community\views\views.py:340
+#: .\apps\community\views\views.py:281 .\apps\community\views\views.py:344
 msgid "This essay is not pending anymore — it has already been reviewed."
 msgstr "Это эссе больше не на рассмотрении — его уже проверили."
 
-#: .\apps\community\views\views.py:289 .\apps\community\views\views.py:361
+#: .\apps\community\views\views.py:293 .\apps\community\views\views.py:365
 #, python-format
 msgid "Essay #%s accepted. The candidate joins the server."
 msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
 
-#: .\apps\community\views\views.py:294 .\apps\community\views\views.py:366
+#: .\apps\community\views\views.py:298 .\apps\community\views\views.py:370
 #, python-format
 msgid "Essay #%s rejected. The candidate may try again."
 msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
 
-#: .\apps\community\views\views.py:502
+#: .\apps\community\views\views.py:506
 #, python-format
 msgid "Solid item added to the trading bay: %(name)s"
 msgstr "Твёрдый предмет добавлен в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:512
+#: .\apps\community\views\views.py:516
 #, python-format
 msgid "Fluid added to the trading bay: %(name)s"
 msgstr "Жидкость добавлена в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:516
+#: .\apps\community\views\views.py:520
 msgid "Unknown item type."
 msgstr "Неизвестный тип предмета."
 
-#: .\apps\community\views\views.py:556
+#: .\apps\community\views\views.py:560
 #, python-format
 msgid "Trading bay entry updated: %(name)s"
 msgstr ""
 
-#: .\apps\community\views\views.py:700
+#: .\apps\community\views\views.py:684
+msgid "Proposal received — the hangar will weigh it and vote."
+msgstr "Предложение получено — ангар взвесит его и проголосует."
+
+#: .\apps\community\views\views.py:706
+msgid "This proposal is not open for votes anymore."
+msgstr "Это предложение больше не открыто для голосования."
+
+#: .\apps\community\views\views.py:712
+#: .\templates\community\music_track_card.html:104
+#: .\templates\community\trading_bay_item_card.html:67
+msgid "You cannot rate your own proposal."
+msgstr "Нельзя оценивать собственное предложение."
+
+#: .\apps\community\views\views.py:724
+msgid "Rating recorded."
+msgstr "Оценка засчитана."
+
+#: .\apps\community\views\views.py:728
+msgid "That rating is not valid — pick a mark from 0 to 5."
+msgstr "Такая оценка недействительна — выберите отметку от 0 до 5."
+
+#: .\apps\community\views\views.py:851
 msgid "Proposal received — the hangar will listen and vote."
 msgstr "Предложение получено — ангар послушает и проголосует."
 
-#: .\apps\community\views\views.py:739
+#: .\apps\community\views\views.py:890
 msgid "This proposal is not pending anymore — it has already been decided."
-msgstr "Это предложение больше не на рассмотрении — по нему уже вынесено"
-"решение."
+msgstr ""
+"Это предложение больше не на рассмотрении — по нему уже вынесенорешение."
 
-#: .\apps\community\views\views.py:753
+#: .\apps\community\views\views.py:904
 #, python-format
 msgid "Proposal #%s rejected. It stays on the board as history."
 msgstr "Предложение #%s отклонено. Оно остаётся на доске как история."
 
-#: .\apps\community\views\views.py:776
+#: .\apps\community\views\views.py:927
 #, python-format
 msgid "Proposal #%s approved — the track is on the airwaves."
 msgstr "Предложение #%s одобрено — трек в эфире."
@@ -376,7 +447,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1796 .\templates\community\index.html:75
+#: .\templates\blank.html:1797 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -525,6 +596,8 @@ msgstr "Войти"
 #: .\templates\community\trading_bay.html:11
 #: .\templates\community\trading_bay_admin.html:21
 #: .\templates\community\trading_bay_admin_edit.html:21
+#: .\templates\community\trading_bay_propose.html:11
+#: .\templates\community\trading_bay_votes.html:11
 msgid "SYSTEM STATUS: ONLINE"
 msgstr "СТАТУС СИСТЕМЫ: В СЕТИ"
 
@@ -737,78 +810,82 @@ msgstr ""
 msgid "add new music"
 msgstr "добавить новую музыку"
 
-#: .\templates\blank.html:1706
+#: .\templates\blank.html:1695
+msgid "next tradable object"
+msgstr "следующий торгуемый объект"
+
+#: .\templates\blank.html:1707
 msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
-#: .\templates\blank.html:1707
+#: .\templates\blank.html:1708
 msgid "YouTube blocked"
 msgstr "YouTube заблокирован"
 
-#: .\templates\blank.html:1708
+#: .\templates\blank.html:1709
 msgid "No tracks"
 msgstr "Нет треков"
 
-#: .\templates\blank.html:1710
+#: .\templates\blank.html:1711
 msgid "Favorites"
 msgstr "Избранное"
 
-#: .\templates\blank.html:1711
+#: .\templates\blank.html:1712
 msgid "Add to favorites"
 msgstr "Добавить в избранное"
 
-#: .\templates\blank.html:1712
+#: .\templates\blank.html:1713
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
-#: .\templates\blank.html:1724 .\templates\blank.html:1726
-#: .\templates\blank.html:1727 .\templates\community\music_track_card.html:53
+#: .\templates\blank.html:1725 .\templates\blank.html:1727
+#: .\templates\blank.html:1728 .\templates\community\music_track_card.html:53
 #: .\templates\community\music_votes.html:164
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1725 .\templates\community\music_votes.html:164
+#: .\templates\blank.html:1726 .\templates\community\music_votes.html:164
 msgid "Stop"
 msgstr "Стоп"
 
-#: .\templates\blank.html:1729 .\templates\blank.html:1730
+#: .\templates\blank.html:1730 .\templates\blank.html:1731
 msgid "Next"
 msgstr "Далее"
 
-#: .\templates\blank.html:1733 .\templates\blank.html:1734
+#: .\templates\blank.html:1734 .\templates\blank.html:1735
 #: .\templates\community\music_track_card.html:59
 msgid "Volume"
 msgstr "Громкость"
 
-#: .\templates\blank.html:1736 .\templates\blank.html:1738
+#: .\templates\blank.html:1737 .\templates\blank.html:1739
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: .\templates\blank.html:1737
+#: .\templates\blank.html:1738
 msgid "Expand"
 msgstr "Развернуть"
 
-#: .\templates\blank.html:1743 .\templates\blank.html:1744
+#: .\templates\blank.html:1744 .\templates\blank.html:1745
 msgid "Track position"
 msgstr "Позиция трека"
 
-#: .\templates\blank.html:1758
+#: .\templates\blank.html:1759
 msgid "All tracks"
 msgstr "Все треки"
 
-#: .\templates\blank.html:1796 .\templates\community\index.html:76
+#: .\templates\blank.html:1797 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1805
+#: .\templates\blank.html:1806
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1812
+#: .\templates\blank.html:1813
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:2911
+#: .\templates\blank.html:2912
 msgid ""
 "This site uses cookies to keep you signed in and remember your settings. We "
 "don't use cookies for ads or tracking."
@@ -816,15 +893,15 @@ msgstr ""
 "Этот сайт использует cookie, чтобы удерживать вас в системе и запоминать "
 "ваши настройки. Для рекламы или отслеживания мы cookie не используем."
 
-#: .\templates\blank.html:2914
+#: .\templates\blank.html:2915
 msgid "Accept all cookies"
 msgstr "Принять все cookie"
 
-#: .\templates\blank.html:2937
+#: .\templates\blank.html:2938
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:2939
+#: .\templates\blank.html:2940
 msgid "go to review"
 msgstr "перейти к проверке"
 
@@ -1057,10 +1134,12 @@ msgstr ""
 "и добавить в плеер."
 
 #: .\templates\community\music_propose.html:30
+#: .\templates\community\trading_bay_propose.html:30
 msgid "// THE PROPOSAL"
 msgstr "// ПРЕДЛОЖЕНИЕ"
 
 #: .\templates\community\music_propose.html:59
+#: .\templates\community\trading_bay_propose.html:59
 msgid "PROPOSE"
 msgstr "ПРЕДЛОЖИТЬ"
 
@@ -1071,6 +1150,7 @@ msgstr "НАЗАД К ГОЛОСОВАНИЯМ ЗА МУЗЫКУ"
 #: .\templates\community\music_track_card.html:20
 #: .\templates\community\music_track_review.html:41
 #: .\templates\community\music_track_review.html:152
+#: .\templates\community\trading_bay_item_card.html:18
 msgid "APPROVED"
 msgstr "ОДОБРЕНО"
 
@@ -1079,11 +1159,13 @@ msgstr "ОДОБРЕНО"
 #: .\templates\community\music_track_review.html:154
 #: .\templates\community\server_review.html:95
 #: .\templates\community\server_review_essay.html:43
-#: .\templates\community\server_review_essay.html:125
+#: .\templates\community\server_review_essay.html:126
+#: .\templates\community\trading_bay_item_card.html:20
 msgid "REJECTED"
 msgstr "ОТКЛОНЕНО"
 
 #: .\templates\community\music_track_card.html:28
+#: .\templates\community\trading_bay_item_card.html:26
 msgid "proposed by"
 msgstr "предложил"
 
@@ -1105,11 +1187,13 @@ msgid "Timeline"
 msgstr "Таймлайн"
 
 #: .\templates\community\music_track_card.html:66
+#: .\templates\community\trading_bay_item_card.html:52
 msgid "Overall rating"
 msgstr "Общий рейтинг"
 
 #: .\templates\community\music_track_card.html:69
 #: .\templates\community\music_track_review.html:67
+#: .\templates\community\trading_bay_item_card.html:55
 msgid "ratings"
 msgstr "оценок"
 
@@ -1118,38 +1202,42 @@ msgid "This proposal is approved — the track is on the airwaves."
 msgstr "Это предложение одобрено — трек вышел в эфир."
 
 #: .\templates\community\music_track_card.html:77
+#: .\templates\community\trading_bay_item_card.html:63
 msgid "This proposal is rejected — voting is closed."
 msgstr "Это предложение отклонено — голосование закрыто."
 
 #: .\templates\community\music_track_card.html:85
+#: .\templates\community\trading_bay_item_card.html:119
 msgid "Rate 0"
 msgstr "Оценка 0"
 
 #: .\templates\community\music_track_card.html:88
+#: .\templates\community\trading_bay_item_card.html:113
 msgid "Rate 1"
 msgstr "Оценка 1"
 
 #: .\templates\community\music_track_card.html:91
+#: .\templates\community\trading_bay_item_card.html:107
 msgid "Rate 2"
 msgstr "Оценка 2"
 
 #: .\templates\community\music_track_card.html:94
+#: .\templates\community\trading_bay_item_card.html:101
 msgid "Rate 3"
 msgstr "Оценка 3"
 
 #: .\templates\community\music_track_card.html:97
+#: .\templates\community\trading_bay_item_card.html:95
 msgid "Rate 4"
 msgstr "Оценка 4"
 
 #: .\templates\community\music_track_card.html:100
+#: .\templates\community\trading_bay_item_card.html:89
 msgid "Rate 5"
 msgstr "Оценка 5"
 
-#: .\templates\community\music_track_card.html:104
-msgid "You cannot rate your own proposal."
-msgstr "Нельзя оценивать собственное предложение."
-
 #: .\templates\community\music_track_card.html:107
+#: .\templates\community\trading_bay_item_card.html:70
 msgid "Log in to vote."
 msgstr "Войдите, чтобы голосовать."
 
@@ -1199,8 +1287,9 @@ msgstr "похожее имя"
 msgid ""
 "Nothing matched the proposed playlist tag — pick an existing playlist from "
 "the dropdown or type a new name."
-msgstr "Ничего не совпало с предложенным тегом плейлиста — выберите"
-"существующий плейлист из списка или введите новое имя."
+msgstr ""
+"Ничего не совпало с предложенным тегом плейлиста — выберитесуществующий "
+"плейлист из списка или введите новое имя."
 
 #: .\templates\community\music_track_review.html:122
 msgid "Stored as the bare video id; a full YouTube link is accepted too."
@@ -1211,7 +1300,7 @@ msgid "APPROVE — ADD TO RADIO"
 msgstr "ОДОБРИТЬ — ДОБАВИТЬ НА РАДИО"
 
 #: .\templates\community\music_track_review.html:145
-#: .\templates\community\server_review_essay.html:116
+#: .\templates\community\server_review_essay.html:117
 msgid "REJECT"
 msgstr "ОТКЛОНИТЬ"
 
@@ -1219,15 +1308,17 @@ msgstr "ОТКЛОНИТЬ"
 msgid ""
 "This proposal was approved — a real RadioTrack was created from it and the "
 "proposal stays here as history."
-msgstr "Это предложение одобрено — из него создан настоящий трек радио, а"
-"само предложение остаётся здесь как история."
+msgstr ""
+"Это предложение одобрено — из него создан настоящий трек радио, асамо "
+"предложение остаётся здесь как история."
 
 #: .\templates\community\music_track_review.html:161
 msgid ""
 "This proposal was rejected — the track never joined the airwaves, and the "
 "proposal stays here as history."
-msgstr "Это предложение отклонено — трек так и не попал в эфир, а предложение"
-"остаётся здесь как история."
+msgstr ""
+"Это предложение отклонено — трек так и не попал в эфир, а "
+"предложениеостаётся здесь как история."
 
 #: .\templates\community\music_votes.html:13
 msgid "GATE: MUSIC VOTES"
@@ -1254,18 +1345,23 @@ msgstr "// ПРЕДЛОЖЕННЫЕ ТРЕКИ"
 
 #: .\templates\community\music_votes.html:49
 #: .\templates\community\music_votes.html:51
+#: .\templates\community\trading_bay_votes.html:49
+#: .\templates\community\trading_bay_votes.html:51
 msgid "SORT"
 msgstr "СОРТИРОВКА"
 
 #: .\templates\community\music_votes.html:53
+#: .\templates\community\trading_bay_votes.html:53
 msgid "NEWEST FIRST"
 msgstr "СНАЧАЛА НОВЫЕ"
 
 #: .\templates\community\music_votes.html:54
+#: .\templates\community\trading_bay_votes.html:54
 msgid "BEST RATED"
 msgstr "ЛУЧШИЕ ОЦЕНКИ"
 
 #: .\templates\community\music_votes.html:55
+#: .\templates\community\trading_bay_votes.html:55
 msgid "LOWEST RATED"
 msgstr "ХОДУДШИЕ ОЦЕНКИ"
 
@@ -1274,6 +1370,7 @@ msgid "No tracks proposed yet — be the first to put a track on the airwaves."
 msgstr "Треки ещё не предложены — станьте первым, кто выведет трек в эфир."
 
 #: .\templates\community\music_votes.html:80
+#: .\templates\community\trading_bay_votes.html:80
 msgid "// HISTORY"
 msgstr "// ИСТОРИЯ"
 
@@ -1281,8 +1378,9 @@ msgstr "// ИСТОРИЯ"
 msgid ""
 "Decided proposals: an approved track is on the airwaves, a rejected one "
 "stays here as history. Voting is closed on both."
-msgstr "Завершённые предложения: одобренный трек — в эфире, отклонённое"
-"предложение остаётся здесь как история. Голосование закрыто для обоих."
+msgstr ""
+"Завершённые предложения: одобренный трек — в эфире, отклонённое предложение "
+"остаётся здесь как история. Голосование закрыто для обоих."
 
 #: .\templates\community\music_votes.html:98
 msgid "PROPOSE YOUR TRACK"
@@ -1666,7 +1764,7 @@ msgstr "// ВАША ЗАЯВКА"
 #: .\templates\community\server.html:89 .\templates\community\server.html:138
 #: .\templates\community\server_review.html:93
 #: .\templates\community\server_review_essay.html:41
-#: .\templates\community\server_review_essay.html:123
+#: .\templates\community\server_review_essay.html:124
 msgid "ACCEPTED"
 msgstr "ПРИНЯТО"
 
@@ -1733,25 +1831,21 @@ msgstr "АРХИВ ВАШИХ ЭССЕ"
 
 #: .\templates\community\server.html:154
 #: .\templates\community\server_review.html:112
-#: .\templates\community\server_review_essay.html:130
-#, fuzzy
-#| msgid "GATE: WARDEN REVIEW"
+#: .\templates\community\server_review_essay.html:131
 msgid "WARDEN'S REVIEW"
 msgstr "ШЛЮЗ: ПРОВЕРКА СТРАЖЕЙ"
 
 #: .\templates\community\server.html:158
 #: .\templates\community\server_review.html:116
-#: .\templates\community\server_review_essay.html:131
+#: .\templates\community\server_review_essay.html:132
 msgid "Mark"
 msgstr ""
 
 #: .\templates\community\server.html:164
 #: .\templates\community\server_review.html:122
-#: .\templates\community\server_review_essay.html:134
-#, fuzzy
-#| msgid "review"
+#: .\templates\community\server_review_essay.html:135
 msgid "Reviewed"
-msgstr "проверка"
+msgstr "Проверено"
 
 #: .\templates\community\server.html:179
 msgid "Worthiness is not granted — it is proven."
@@ -1804,27 +1898,22 @@ msgid "ESSAY REVIEW"
 msgstr "ПРОВЕРКА ЭССЕ"
 
 #: .\templates\community\server_review.html:30
-#, fuzzy
-#| msgid ""
-#| "Pending applications awaiting the warden's verdict. Accepting admits the "
-#| "candidate to the server; rejecting sends them back to the gate."
 msgid ""
 "Pending applications awaiting the warden's verdict. Open an essay to leave a "
 "review and judge it — accepting admits the candidate to the server; "
 "rejecting sends them back to the gate."
 msgstr ""
-"Заявки в ожидании вердикта стражи. Принятие допускает кандидата к серверу; "
-"отклонение возвращает его к шлюзу."
+"Заявки в ожидании вердикта стражи. Откройте эссе, чтобы оставить отзыв и "
+"вынести вердикт — принятие допускает кандидата к серверу; отклонение "
+"возвращает его к шлюзу."
 
 #: .\templates\community\server_review.html:51
 msgid "Read the essay"
 msgstr "Прочитать эссе"
 
 #: .\templates\community\server_review.html:59
-#, fuzzy
-#| msgid "NO PENDING ESSAYS"
 msgid "OPEN ESSAY"
-msgstr "НЕТ ЭССЕ НА РАССМОТРЕНИИ"
+msgstr "ОТКРЫТЬ ЭССЕ"
 
 #: .\templates\community\server_review.html:70
 msgid "NO PENDING ESSAYS"
@@ -1860,25 +1949,25 @@ msgstr ""
 msgid "Submitted"
 msgstr ""
 
-#: .\templates\community\server_review_essay.html:69
+#: .\templates\community\server_review_essay.html:70
 msgid "WARDEN'S COMMENT"
 msgstr ""
 
-#: .\templates\community\server_review_essay.html:74
+#: .\templates\community\server_review_essay.html:75
 msgid ""
 "Tell the candidate what the wardens saw — what convinced you and what still "
 "weakens the essay."
 msgstr ""
 
-#: .\templates\community\server_review_essay.html:80
+#: .\templates\community\server_review_essay.html:81
 msgid "MARK"
 msgstr ""
 
-#: .\templates\community\server_review_essay.html:113
+#: .\templates\community\server_review_essay.html:114
 msgid "ACCEPT"
 msgstr "ПРИНЯТЬ"
 
-#: .\templates\community\server_review_essay.html:139
+#: .\templates\community\server_review_essay.html:140
 msgid "No review was left for this essay."
 msgstr ""
 
@@ -1896,12 +1985,16 @@ msgstr ""
 "по названию, моду или предмету, сортируйте по цене покупки или продажи — "
 "каждый список ищется и сортируется независимо."
 
-#: .\templates\community\trading_bay.html:28
+#: .\templates\community\trading_bay.html:29
+msgid "VOTE FOR THE NEXT ITEM"
+msgstr "ГОЛОСОВАТЬ ЗА СЛЕДУЮЩИЙ ОБЪЕКТ"
+
+#: .\templates\community\trading_bay.html:37
 #: .\templates\community\trading_bay_admin.html:38
 msgid "// INVENTORY"
 msgstr "// ИНВЕНТАРЬ"
 
-#: .\templates\community\trading_bay.html:30
+#: .\templates\community\trading_bay.html:39
 msgid ""
 "What the trading API currently serves. Every list is searched and sorted "
 "independently."
@@ -1909,58 +2002,58 @@ msgstr ""
 "То, что сейчас отдаёт торговый API. Каждый список ищется и сортируется "
 "независимо."
 
-#: .\templates\community\trading_bay.html:35
+#: .\templates\community\trading_bay.html:44
 #: .\templates\community\trading_bay_admin.html:45
 msgid "SOLID ITEMS"
 msgstr "ТВЁРДЫЕ ПРЕДМЕТЫ"
 
-#: .\templates\community\trading_bay.html:42
-#: .\templates\community\trading_bay.html:116
+#: .\templates\community\trading_bay.html:51
+#: .\templates\community\trading_bay.html:125
 #: .\templates\community\trading_bay_admin.html:52
 #: .\templates\community\trading_bay_admin.html:150
 msgid "INSERTION ORDER"
 msgstr "ПОРЯДОК ДОБАВЛЕНИЯ"
 
-#: .\templates\community\trading_bay.html:43
-#: .\templates\community\trading_bay.html:117
+#: .\templates\community\trading_bay.html:52
+#: .\templates\community\trading_bay.html:126
 #: .\templates\community\trading_bay_admin.html:53
 #: .\templates\community\trading_bay_admin.html:151
 msgid "BUY ASC"
 msgstr "ПОКУПКА ↑"
 
-#: .\templates\community\trading_bay.html:44
-#: .\templates\community\trading_bay.html:118
+#: .\templates\community\trading_bay.html:53
+#: .\templates\community\trading_bay.html:127
 #: .\templates\community\trading_bay_admin.html:54
 #: .\templates\community\trading_bay_admin.html:152
 msgid "BUY DESC"
 msgstr "ПОКУПКА ↓"
 
-#: .\templates\community\trading_bay.html:45
-#: .\templates\community\trading_bay.html:119
+#: .\templates\community\trading_bay.html:54
+#: .\templates\community\trading_bay.html:128
 #: .\templates\community\trading_bay_admin.html:55
 #: .\templates\community\trading_bay_admin.html:153
 msgid "SELL ASC"
 msgstr "ПРОДАЖА ↑"
 
-#: .\templates\community\trading_bay.html:46
-#: .\templates\community\trading_bay.html:120
+#: .\templates\community\trading_bay.html:55
+#: .\templates\community\trading_bay.html:129
 #: .\templates\community\trading_bay_admin.html:56
 #: .\templates\community\trading_bay_admin.html:154
 msgid "SELL DESC"
 msgstr "ПРОДАЖА ↓"
 
-#: .\templates\community\trading_bay.html:48
-#: .\templates\community\trading_bay.html:122
+#: .\templates\community\trading_bay.html:57
+#: .\templates\community\trading_bay.html:131
 #: .\templates\community\trading_bay_admin.html:58
 #: .\templates\community\trading_bay_admin.html:156
 msgid "SEARCH"
 msgstr "ПОИСК"
 
-#: .\templates\community\trading_bay.html:57
-#: .\templates\community\trading_bay.html:63
-#: .\templates\community\trading_bay.html:69
-#: .\templates\community\trading_bay.html:131
-#: .\templates\community\trading_bay.html:137
+#: .\templates\community\trading_bay.html:66
+#: .\templates\community\trading_bay.html:72
+#: .\templates\community\trading_bay.html:78
+#: .\templates\community\trading_bay.html:140
+#: .\templates\community\trading_bay.html:146
 #: .\templates\community\trading_bay_admin.html:71
 #: .\templates\community\trading_bay_admin.html:77
 #: .\templates\community\trading_bay_admin.html:83
@@ -1969,67 +2062,67 @@ msgstr "ПОИСК"
 msgid "filter"
 msgstr "фильтр"
 
-#: .\templates\community\trading_bay.html:58
-#: .\templates\community\trading_bay.html:132
+#: .\templates\community\trading_bay.html:67
+#: .\templates\community\trading_bay.html:141
 #: .\templates\community\trading_bay_admin.html:72
 #: .\templates\community\trading_bay_admin.html:167
 msgid "Name"
 msgstr "Название"
 
-#: .\templates\community\trading_bay.html:64
+#: .\templates\community\trading_bay.html:73
 #: .\templates\community\trading_bay_admin.html:78
 msgid "Mod"
 msgstr "Мод"
 
-#: .\templates\community\trading_bay.html:70
+#: .\templates\community\trading_bay.html:79
 #: .\templates\community\trading_bay_admin.html:84
 msgid "Item"
 msgstr "Предмет"
 
-#: .\templates\community\trading_bay.html:72
+#: .\templates\community\trading_bay.html:81
 #: .\templates\community\trading_bay_admin.html:86
 msgid "Meta"
 msgstr "Мета"
 
-#: .\templates\community\trading_bay.html:73
-#: .\templates\community\trading_bay.html:140
+#: .\templates\community\trading_bay.html:82
+#: .\templates\community\trading_bay.html:149
 #: .\templates\community\trading_bay_admin.html:87
 #: .\templates\community\trading_bay_admin.html:175
 msgid "Buy"
 msgstr "Покупка"
 
-#: .\templates\community\trading_bay.html:74
-#: .\templates\community\trading_bay.html:141
+#: .\templates\community\trading_bay.html:83
+#: .\templates\community\trading_bay.html:150
 #: .\templates\community\trading_bay_admin.html:88
 #: .\templates\community\trading_bay_admin.html:176
 msgid "Sell"
 msgstr "Продажа"
 
-#: .\templates\community\trading_bay.html:82
+#: .\templates\community\trading_bay.html:91
 #: .\templates\community\trading_bay_admin.html:97
 msgid "No solid items match the current filters."
 msgstr "Ни один твёрдый предмет не соответствует текущим фильтрам."
 
-#: .\templates\community\trading_bay.html:84
+#: .\templates\community\trading_bay.html:93
 msgid "The trading bay holds no solid items yet."
 msgstr "В торговом отсеке пока нет твёрдых предметов."
 
-#: .\templates\community\trading_bay.html:109
+#: .\templates\community\trading_bay.html:118
 #: .\templates\community\trading_bay_admin.html:143
 msgid "FLUIDS"
 msgstr "ЖИДКОСТИ"
 
-#: .\templates\community\trading_bay.html:138
+#: .\templates\community\trading_bay.html:147
 #: .\templates\community\trading_bay_admin.html:173
 msgid "Fluid"
 msgstr "Жидкость"
 
-#: .\templates\community\trading_bay.html:149
+#: .\templates\community\trading_bay.html:158
 #: .\templates\community\trading_bay_admin.html:204
 msgid "No fluids match the current filters."
 msgstr "Ни одна жидкость не соответствует текущим фильтрам."
 
-#: .\templates\community\trading_bay.html:151
+#: .\templates\community\trading_bay.html:160
 msgid "The trading bay holds no fluids yet."
 msgstr "В торговом отсеке пока нет жидкостей."
 
@@ -2069,7 +2162,7 @@ msgstr ""
 #: .\templates\community\trading_bay_admin.html:118
 #: .\templates\community\trading_bay_admin.html:197
 msgid "EDIT"
-msgstr ""
+msgstr "ПРАВКА"
 
 #: .\templates\community\trading_bay_admin.html:213
 msgid "NO FLUIDS"
@@ -2097,20 +2190,16 @@ msgid "ADD FLUID"
 msgstr "ДОБАВИТЬ ЖИДКОСТЬ"
 
 #: .\templates\community\trading_bay_admin_edit.html:23
-#, fuzzy
-#| msgid "TRADING BAY MANAGER"
 msgid "GATE: TRADING BAY MANAGER"
-msgstr "МЕНЕДЖЕР ТОРГОВОГО ОТСЕКА"
+msgstr "ШЛЮЗ: МЕНЕДЖЕР ТОРГОВОГО ОТСЕКА"
 
 #: .\templates\community\trading_bay_admin_edit.html:25
 msgid "EDIT ENTRY"
-msgstr ""
+msgstr "ПРАВКА ЗАПИСИ"
 
 #: .\templates\community\trading_bay_admin_edit.html:30
-#, fuzzy
-#| msgid "TRADING BAY MANAGER"
 msgid "EDIT TRADING BAY ENTRY"
-msgstr "МЕНЕДЖЕР ТОРГОВОГО ОТСЕКА"
+msgstr "ПРАВКА ЗАПИСИ ТОРГОВОГО ОТСЕКА"
 
 #: .\templates\community\trading_bay_admin_edit.html:32
 msgid ""
@@ -2120,19 +2209,92 @@ msgid ""
 msgstr ""
 
 #: .\templates\community\trading_bay_admin_edit.html:43
-#, fuzzy
-#| msgid "SOLID ITEMS"
 msgid "SOLID ITEM"
-msgstr "ТВЁРДЫЕ ПРЕДМЕТЫ"
+msgstr "ТВЁРДЫЙ ПРЕДМЕТ"
 
 #: .\templates\community\trading_bay_admin_edit.html:45
-#, fuzzy
-#| msgid "FLUIDS"
 msgid "FLUID"
-msgstr "ЖИДКОСТИ"
+msgstr "ЖИДКОСТЬ"
 
 #: .\templates\community\trading_bay_admin_edit.html:80
-#, fuzzy
-#| msgid "THE CHANNEL"
 msgid "SAVE CHANGES"
-msgstr "КАНАЛ"
+msgstr "СОХРАНИТЬ ИЗМЕНЕНИЯ"
+
+#: .\templates\community\trading_bay_item_card.html:30
+msgid "ref"
+msgstr "идент."
+
+#: .\templates\community\trading_bay_item_card.html:37
+msgid "BUY"
+msgstr "ПОКУПКА"
+
+#: .\templates\community\trading_bay_item_card.html:41
+msgid "SELL"
+msgstr "ПРОДАЖА"
+
+#: .\templates\community\trading_bay_item_card.html:61
+msgid "This proposal is approved — the item may enter the trading bay."
+msgstr "Это предложение одобрено — объект может войти в торговый отсек."
+
+#: .\templates\community\trading_bay_propose.html:13
+msgid "GATE: TRADING BAY PROPOSAL"
+msgstr "ШЛЮЗ: ПРЕДЛОЖЕНИЕ В ТОРГОВЫЙ ОТСЕК"
+
+#: .\templates\community\trading_bay_propose.html:19
+#: .\templates\community\trading_bay_votes.html:98
+msgid "PROPOSE AN ITEM"
+msgstr "ПРЕДЛОЖИТЬ ОБЪЕКТ"
+
+#: .\templates\community\trading_bay_propose.html:21
+msgid ""
+"Name the object you want to see in the trading bay — in your own words, the "
+"technical identifier is optional. Set the buy and sell prices; a zero price "
+"means the object is not bought or not sold. The community will vote — the "
+"best proposals may be approved by an admin and added to the pricelist."
+msgstr ""
+"Назовите объект, который вы хотите видеть в торговом отсеке — своими словами, "
+"технический идентификатор не обязателен. Укажите цены покупки и продажи; "
+"нулевая цена означает, что объект не покупается или не продаётся. Сообщество "
+"проголосует — лучшие предложения может одобрить админ и добавить в "
+"прайс-лист."
+
+#: .\templates\community\trading_bay_propose.html:61
+msgid "BACK TO ITEM VOTES"
+msgstr "НАЗАД К ГОЛОСОВАНИЯМ ЗА ОБЪЕКТЫ"
+
+#: .\templates\community\trading_bay_votes.html:13
+msgid "GATE: TRADING BAY VOTES"
+msgstr "ШЛЮЗ: ГОЛОСОВАНИЯ ЗА ОБЪЕКТЫ"
+
+#: .\templates\community\trading_bay_votes.html:31
+msgid "ITEM VOTES"
+msgstr "ГОЛОСОВАНИЯ ЗА ОБЪЕКТЫ"
+
+#: .\templates\community\trading_bay_votes.html:33
+msgid ""
+"The hangar's trading bay vote: propose what should be sold or bought next, "
+"rate each other's proposals and the best-rated ones may be approved by an "
+"admin and added to the pricelist."
+msgstr ""
+"Голосование торгового отсека ангара: предложите, что должны покупать или "
+"продавать следующим, оцените предложения друг друга — лучшие может одобрить "
+"админ и добавить в прайс-лист."
+
+#: .\templates\community\trading_bay_votes.html:42
+msgid "// PROPOSED ITEMS"
+msgstr "// ПРЕДЛОЖЕННЫЕ ОБЪЕКТЫ"
+
+#: .\templates\community\trading_bay_votes.html:68
+msgid "No items proposed yet — be the first to name the next tradable object."
+msgstr ""
+"Объекты ещё не предложены — станьте первым, кто назовёт следующий торгуемый "
+"объект."
+
+#: .\templates\community\trading_bay_votes.html:83
+msgid ""
+"Decided proposals: an approved item may enter the trading bay, a rejected "
+"one stays here as history. Voting is closed on both."
+msgstr ""
+"Завершённые предложения: одобренный объект может войти в торговый отсек, "
+"отклонённое предложение остаётся здесь как история. Голосование закрыто для "
+"обоих."
