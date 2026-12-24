@@ -2899,6 +2899,14 @@
                         // its readout shows the "no tracks" notice and
                         // the picker stays reachable to switch away.
                         radioEl.style.display = "none";
+                        // A hidden plate can no longer carry the auto
+                        // margin that anchors the header's right edge, so
+                        // the nav list takes the same modifier the server
+                        // renders for the radio-off cookie — the profile
+                        // li inherits the push instead of collapsing next
+                        // to the menu buttons.
+                        const navList = radioEl.closest(".nav-list");
+                        if (navList) navList.classList.add("nav-list--no-radio");
                         return;
                     }
                 } catch {
