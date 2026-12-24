@@ -33,6 +33,8 @@ def grant_server_player_role_on_approval(sender, instance, created, **kwargs):
 
     try:
         # add to the whitelist
-        pass
-    except Exception:
-        pass
+        from services.account.add_user_to_whitelist import try_to_add_to_whitelist
+
+        try_to_add_to_whitelist(instance.user.pk)
+    except Exception as e:
+        print(str(e))
