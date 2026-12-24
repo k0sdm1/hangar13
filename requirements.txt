@@ -4,6 +4,8 @@ uvicorn==0.54.0
 requests==2.34.2
 django-grappelli==5.0.2
 python-dotenv==1.2.4
+django-debug-toolbar==9.0.0
+djangorestframework==3.18.3
 
 # dev / code quality
 pre-commit==4.7.0
