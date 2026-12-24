@@ -99,6 +99,8 @@ MIDDLEWARE = [
     "accounts.middleware.UserRoleMiddleware",
     # Stashes the pending-essay count for reviewers (same async-safety rule).
     "apps.community.middleware.PendingEssaysMiddleware",
+    # Stashes the per-category pending-vote counts for the header badges.
+    "apps.community.middleware.PendingVotesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -121,6 +123,7 @@ TEMPLATES = [
                 "apps.accounts.context_processors.radio_enabled",
                 "apps.accounts.context_processors.cookie_notice",
                 "apps.community.context_processors.pending_essays",
+                "apps.community.context_processors.pending_votes",
             ],
         },
     },

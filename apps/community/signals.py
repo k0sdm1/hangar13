@@ -30,3 +30,9 @@ def grant_server_player_role_on_approval(sender, instance, created, **kwargs):
     )
     if not instance.user.groups.filter(pk=group.pk).exists():
         instance.user.groups.add(group)
+
+    try:
+        # add to the whitelist
+        pass
+    except Exception:
+        pass

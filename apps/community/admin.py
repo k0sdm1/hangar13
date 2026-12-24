@@ -5,7 +5,9 @@ from apps.community.models import (
     FavoritedTrack,
     Project,
     ProposedTrack,
+    ProposedTradingBayItem,
     ProposedTrackRate,
+    ProposedTradingBayItemRate,
     TradingBaySolidItem,
     TradingBayFluidItem,
     RadioPlaylist,
@@ -108,3 +110,13 @@ class ProposedTrackRateAdmin(admin.ModelAdmin):
     list_filter = ("rate",)
     search_fields = ("track__name", "user__username")
     list_select_related = ("track", "user")
+
+
+@admin.register(ProposedTradingBayItemRate)
+class ProposedTradingBayItemRateAdmin(admin.ModelAdmin):
+    pass
+
+
+@admin.register(ProposedTradingBayItem)
+class ProposedTradingBayItemAdmin(admin.ModelAdmin):
+    pass

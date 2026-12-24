@@ -18,6 +18,11 @@ urlpatterns = [
         name="server_review_essay",
     ),
     path("review-badge/", views.review_badge, name="review_badge"),
+    path(
+        "pending-votes-badge/",
+        views.pending_votes_badge,
+        name="pending_votes_badge",
+    ),
     path("trading-bay/", views.trading_bay, name="trading_bay"),
     path("trading-bay/admin/", views.trading_bay_admin, name="trading_bay_admin"),
     path(

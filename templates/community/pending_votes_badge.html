@@ -1,0 +1,10 @@
+{# Refresh fragment for the header vote badges: the slot spans the vote #}
+{# dropdown carries, filled with the visitor's current unvoted-proposal #}
+{# counts. Rendered by community:pending_votes_badge and swapped into #}
+{# the persistent shell after every hx-boost navigation — see the #}
+{# refresh script in blank.html. A slot with a zero count renders #}
+{# empty, so a refresh clears a stale pill. A new vote category = one #}
+{# more slot span here and one matching data-vote-slot anchor in the #}
+{# dropdown (plus its count in the resolver service). #}
+<span data-vote-slot="tracks">{% if pending_votes.tracks %}<span class="menu-badge">{{ pending_votes.tracks }}</span>{% endif %}</span>
+<span data-vote-slot="tradable">{% if pending_votes.tradable %}<span class="menu-badge">{{ pending_votes.tradable }}</span>{% endif %}</span>

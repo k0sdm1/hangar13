@@ -299,6 +299,14 @@
                         if (avgEl) { avgEl.textContent = Number(d.average).toFixed(1); }
                         if (votesEl) { votesEl.textContent = "(" + d.votes + ")"; }
                         row.classList.remove("mv-vote-error");
+                        // The pending-vote badges live in the persistent
+                        // header shell. This vote is a fetch — no hx-boost
+                        // swap, so no afterSettle — and the board may have
+                        // just cleared the visitor's last pending mark, so
+                        // refresh the header badges explicitly.
+                        if (window.refreshPendingVotes) {
+                            window.refreshPendingVotes();
+                        }
                     } else {
                         flagVoteError(row, data && data.message);
                     }

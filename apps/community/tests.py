@@ -26,6 +26,8 @@ from apps.community.models import (
     Project,
     ProposedTrack,
     ProposedTrackRate,
+    ProposedTradingBayItem,
+    ProposedTradingBayItemRate,
     RadioPlaylist,
     RadioTrack,
     TradingBayFluidItem,
@@ -725,6 +727,113 @@ class PendingEssayNotificationTests(TestCase):
         self.client.force_login(self.candidate)
         response = self.client.get(reverse("community:review_badge"))
         self.assertNotContains(response, "menu-badge")
+
+
+class PendingVotesBadgeTests(TestCase):
+    """The header vote badges: a count pill next to each category link
+    in the vote dropdown (open proposals the visitor has not rated
+    yet), plus the fragment endpoint that keeps the persistent shell
+    current under hx-boost navigation — the same mechanics as the
+    review badge, since the header is never re-rendered by a swap."""
+
+    def setUp(self):
+        """A proposer with one open track and one open item on the two
+        boards, and a voter whose badges are under test."""
+        self.proposer = User.objects.create_user(
+            username="proposer", password="test-pass-123", email="proposer@example.com"
+        )
+        self.voter = User.objects.create_user(
+            username="voter", password="test-pass-123", email="voter@example.com"
+        )
+        self.track = ProposedTrack.objects.create(
+            user=self.proposer, name="Starship", url="dQw4w9WgXcQ", playlist="chill"
+        )
+        self.item = ProposedTradingBayItem.objects.create(
+            user=self.proposer, name="Iron Ingot", buy_price=10.0, sell_price=25.0
+        )
+
+    def fetch_badge(self, user=None):
+        """GET the badge fragment as the given user (the voter by
+        default) and return the response body as text."""
+        self.client.force_login(user or self.voter)
+        response = self.client.get(reverse("community:pending_votes_badge"))
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_badge_counts_every_unvoted_proposal_per_category(self):
+        """Neither board has been rated by the voter, so the fragment
+        carries one pill per category — the same slot markup the
+        dropdown renders inline on a full page load."""
+        body = self.fetch_badge()
+        self.assertIn(
+            '<span data-vote-slot="tracks"><span class="menu-badge">1</span></span>',
+            body,
+        )
+        self.assertIn(
+            '<span data-vote-slot="tradable"><span class="menu-badge">1</span></span>',
+            body,
+        )
+
+    def test_badge_drops_categories_the_voter_has_rated(self):
+        """Once the voter rates a proposal, its category slot comes
+        back empty — a refresh therefore clears the stale pill from
+        the header without a reload."""
+        ProposedTrackRate.objects.create(user=self.voter, track=self.track, rate=4)
+        body = self.fetch_badge()
+        self.assertIn('<span data-vote-slot="tracks"></span>', body)
+        self.assertIn(
+            '<span data-vote-slot="tradable"><span class="menu-badge">1</span></span>',
+            body,
+        )
+
+    def test_badge_ignores_the_voters_own_proposals(self):
+        """The proposer's own proposals never count toward their own
+        badge — rating yourself is locked out on the board, so the
+        badge must not invite it either. Here the proposer owns both
+        open proposals, so the fragment is empty for them."""
+        body = self.fetch_badge(user=self.proposer)
+        self.assertNotIn("menu-badge", body)
+
+    def test_badge_is_empty_for_anonymous_visitors(self):
+        """A guest cannot vote, so the fragment carries no pills —
+        the badge never nags a visitor with no account to vote with
+        (and the resolver's null-id guard keeps the counts honest)."""
+        response = self.client.get(reverse("community:pending_votes_badge"))
+        self.assertNotIn("menu-badge", response.content.decode())
+
+    def test_index_renders_the_slots_and_blink_for_a_pending_voter(self):
+        """The page render seeds the same chrome the fragment refresh
+        replaces: both dropdown links carry their slot anchor with
+        the live count, and the vote button blinks while anything
+        waits for the visitor's mark."""
+        self.client.force_login(self.voter)
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_votes"]["total"], 2)
+        self.assertContains(
+            response,
+            '<span data-vote-slot="tracks"><span class="menu-badge">1</span></span>',
+        )
+        self.assertContains(
+            response,
+            '<span data-vote-slot="tradable"><span class="menu-badge">1</span></span>',
+        )
+        # The blink lives on the button's class attribute — the class
+        # name alone also appears in the stylesheet, so assert the
+        # rendered attribute, not the bare word.
+        self.assertContains(response, 'class="vote-slow-blinking btn"')
+
+    def test_index_stops_blinking_once_everything_is_rated(self):
+        """After the voter rates both open proposals, the next page
+        load drops the blink and both pills — the badge state is
+        recomputed per request, never sticky."""
+        ProposedTrackRate.objects.create(user=self.voter, track=self.track, rate=3)
+        ProposedTradingBayItemRate.objects.create(
+            user=self.voter, item=self.item, rate=5
+        )
+        self.client.force_login(self.voter)
+        response = self.client.get(reverse("community:index"))
+        self.assertEqual(response.context["pending_votes"]["total"], 0)
+        self.assertNotContains(response, 'class="vote-slow-blinking btn"')
 
 
 class ProjectPagesTests(TestCase):

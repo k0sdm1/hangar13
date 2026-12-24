@@ -1593,6 +1593,26 @@
         .container {
             max-width: none;
         }
+
+        .vote-slow-blinking {
+            animation: smooth-color-blink 2s ease-in-out infinite;
+        }
+
+        @keyframes smooth-color-blink {
+            0%, 100% {
+                color: var(--amber);
+            }
+            50% {
+                color: #fff;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .vote-slow-blinking,
+            .vote-hard-blinking {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body{% if winter_event %} class="winter-event"{% endif %}
@@ -1677,13 +1697,21 @@
                 {# The vote dropdown: what the community votes for. One #}
                 {# category per project — hangar13 first — with flyout #}
                 {# panels inside, same mechanics as the "menu" dropdown. #}
-                <button class="btn" id="voteButton" type="button">vote</button>
+                <button
+                  class="{% if pending_votes.tracks or pending_votes.tradable %}vote-slow-blinking {% endif %}btn"
+                  id="voteButton" type="button">vote
+                </button>
+                {# Each category link carries a data-vote-slot anchor; #}
+                {# the pill inside it is the count of that category's #}
+                {# unvoted proposals. The refresh script below swaps the #}
+                {# fragment endpoint's slots in after every navigation #}
+                {# and after the music board's fetch votes. #}
                 <div class="menu-dropdown" id="voteDropdown">
                     <div class="menu-item">
                         <span class="menu-item-label">{% translate "hangar13" %}</span>
                         <div class="menu-panel">
-                            <a class="menu-panel-link" href="{% url 'community:music_votes' %}">{% translate "add new music" %}</a>
-                            <a class="menu-panel-link" href="{% url 'community:trading_bay_votes' %}">{% translate "next tradable object" %}</a>
+                            <a class="menu-panel-link" href="{% url 'community:music_votes' %}">{% translate "add new music" %}<span data-vote-slot="tracks">{% if pending_votes.tracks %}<span class="menu-badge">{{ pending_votes.tracks }}</span>{% endif %}</span></a>
+                            <a class="menu-panel-link" href="{% url 'community:trading_bay_votes' %}">{% translate "next tradable object" %}<span data-vote-slot="tradable">{% if pending_votes.tradable %}<span class="menu-badge">{{ pending_votes.tradable }}</span>{% endif %}</span></a>
                         </div>
                     </div>
                 </div>
@@ -3305,6 +3333,55 @@
                     })
                     .catch(function () { /* keep the last known count */ });
             });
+        })();
+    </script>
+
+    <!-- Pending vote badges: the count pills inside the vote dropdown
+         live in the persistent header, so hx-boost navigation never
+         re-renders them. Same mechanics as the review badge — refresh
+         the fragment after every internal swap, sequence-guarded
+         against out-of-order responses. The refresh function is also
+         exposed on window: the music board casts votes via fetch (no
+         swap, no afterSettle), so it calls refreshPendingVotes()
+         after a successful vote; the trading bay board votes through
+         a hx-boosted form and needs no extra call. -->
+    <script>
+        (function () {
+            var voteBtn = document.getElementById("voteButton");
+            var voteDropdown = document.getElementById("voteDropdown");
+            if (!voteBtn || !voteDropdown) return;
+            var endpoint = "{% url 'community:pending_votes_badge' %}";
+            var requestSeq = 0;
+
+            function applyBadgeHtml(html) {
+                var box = document.createElement("div");
+                box.innerHTML = html;
+                box.querySelectorAll("[data-vote-slot]").forEach(function (fresh) {
+                    var live = voteDropdown.querySelector(
+                        '[data-vote-slot="' + fresh.getAttribute("data-vote-slot") + '"]'
+                    );
+                    if (live) live.innerHTML = fresh.innerHTML;
+                });
+                // The button blinks whenever any category still has
+                // unvoted proposals — the same rule as the server render.
+                voteBtn.classList.toggle(
+                    "vote-slow-blinking",
+                    voteDropdown.querySelector(".menu-badge") !== null
+                );
+            }
+
+            function refreshPendingVotes() {
+                var seq = ++requestSeq;
+                fetch(endpoint, { headers: { "Accept": "text/html" } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        if (seq === requestSeq) applyBadgeHtml(html);
+                    })
+                    .catch(function () { /* keep the last known counts */ });
+            }
+
+            window.refreshPendingVotes = refreshPendingVotes;
+            document.addEventListener("htmx:afterSettle", refreshPendingVotes);
         })();
     </script>
 

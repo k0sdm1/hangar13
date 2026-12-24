@@ -115,3 +115,10 @@ class UserViewSet(viewsets.ViewSet):
                 "data": {"online": online},
             }
         )
+
+    @action(detail=False, methods=["GET"], url_path=r"get-minecraft-uuid/(?P<pk>\w+)")
+    def get_online_uuid(self, requst, pk):
+        from services.account.get_minecraft_uuid import get_online_uuid
+
+        result = get_online_uuid(pk)
+        return Response(result, 400 if result["errors"] else 200)

@@ -36,6 +36,7 @@ from apps.community.models import (
     TradingBayFluidItem,
     TradingBaySolidItem,
 )
+from services.community.pending_votes_resolver import get_pending_votes_for_user
 from services.community.playlist_matching import find_matching_playlists
 
 
@@ -402,6 +403,23 @@ def review_badge(request):
     count — zero for anonymous visitors and non-reviewers — so this
     view needs no gate of its own."""
     return render(request, "community/review_badge.html")
+
+
+def pending_votes_badge(request):
+    """Fragment endpoint for the count pills in the header vote menu:
+    returns only the per-category badge markup (empty when the visitor
+    has rated every open proposal), so the persistent shell can refresh
+    it after hx-boost navigation — and after the music board's fetch
+    votes — without a full reload. Anonymous visitors get the empty
+    fragment: a guest cannot vote, so there is nothing to badge."""
+    pending_votes = {"tracks": 0, "tradable": 0, "total": 0}
+    if request.user.is_authenticated:
+        pending_votes = get_pending_votes_for_user(request.user.pk)
+    return render(
+        request,
+        "community/pending_votes_badge.html",
+        {"pending_votes": pending_votes},
+    )
 
 
 # Price sortings offered by the trading bay console: exactly one price
