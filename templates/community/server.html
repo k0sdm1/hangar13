@@ -171,6 +171,35 @@
         </div>
         {% endif %}
     </section>
+
+    <!-- Mods installation instructions — shown only to accepted players,
+         and only when MODS_FOLDER_URL is set in .env -->
+    {% if is_server_player and mods_folder_url %}
+    <section class="row gy-4 mb-4">
+        <div class="col-12">
+            <h2 class="section-title">{% translate "// THE MODS FOLDER" %}</h2>
+        </div>
+        <div class="col-12">
+            <div class="feature-card">
+                <h3 class="card-title">{% translate "INSTALL THE MODS" %}</h3>
+                <p class="card-text">
+                    {% translate "1. In a fresh GTNH instance, delete the mods folder." %}
+                </p>
+                <p class="card-text">
+                    {% translate "2. Download the archive below and replace the deleted folder with the mods from it." %}
+                </p>
+                <a
+                    class="btn"
+                    href="{{ mods_folder_url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {% translate "Download the mods archive" %}
+                </a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
     {% endif %}
 
     <!-- Footer note -->

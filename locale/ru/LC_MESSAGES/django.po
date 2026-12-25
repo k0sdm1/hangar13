@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 04:04+0300\n"
+"POT-Creation-Date: 2026-12-25 15:13+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -131,7 +131,7 @@ msgid "YouTube link or video id"
 msgstr "Ссылка на YouTube или id видео"
 
 #: .\apps\community\forms.py:172 .\apps\community\forms.py:265
-#: .\templates\blank.html:1756 .\templates\blank.html:1777
+#: .\templates\blank.html:1784 .\templates\blank.html:1805
 msgid "Playlist"
 msgstr "Плейлист"
 
@@ -165,7 +165,8 @@ msgstr "Цена продажи"
 
 #: .\apps\community\forms.py:210
 msgid "What you want to buy or sell from the trading bay — in your own words."
-msgstr "Что вы хотите покупать или продавать в торговом отсеке — своими словами."
+msgstr ""
+"Что вы хотите покупать или продавать в торговом отсеке — своими словами."
 
 #: .\apps\community\forms.py:214
 msgid ""
@@ -216,7 +217,7 @@ msgstr ""
 "— существующий плейлист с таким же именем будет переиспользован. Это поле "
 "приоритетнее выпадающего списка."
 
-#: .\apps\community\forms.py:300 .\templates\blank.html:1760
+#: .\apps\community\forms.py:300 .\templates\blank.html:1788
 msgid "[no playlist]"
 msgstr "[без плейлиста]"
 
@@ -240,12 +241,12 @@ msgstr ""
 msgid "Техническое название жидкости"
 msgstr ""
 
-#: .\apps\community\views\views.py:200
+#: .\apps\community\views\views.py:207
 msgid ""
 "You are already an accepted member of the server — the gate is open for you."
 msgstr "Вы уже принятый участник сервера — шлюз открыт для вас."
 
-#: .\apps\community\views\views.py:209
+#: .\apps\community\views\views.py:216
 msgid ""
 "Your application is still under review. Wait for the verdict before "
 "submitting another essay."
@@ -253,7 +254,7 @@ msgstr ""
 "Ваша заявка ещё на рассмотрении. Дождитесь вердикта, прежде чем отправлять "
 "новое эссе."
 
-#: .\apps\community\views\views.py:218
+#: .\apps\community\views\views.py:225
 msgid ""
 "Before the essay: read the community rules and accept them. The wardens "
 "expect agreement before words."
@@ -261,7 +262,7 @@ msgstr ""
 "Перед эссе: прочитайте правила сообщества и примите их. Стражи ждут согласия "
 "прежде, чем слов."
 
-#: .\apps\community\views\views.py:236
+#: .\apps\community\views\views.py:243
 msgid ""
 "Application received. The wardens will consider your essay; the verdict "
 "arrives as a change of your role."
@@ -269,81 +270,81 @@ msgstr ""
 "Заявка получена. Стражи рассмотрят ваше эссе; вердикт придёт как изменение "
 "вашей роли."
 
-#: .\apps\community\views\views.py:271 .\apps\community\views\views.py:351
-#: .\apps\community\views\views.py:897
+#: .\apps\community\views\views.py:278 .\apps\community\views\views.py:358
+#: .\apps\community\views\views.py:921
 msgid "Unknown review action."
 msgstr "Неизвестное действие проверки."
 
-#: .\apps\community\views\views.py:281 .\apps\community\views\views.py:344
+#: .\apps\community\views\views.py:288 .\apps\community\views\views.py:351
 msgid "This essay is not pending anymore — it has already been reviewed."
 msgstr "Это эссе больше не на рассмотрении — его уже проверили."
 
-#: .\apps\community\views\views.py:293 .\apps\community\views\views.py:365
+#: .\apps\community\views\views.py:300 .\apps\community\views\views.py:372
 #, python-format
 msgid "Essay #%s accepted. The candidate joins the server."
 msgstr "Эссе #%s принято. Кандидат присоединяется к серверу."
 
-#: .\apps\community\views\views.py:298 .\apps\community\views\views.py:370
+#: .\apps\community\views\views.py:305 .\apps\community\views\views.py:377
 #, python-format
 msgid "Essay #%s rejected. The candidate may try again."
 msgstr "Эссе #%s отклонено. Кандидат может попробовать снова."
 
-#: .\apps\community\views\views.py:506
+#: .\apps\community\views\views.py:530
 #, python-format
 msgid "Solid item added to the trading bay: %(name)s"
 msgstr "Твёрдый предмет добавлен в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:516
+#: .\apps\community\views\views.py:540
 #, python-format
 msgid "Fluid added to the trading bay: %(name)s"
 msgstr "Жидкость добавлена в торговый отсек: %(name)s"
 
-#: .\apps\community\views\views.py:520
+#: .\apps\community\views\views.py:544
 msgid "Unknown item type."
 msgstr "Неизвестный тип предмета."
 
-#: .\apps\community\views\views.py:560
+#: .\apps\community\views\views.py:584
 #, python-format
 msgid "Trading bay entry updated: %(name)s"
 msgstr ""
 
-#: .\apps\community\views\views.py:684
+#: .\apps\community\views\views.py:708
 msgid "Proposal received — the hangar will weigh it and vote."
 msgstr "Предложение получено — ангар взвесит его и проголосует."
 
-#: .\apps\community\views\views.py:706
+#: .\apps\community\views\views.py:730
 msgid "This proposal is not open for votes anymore."
 msgstr "Это предложение больше не открыто для голосования."
 
-#: .\apps\community\views\views.py:712
+#: .\apps\community\views\views.py:736
 #: .\templates\community\music_track_card.html:104
 #: .\templates\community\trading_bay_item_card.html:67
 msgid "You cannot rate your own proposal."
 msgstr "Нельзя оценивать собственное предложение."
 
-#: .\apps\community\views\views.py:724
+#: .\apps\community\views\views.py:748
 msgid "Rating recorded."
 msgstr "Оценка засчитана."
 
-#: .\apps\community\views\views.py:728
+#: .\apps\community\views\views.py:752
 msgid "That rating is not valid — pick a mark from 0 to 5."
 msgstr "Такая оценка недействительна — выберите отметку от 0 до 5."
 
-#: .\apps\community\views\views.py:851
+#: .\apps\community\views\views.py:875
 msgid "Proposal received — the hangar will listen and vote."
 msgstr "Предложение получено — ангар послушает и проголосует."
 
-#: .\apps\community\views\views.py:890
+#: .\apps\community\views\views.py:914
 msgid "This proposal is not pending anymore — it has already been decided."
 msgstr ""
 "Это предложение больше не на рассмотрении — по нему уже вынесенорешение."
 
-#: .\apps\community\views\views.py:904
+#: .\apps\community\views\views.py:928
 #, python-format
 msgid "Proposal #%s rejected. It stays on the board as history."
 msgstr "Предложение #%s отклонено. Оно остаётся на доске как история."
 
-#: .\apps\community\views\views.py:927
+#: .\apps\community\views\views.py:951
 #, python-format
 msgid "Proposal #%s approved — the track is on the airwaves."
 msgstr "Предложение #%s одобрено — трек в эфире."
@@ -447,7 +448,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1797 .\templates\community\index.html:75
+#: .\templates\blank.html:1825 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -730,162 +731,162 @@ msgstr ""
 "день%(display_name_change.cooldown_days|pluralize)s. Следующее изменение "
 "возможно %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
 
-#: .\templates\blank.html:1640
+#: .\templates\blank.html:1660
 msgid "facility"
 msgstr "объект"
 
-#: .\templates\blank.html:1642
+#: .\templates\blank.html:1662
 msgid "home"
 msgstr "главная"
 
-#: .\templates\blank.html:1644
+#: .\templates\blank.html:1664
 msgid "my profile"
 msgstr "мой профиль"
 
-#: .\templates\blank.html:1646
+#: .\templates\blank.html:1666
 msgid "rules"
 msgstr "правила"
 
-#: .\templates\blank.html:1650
+#: .\templates\blank.html:1670
 msgid "community"
 msgstr "сообщество"
 
-#: .\templates\blank.html:1652
+#: .\templates\blank.html:1672
 msgid "members"
 msgstr "участники"
 
-#: .\templates\blank.html:1656
+#: .\templates\blank.html:1676
 msgid "gtnh"
 msgstr "gtnh"
 
-#: .\templates\blank.html:1658
+#: .\templates\blank.html:1678
 msgid "server"
 msgstr "сервер"
 
-#: .\templates\blank.html:1661
+#: .\templates\blank.html:1681
 msgid "review"
 msgstr "проверка"
 
-#: .\templates\blank.html:1667 .\templates\community\projects_about.html:53
+#: .\templates\blank.html:1687 .\templates\community\projects_about.html:53
 msgid "projects"
 msgstr "проекты"
 
-#: .\templates\blank.html:1669
+#: .\templates\blank.html:1689
 msgid "About projects"
 msgstr "О проектах"
 
-#: .\templates\blank.html:1670
+#: .\templates\blank.html:1690
 msgid "Hangar-13"
 msgstr ""
 
-#: .\templates\blank.html:1671
+#: .\templates\blank.html:1691
 msgid "Pessimistic Things"
 msgstr ""
 
-#: .\templates\blank.html:1672
+#: .\templates\blank.html:1692
 msgid "ImEx"
 msgstr ""
 
-#: .\templates\blank.html:1673
+#: .\templates\blank.html:1693
 msgid "trading bay"
 msgstr "торговый отсек"
 
-#: .\templates\blank.html:1677
+#: .\templates\blank.html:1697
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1679
+#: .\templates\blank.html:1699
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1680
+#: .\templates\blank.html:1700
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1692
+#: .\templates\blank.html:1720
 msgid "hangar13"
 msgstr ""
 
-#: .\templates\blank.html:1694
+#: .\templates\blank.html:1722
 msgid "add new music"
 msgstr "добавить новую музыку"
 
-#: .\templates\blank.html:1695
+#: .\templates\blank.html:1723
 msgid "next tradable object"
 msgstr "следующий торгуемый объект"
 
-#: .\templates\blank.html:1707
+#: .\templates\blank.html:1735
 msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
-#: .\templates\blank.html:1708
+#: .\templates\blank.html:1736
 msgid "YouTube blocked"
 msgstr "YouTube заблокирован"
 
-#: .\templates\blank.html:1709
+#: .\templates\blank.html:1737
 msgid "No tracks"
 msgstr "Нет треков"
 
-#: .\templates\blank.html:1711
+#: .\templates\blank.html:1739
 msgid "Favorites"
 msgstr "Избранное"
 
-#: .\templates\blank.html:1712
+#: .\templates\blank.html:1740
 msgid "Add to favorites"
 msgstr "Добавить в избранное"
 
-#: .\templates\blank.html:1713
+#: .\templates\blank.html:1741
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
-#: .\templates\blank.html:1725 .\templates\blank.html:1727
-#: .\templates\blank.html:1728 .\templates\community\music_track_card.html:53
+#: .\templates\blank.html:1753 .\templates\blank.html:1755
+#: .\templates\blank.html:1756 .\templates\community\music_track_card.html:53
 #: .\templates\community\music_votes.html:164
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1726 .\templates\community\music_votes.html:164
+#: .\templates\blank.html:1754 .\templates\community\music_votes.html:164
 msgid "Stop"
 msgstr "Стоп"
 
-#: .\templates\blank.html:1730 .\templates\blank.html:1731
+#: .\templates\blank.html:1758 .\templates\blank.html:1759
 msgid "Next"
 msgstr "Далее"
 
-#: .\templates\blank.html:1734 .\templates\blank.html:1735
+#: .\templates\blank.html:1762 .\templates\blank.html:1763
 #: .\templates\community\music_track_card.html:59
 msgid "Volume"
 msgstr "Громкость"
 
-#: .\templates\blank.html:1737 .\templates\blank.html:1739
+#: .\templates\blank.html:1765 .\templates\blank.html:1767
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: .\templates\blank.html:1738
+#: .\templates\blank.html:1766
 msgid "Expand"
 msgstr "Развернуть"
 
-#: .\templates\blank.html:1744 .\templates\blank.html:1745
+#: .\templates\blank.html:1772 .\templates\blank.html:1773
 msgid "Track position"
 msgstr "Позиция трека"
 
-#: .\templates\blank.html:1759
+#: .\templates\blank.html:1787
 msgid "All tracks"
 msgstr "Все треки"
 
-#: .\templates\blank.html:1797 .\templates\community\index.html:76
+#: .\templates\blank.html:1825 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1806
+#: .\templates\blank.html:1834
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1813
+#: .\templates\blank.html:1841
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:2912
+#: .\templates\blank.html:2948
 msgid ""
 "This site uses cookies to keep you signed in and remember your settings. We "
 "don't use cookies for ads or tracking."
@@ -893,15 +894,15 @@ msgstr ""
 "Этот сайт использует cookie, чтобы удерживать вас в системе и запоминать "
 "ваши настройки. Для рекламы или отслеживания мы cookie не используем."
 
-#: .\templates\blank.html:2915
+#: .\templates\blank.html:2951
 msgid "Accept all cookies"
 msgstr "Принять все cookie"
 
-#: .\templates\blank.html:2938
+#: .\templates\blank.html:2974
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:2940
+#: .\templates\blank.html:2976
 msgid "go to review"
 msgstr "перейти к проверке"
 
@@ -1847,7 +1848,30 @@ msgstr ""
 msgid "Reviewed"
 msgstr "Проверено"
 
-#: .\templates\community\server.html:179
+#: .\templates\community\server.html:180
+msgid "// THE MODS FOLDER"
+msgstr "// ПАПКА МОДОВ"
+
+#: .\templates\community\server.html:184
+msgid "INSTALL THE MODS"
+msgstr "УСТАНОВКА МОДОВ"
+
+#: .\templates\community\server.html:186
+msgid "1. In a fresh GTNH instance, delete the mods folder."
+msgstr "1. В свежем инстансе GTNH удалите папку mods."
+
+#: .\templates\community\server.html:189
+msgid ""
+"2. Download the archive below and replace the deleted folder with the mods "
+"from it."
+msgstr ""
+"2. Скачайте архив ниже и замените удалённую папку модами из него."
+
+#: .\templates\community\server.html:197
+msgid "Download the mods archive"
+msgstr "Скачайте архив с модами"
+
+#: .\templates\community\server.html:208
 msgid "Worthiness is not granted — it is proven."
 msgstr "Достоинство не даруют — его доказывают."
 
@@ -2252,11 +2276,11 @@ msgid ""
 "means the object is not bought or not sold. The community will vote — the "
 "best proposals may be approved by an admin and added to the pricelist."
 msgstr ""
-"Назовите объект, который вы хотите видеть в торговом отсеке — своими словами, "
-"технический идентификатор не обязателен. Укажите цены покупки и продажи; "
-"нулевая цена означает, что объект не покупается или не продаётся. Сообщество "
-"проголосует — лучшие предложения может одобрить админ и добавить в "
-"прайс-лист."
+"Назовите объект, который вы хотите видеть в торговом отсеке — своими "
+"словами, технический идентификатор не обязателен. Укажите цены покупки и "
+"продажи; нулевая цена означает, что объект не покупается или не продаётся. "
+"Сообщество проголосует — лучшие предложения может одобрить админ и добавить "
+"в прайс-лист."
 
 #: .\templates\community\trading_bay_propose.html:61
 msgid "BACK TO ITEM VOTES"

@@ -221,6 +221,13 @@ DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL", "Hangar 13 <noreply@pessimist.serveminecraft.net>"
 )
 
+# GTNH server
+# ---------------------------------------------------------------------------
+# Download link to the archive with the mods folder, shown on the server
+# landing page to accepted players. Set MODS_FOLDER_URL in .env; when it is
+# empty the instruction block stays hidden.
+MODS_FOLDER_URL = os.getenv("MODS_FOLDER_URL", "").strip()
+
 # Seasonal events
 # ---------------------------------------------------------------------------
 # Winter decorations (garland lights, snow ledge, icicles, snowfall) run

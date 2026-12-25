@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
@@ -176,6 +177,11 @@ def server(request):
     }
     if request.user.is_authenticated:
         context["is_server_player"] = _is_server_player(request.user)
+        if context["is_server_player"]:
+            # Accepted players get the mods archive link with installation
+            # instructions; the template hides the block when the URL is
+            # unset (empty MODS_FOLDER_URL in .env).
+            context["mods_folder_url"] = settings.MODS_FOLDER_URL
         # select_related("review"): the archive renders each essay's
         # stored review (comment + stars) inline, so the reverse
         # OneToOne is prefetched instead of hit per row.
