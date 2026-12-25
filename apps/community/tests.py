@@ -697,8 +697,14 @@ class PendingEssayNotificationTests(TestCase):
         self.client.force_login(self.reviewer)
         response = self.client.get(reverse("community:index"))
         content = response.content.decode()
+        # Match the opening tag without the closing bracket: the div now
+        # also carries hx-history-elt="true" (it scopes htmx's back/forward
+        # history cache to the swap region), so the old exact string with
+        # the trailing ">" no longer appears. The assertion still checks
+        # that the alert comes after the content-area tag — i.e. lives
+        # inside the swap region.
         self.assertLess(
-            content.index('<div id="content-area">'),
+            content.index('<div id="content-area"'),
             content.index('class="review-alert"'),
         )
 

@@ -12,6 +12,12 @@
     </title>
     <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
 
+    <!-- htmx: when back/forward lands on a page missing from its history
+         cache, do a clean full reload instead of splicing the whole page
+         response into the history element (which would re-run the shell
+         scripts and crash the same way the old back button did). -->
+    <meta name="htmx-config" content='{"refreshOnHistoryMiss": true}'>
+
     <!-- Bootstrap 5: grid system (rows/columns). Loaded before the custom
          styles below so the hangar theme always wins any conflict. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -2947,7 +2953,12 @@
 
     {# HTMX swap target: only this wrapper is replaced on internal navigation. #}
     {# Persistent shell elements (header, future audio player) live outside it. #}
-    <div id="content-area">
+    {# hx-history-elt scopes htmx's back/forward history cache to this wrapper: #}
+    {# without it the history element defaults to <body>, so going back swaps #}
+    {# the whole body and re-executes the shell scripts, whose top-level const #}
+    {# declarations (reducedMotion, etc.) throw "already declared" and kill #}
+    {# the header menu handlers. #}
+    <div id="content-area" hx-history-elt="true">
         {# Site-wide pending-essay notification for reviewers (priority >= #}
         {# SERVER_REVIEW_PRIORITY), suppressed on the review page itself. #}
         {# Lives inside the swap region on purpose: hx-boost re-renders the #}
@@ -3390,6 +3401,21 @@
 
             window.refreshPendingVotes = refreshPendingVotes;
             document.addEventListener("htmx:afterSettle", refreshPendingVotes);
+        })();
+    </script>
+
+    <!-- One-shot purge of the history cache written before hx-history-elt
+         existed: those entries hold the whole <body> innerHTML, and restoring
+         one would re-run the shell scripts — the back-button crash this fix
+         removes. Runs before htmx initialises, so no stale entry survives. -->
+    <script>
+        (function () {
+            try {
+                if (!sessionStorage.getItem('hangar13-history-elt-v1')) {
+                    sessionStorage.removeItem('htmx-history-cache');
+                    sessionStorage.setItem('hangar13-history-elt-v1', '1');
+                }
+            } catch (e) { /* storage blocked — nothing is cached anyway */ }
         })();
     </script>
 
