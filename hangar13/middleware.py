@@ -40,6 +40,7 @@ def _client_ip(request):
     # to see the real visitor behind the reverse proxy.
 
     logger.log(
+        logging.WARNING,
         "ADDR %s XFF %r",
         request.META.get("REMOTE_ADDR"),
         request.META.get("HTTP_X_FORWARDED_FOR"),
