@@ -10,6 +10,7 @@ __pycache__/
 .idea/
 .DS_Store
 *.log
+logs/
 .mypy_cache
 .pytest_cache
 .ruff_cache

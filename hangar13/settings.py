@@ -83,6 +83,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Outermost: records every request (and every failure) to
+    # logs/requests.log before anything else can reject it.
+    "hangar13.middleware.RequestLogMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -144,6 +147,77 @@ DATABASES = {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     }
+}
+
+
+# Logging
+# ---------------------------------------------------------------------------
+# Every request is recorded by hangar13.middleware.RequestLogMiddleware in
+# logs/requests.log (one line: time, method, target, status, user, IP,
+# duration). Everything else Django and the apps emit — tracebacks, security
+# events, mail errors — lands in logs/hangar13.log. Both files rotate at
+# HANGAR_LOG_MAX_BYTES and keep HANGAR_LOG_BACKUP_COUNT old copies, so disk
+# usage stays capped (≈60 MB per file with the defaults) no matter how much
+# traffic the server sees, while still leaving a long history behind.
+LOG_DIR = BASE_DIR / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+
+LOG_MAX_BYTES = int(os.getenv("HANGAR_LOG_MAX_BYTES", 10 * 1024 * 1024))
+LOG_BACKUP_COUNT = int(os.getenv("HANGAR_LOG_BACKUP_COUNT", 5))
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "{asctime} {levelname:<8} {name} {message}",
+            "style": "{",
+        },
+        "request": {
+            "format": "{asctime} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        # The server console keeps only warnings and up; the files above
+        # carry the full record.
+        "console": {
+            "level": "WARNING",
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+        "app_file": {
+            "level": "INFO",
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": str(LOG_DIR / "hangar13.log"),
+            "maxBytes": LOG_MAX_BYTES,
+            "backupCount": LOG_BACKUP_COUNT,
+            "encoding": "utf-8",
+            "formatter": "standard",
+        },
+        "requests_file": {
+            "level": "INFO",
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": str(LOG_DIR / "requests.log"),
+            "maxBytes": LOG_MAX_BYTES,
+            "backupCount": LOG_BACKUP_COUNT,
+            "encoding": "utf-8",
+            "formatter": "request",
+        },
+    },
+    "root": {
+        "handlers": ["console", "app_file"],
+        "level": "INFO",
+    },
+    "loggers": {
+        # Request lines live only in requests.log, never mixed into the
+        # application log.
+        "hangar13.request": {
+            "handlers": ["requests_file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
 }
 
 
