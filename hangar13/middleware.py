@@ -45,6 +45,11 @@ def _client_ip(request):
         request.META.get("REMOTE_ADDR"),
         request.META.get("HTTP_X_FORWARDED_FOR"),
     )
+    logger.log(
+        logging.WARNING,
+        "%s",
+        str(request.META),
+    )
     remote = request.META.get("REMOTE_ADDR", "-")
     if remote == "127.0.0.1":
         # trust XFF only from the local proxy hop
