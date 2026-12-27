@@ -42,14 +42,13 @@ DEBUG = True if int(os.getenv("DEBUG")) else False
 DEBUG_TOOLBAR = True if int(os.getenv("DEBUG_TOOLBAR")) else False
 
 ALLOWED_HOSTS = [
-    "pessimist.serveminecraft.net",
+    "pessimist.serveminecraft.net" "38.180.108.164",
 ]
 if DEBUG:
     ALLOWED_HOSTS += [
         "localhost",
         "127.0.0.1",
         "192.168.88.186",
-        "38.180.108.164",
     ]
 
 CSRF_TRUSTED_ORIGINS = [
