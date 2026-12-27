@@ -42,18 +42,24 @@ DEBUG = True if int(os.getenv("DEBUG")) else False
 DEBUG_TOOLBAR = True if int(os.getenv("DEBUG_TOOLBAR")) else False
 
 ALLOWED_HOSTS = [
-    "localhost",
     "pessimist.serveminecraft.net",
-    "127.0.0.1",
-    "192.168.88.186",
-    "38.180.108.164",
 ]
+if DEBUG:
+    ALLOWED_HOSTS += [
+        "localhost",
+        "127.0.0.1",
+        "192.168.88.186",
+        "38.180.108.164",
+    ]
 
 CSRF_TRUSTED_ORIGINS = [
     "https://pessimist.serveminecraft.net",
-    "http://192.168.88.186",
-    "http://192.168.88.186:8000",
 ]
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS += [
+        "http://192.168.88.186",
+        "http://192.168.88.186:8000",
+    ]
 
 SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
