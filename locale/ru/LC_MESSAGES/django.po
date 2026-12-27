@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:13+0300\n"
+"POT-Creation-Date: 2026-12-25 18:18+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -131,7 +131,7 @@ msgid "YouTube link or video id"
 msgstr "Ссылка на YouTube или id видео"
 
 #: .\apps\community\forms.py:172 .\apps\community\forms.py:265
-#: .\templates\blank.html:1784 .\templates\blank.html:1805
+#: .\templates\blank.html:1790 .\templates\blank.html:1811
 msgid "Playlist"
 msgstr "Плейлист"
 
@@ -217,7 +217,7 @@ msgstr ""
 "— существующий плейлист с таким же именем будет переиспользован. Это поле "
 "приоритетнее выпадающего списка."
 
-#: .\apps\community\forms.py:300 .\templates\blank.html:1788
+#: .\apps\community\forms.py:300 .\templates\blank.html:1794
 msgid "[no playlist]"
 msgstr "[без плейлиста]"
 
@@ -448,7 +448,7 @@ msgid "Your password has been changed. You can log in with the new password."
 msgstr "Пароль изменён. Теперь можно войти с новым паролем."
 
 #: .\templates\accounts\password_reset_complete.html:19
-#: .\templates\blank.html:1825 .\templates\community\index.html:75
+#: .\templates\blank.html:1831 .\templates\community\index.html:75
 msgid "Log in"
 msgstr "Войти"
 
@@ -509,10 +509,21 @@ msgstr ""
 msgid "Back to login"
 msgstr "Вернуться ко входу"
 
+#: .\templates\accounts\password_reset_email.html:6
+#: .\templates\accounts\password_reset_form.html:6
+msgid "Password reset"
+msgstr "Восстановление пароля"
+
+#: .\templates\accounts\password_reset_email.html:16
+msgid "PASSWORD RESET"
+msgstr "СБРОС ПАРОЛЯ"
+
+#: .\templates\accounts\password_reset_email.html:21
 #: .\templates\accounts\password_reset_email.txt:1
 msgid "Hello from Hangar 13."
 msgstr "Здравствуйте из Hangar 13."
 
+#: .\templates\accounts\password_reset_email.html:22
 #: .\templates\accounts\password_reset_email.txt:3
 #, python-format
 msgid ""
@@ -522,10 +533,20 @@ msgstr ""
 "Для этого адреса (%(email)s) запрошено восстановление пароля. Перейдите по "
 "ссылке ниже, чтобы выбрать новый пароль:"
 
+#: .\templates\accounts\password_reset_email.html:30
+msgid "RESET PASSWORD"
+msgstr "СБРОСИТЬ ПАРОЛЬ"
+
+#: .\templates\accounts\password_reset_email.html:38
+msgid "Or copy this link into your browser:"
+msgstr "Или скопируйте эту ссылку в браузер:"
+
+#: .\templates\accounts\password_reset_email.html:44
 #: .\templates\accounts\password_reset_email.txt:7
 msgid "The link works only once."
 msgstr "Ссылка действует только один раз."
 
+#: .\templates\accounts\password_reset_email.html:49
 #: .\templates\accounts\password_reset_email.txt:9
 msgid ""
 "If you did not request a reset, no action is needed — your password stays "
@@ -534,13 +555,10 @@ msgstr ""
 "Если вы не запрашивали сброс пароля, ничего делать не нужно — пароль "
 "останется прежним."
 
+#: .\templates\accounts\password_reset_email.html:54
 #: .\templates\accounts\password_reset_email.txt:11
 msgid "— The Hangar 13 administration"
 msgstr "— Администрация Hangar 13"
-
-#: .\templates\accounts\password_reset_form.html:6
-msgid "Password reset"
-msgstr "Восстановление пароля"
 
 #: .\templates\accounts\password_reset_form.html:13
 msgid "SYSTEM STATUS: Password reset"
@@ -731,162 +749,162 @@ msgstr ""
 "день%(display_name_change.cooldown_days|pluralize)s. Следующее изменение "
 "возможно %(display_name_change.next_allowed|date:\"Y-m-d H:i\")s."
 
-#: .\templates\blank.html:1660
+#: .\templates\blank.html:1666
 msgid "facility"
 msgstr "объект"
 
-#: .\templates\blank.html:1662
+#: .\templates\blank.html:1668
 msgid "home"
 msgstr "главная"
 
-#: .\templates\blank.html:1664
+#: .\templates\blank.html:1670
 msgid "my profile"
 msgstr "мой профиль"
 
-#: .\templates\blank.html:1666
+#: .\templates\blank.html:1672
 msgid "rules"
 msgstr "правила"
 
-#: .\templates\blank.html:1670
+#: .\templates\blank.html:1676
 msgid "community"
 msgstr "сообщество"
 
-#: .\templates\blank.html:1672
+#: .\templates\blank.html:1678
 msgid "members"
 msgstr "участники"
 
-#: .\templates\blank.html:1676
+#: .\templates\blank.html:1682
 msgid "gtnh"
 msgstr "gtnh"
 
-#: .\templates\blank.html:1678
+#: .\templates\blank.html:1684
 msgid "server"
 msgstr "сервер"
 
-#: .\templates\blank.html:1681
+#: .\templates\blank.html:1687
 msgid "review"
 msgstr "проверка"
 
-#: .\templates\blank.html:1687 .\templates\community\projects_about.html:53
+#: .\templates\blank.html:1693 .\templates\community\projects_about.html:53
 msgid "projects"
 msgstr "проекты"
 
-#: .\templates\blank.html:1689
+#: .\templates\blank.html:1695
 msgid "About projects"
 msgstr "О проектах"
 
-#: .\templates\blank.html:1690
+#: .\templates\blank.html:1696
 msgid "Hangar-13"
 msgstr ""
 
-#: .\templates\blank.html:1691
+#: .\templates\blank.html:1697
 msgid "Pessimistic Things"
 msgstr ""
 
-#: .\templates\blank.html:1692
+#: .\templates\blank.html:1698
 msgid "ImEx"
 msgstr ""
 
-#: .\templates\blank.html:1693
+#: .\templates\blank.html:1699
 msgid "trading bay"
 msgstr "торговый отсек"
 
-#: .\templates\blank.html:1697
+#: .\templates\blank.html:1703
 msgid "support"
 msgstr "поддержка"
 
-#: .\templates\blank.html:1699
+#: .\templates\blank.html:1705
 msgid "contact"
 msgstr "связаться"
 
-#: .\templates\blank.html:1700
+#: .\templates\blank.html:1706
 msgid "donate"
 msgstr "пожертвовать"
 
-#: .\templates\blank.html:1720
+#: .\templates\blank.html:1726
 msgid "hangar13"
 msgstr ""
 
-#: .\templates\blank.html:1722
+#: .\templates\blank.html:1728
 msgid "add new music"
 msgstr "добавить новую музыку"
 
-#: .\templates\blank.html:1723
+#: .\templates\blank.html:1729
 msgid "next tradable object"
 msgstr "следующий торгуемый объект"
 
-#: .\templates\blank.html:1735
+#: .\templates\blank.html:1741
 msgid "Player not loaded"
 msgstr "Плеер не загружен"
 
-#: .\templates\blank.html:1736
+#: .\templates\blank.html:1742
 msgid "YouTube blocked"
 msgstr "YouTube заблокирован"
 
-#: .\templates\blank.html:1737
+#: .\templates\blank.html:1743
 msgid "No tracks"
 msgstr "Нет треков"
 
-#: .\templates\blank.html:1739
+#: .\templates\blank.html:1745
 msgid "Favorites"
 msgstr "Избранное"
 
-#: .\templates\blank.html:1740
+#: .\templates\blank.html:1746
 msgid "Add to favorites"
 msgstr "Добавить в избранное"
 
-#: .\templates\blank.html:1741
+#: .\templates\blank.html:1747
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"
 
-#: .\templates\blank.html:1753 .\templates\blank.html:1755
-#: .\templates\blank.html:1756 .\templates\community\music_track_card.html:53
+#: .\templates\blank.html:1759 .\templates\blank.html:1761
+#: .\templates\blank.html:1762 .\templates\community\music_track_card.html:53
 #: .\templates\community\music_votes.html:164
 msgid "Play"
 msgstr "Играть"
 
-#: .\templates\blank.html:1754 .\templates\community\music_votes.html:164
+#: .\templates\blank.html:1760 .\templates\community\music_votes.html:164
 msgid "Stop"
 msgstr "Стоп"
 
-#: .\templates\blank.html:1758 .\templates\blank.html:1759
+#: .\templates\blank.html:1764 .\templates\blank.html:1765
 msgid "Next"
 msgstr "Далее"
 
-#: .\templates\blank.html:1762 .\templates\blank.html:1763
+#: .\templates\blank.html:1768 .\templates\blank.html:1769
 #: .\templates\community\music_track_card.html:59
 msgid "Volume"
 msgstr "Громкость"
 
-#: .\templates\blank.html:1765 .\templates\blank.html:1767
+#: .\templates\blank.html:1771 .\templates\blank.html:1773
 msgid "Collapse"
 msgstr "Свернуть"
 
-#: .\templates\blank.html:1766
+#: .\templates\blank.html:1772
 msgid "Expand"
 msgstr "Развернуть"
 
-#: .\templates\blank.html:1772 .\templates\blank.html:1773
+#: .\templates\blank.html:1778 .\templates\blank.html:1779
 msgid "Track position"
 msgstr "Позиция трека"
 
-#: .\templates\blank.html:1787
+#: .\templates\blank.html:1793
 msgid "All tracks"
 msgstr "Все треки"
 
-#: .\templates\blank.html:1825 .\templates\community\index.html:76
+#: .\templates\blank.html:1831 .\templates\community\index.html:76
 msgid "Register"
 msgstr "Зарегистрироваться"
 
-#: .\templates\blank.html:1834
+#: .\templates\blank.html:1840
 msgid "Open my profile page"
 msgstr "Открыть страницу моего профиля"
 
-#: .\templates\blank.html:1841
+#: .\templates\blank.html:1847
 msgid "Log Out"
 msgstr "Выйти"
 
-#: .\templates\blank.html:2948
+#: .\templates\blank.html:2954
 msgid ""
 "This site uses cookies to keep you signed in and remember your settings. We "
 "don't use cookies for ads or tracking."
@@ -894,15 +912,15 @@ msgstr ""
 "Этот сайт использует cookie, чтобы удерживать вас в системе и запоминать "
 "ваши настройки. Для рекламы или отслеживания мы cookie не используем."
 
-#: .\templates\blank.html:2951
+#: .\templates\blank.html:2957
 msgid "Accept all cookies"
 msgstr "Принять все cookie"
 
-#: .\templates\blank.html:2974
+#: .\templates\blank.html:2985
 msgid "pending essays await the warden's verdict"
 msgstr "эссе ожидают вердикта стражи"
 
-#: .\templates\blank.html:2976
+#: .\templates\blank.html:2987
 msgid "go to review"
 msgstr "перейти к проверке"
 
@@ -1864,8 +1882,7 @@ msgstr "1. В свежем инстансе GTNH удалите папку mods.
 msgid ""
 "2. Download the archive below and replace the deleted folder with the mods "
 "from it."
-msgstr ""
-"2. Скачайте архив ниже и замените удалённую папку модами из него."
+msgstr "2. Скачайте архив ниже и замените удалённую папку модами из него."
 
 #: .\templates\community\server.html:197
 msgid "Download the mods archive"
