@@ -42,7 +42,8 @@ DEBUG = True if int(os.getenv("DEBUG")) else False
 DEBUG_TOOLBAR = True if int(os.getenv("DEBUG_TOOLBAR")) else False
 
 ALLOWED_HOSTS = [
-    "pessimist.serveminecraft.net" "38.180.108.164",
+    "pessimist.serveminecraft.net",
+    "38.180.108.164",
 ]
 if DEBUG:
     ALLOWED_HOSTS += [
