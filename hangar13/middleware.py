@@ -39,27 +39,14 @@ def _client_ip(request):
     # X-Forwarded-For is client-provided (spoofable), but it is the only way
     # to see the real visitor behind the reverse proxy.
 
-    logger.log(
-        logging.WARNING,
-        "ADDR %s XFF %r",
-        request.META.get("REMOTE_ADDR"),
-        request.META.get("HTTP_X_FORWARDED_FOR"),
-    )
-    logger.log(
-        logging.WARNING,
-        "%s",
-        str(request.META),
-    )
     remote = request.META.get("REMOTE_ADDR", "-")
     if remote == "127.0.0.1":
-        # trust XFF only from the local proxy hop
-        xff = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
-        return xff or remote
+        return (
+            request.META.get("HTTP_X_REAL_IP", "")
+            or request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
+            or remote
+        )
     return remote
-    # forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    # if forwarded:
-    #     return forwarded.split(",")[0].strip()
-    # return request.META.get("REMOTE_ADDR", "-")
 
 
 def _target(request):
