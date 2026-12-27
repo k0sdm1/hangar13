@@ -38,10 +38,15 @@ _MAX_TARGET_LEN = 300
 def _client_ip(request):
     # X-Forwarded-For is client-provided (spoofable), but it is the only way
     # to see the real visitor behind the reverse proxy.
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "-")
+    # forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    # if forwarded:
+    #     return forwarded.split(",")[0].strip()
+    # return request.META.get("REMOTE_ADDR", "-")
+    if request.META.get("REMOTE_ADDR") == "127.0.0.1":
+        client_ip = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
+    else:
+        client_ip = request.META["REMOTE_ADDR"]
+    return client_ip
 
 
 def _target(request):
