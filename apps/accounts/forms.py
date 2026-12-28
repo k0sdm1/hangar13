@@ -17,8 +17,8 @@ class TurnstileFormMixin:
     straight from the posted data (the template never renders it as a
     form field) and verified server-side. The failure rides on the
     form-level errors, which every auth template already displays. When
-    enforcement is off (no secret key configured) any submission passes
-    untouched."""
+    enforcement is off — no secret key configured or DEBUG mode — any
+    submission passes untouched."""
 
     def __init__(self, *args, remote_ip=None, **kwargs):
         # The visitor's real address (behind the proxy — see

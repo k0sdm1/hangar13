@@ -316,14 +316,16 @@ MODS_FOLDER_URL = os.getenv("MODS_FOLDER_URL", "").strip()
 # a cf-turnstile-response token, and the form verifies that token server-side
 # against Cloudflare's siteverify API before accepting anything.
 #
-# Enforcement is active whenever TURNSTILE_SECRET_KEY is set, so leaving the
-# secret empty disables the captcha (handy for development). The secret key
-# comes from the Cloudflare dashboard (Turnstile -> the widget) and must
-# never leave the server; the site key is public and may be overridden via
-# TURNSTILE_SITE_KEY (e.g. a separate widget per environment).
+# Enforcement is active only when TURNSTILE_SECRET_KEY is set AND the site
+# runs in production (DEBUG off): in debug mode the widget is not rendered
+# and the token check is skipped, so local testing is never blocked by the
+# captcha. The secret key comes from the Cloudflare dashboard (Turnstile ->
+# the widget) and must never leave the server; the site key is public and
+# may be overridden via TURNSTILE_SITE_KEY (e.g. a separate widget per
+# environment).
 TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "0x4AAAAAAHFm4u0n2R7HvYk-").strip()
 TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "").strip()
-TURNSTILE_ENABLED = bool(TURNSTILE_SECRET_KEY)
+TURNSTILE_ENABLED = bool(TURNSTILE_SECRET_KEY) and not DEBUG
 TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
 # Seasonal events

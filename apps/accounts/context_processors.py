@@ -136,8 +136,8 @@ RADIO_ENABLED_COOKIE = "radio_enabled"
 def turnstile(request):
     """Whether the Cloudflare Turnstile captcha gate is active, and the
     public site key the auth templates render the widget with. Enforcement
-    is on whenever TURNSTILE_SECRET_KEY is configured (see settings); with
-    no secret key the widget stays off the page entirely."""
+    is on only when TURNSTILE_SECRET_KEY is configured and DEBUG is off
+    (see settings); otherwise the widget stays off the page entirely."""
     return {
         "turnstile_enabled": settings.TURNSTILE_ENABLED,
         "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
