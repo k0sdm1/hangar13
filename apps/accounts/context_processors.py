@@ -133,6 +133,17 @@ def winter_event(request):
 RADIO_ENABLED_COOKIE = "radio_enabled"
 
 
+def turnstile(request):
+    """Whether the Cloudflare Turnstile captcha gate is active, and the
+    public site key the auth templates render the widget with. Enforcement
+    is on whenever TURNSTILE_SECRET_KEY is configured (see settings); with
+    no secret key the widget stays off the page entirely."""
+    return {
+        "turnstile_enabled": settings.TURNSTILE_ENABLED,
+        "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
+    }
+
+
 def radio_enabled(request):
     """Whether the header radio player should render at all.
 

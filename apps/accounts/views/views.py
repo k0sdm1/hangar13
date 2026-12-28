@@ -16,6 +16,7 @@ from apps.accounts.forms import (
     LocalizedPasswordResetForm,
 )
 from apps.accounts.models import CustomUser
+from hangar13.middleware import client_ip
 from services.account.display_name import change_status
 
 
@@ -68,9 +69,11 @@ def register_page(request):
     if request.user and request.user.is_authenticated:
         return redirect("community:index")
     if request.method == "POST":
-        form = CustomUserRegistrationForm(request.POST)
+        form = CustomUserRegistrationForm(request.POST, remote_ip=client_ip(request))
         if form.is_valid():
-            form = CustomUserRegistrationForm(request.POST)
+            form = CustomUserRegistrationForm(
+                request.POST, remote_ip=client_ip(request)
+            )
             user = form.save(commit=False)
             password = form.cleaned_data["password"]
             user.set_password(password)
@@ -81,7 +84,9 @@ def register_page(request):
             return redirect("community:index")
         else:
             submitted_data = form.data.copy()
-            form = CustomUserRegistrationForm(submitted_data)
+            form = CustomUserRegistrationForm(
+                submitted_data, remote_ip=client_ip(request)
+            )
             return render(request, "accounts/registration.html", {"form": form})
     else:
         form = CustomUserRegistrationForm()
@@ -93,7 +98,7 @@ def login_page(request):
         return redirect("/community/")
     if request.method == "POST":
         print("post on login")
-        form = CustomUserLoginForm(request.POST)
+        form = CustomUserLoginForm(request.POST, remote_ip=client_ip(request))
         if form.is_valid():
             username = form.cleaned_data["username"]
             password = form.cleaned_data["password"]
@@ -204,6 +209,13 @@ class PasswordResetView(auth_views.PasswordResetView):
     html_email_template_name = "accounts/password_reset_email.html"
     subject_template_name = "accounts/password_reset_subject.txt"
     success_url = reverse_lazy("password_reset_done")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        # The Turnstile check inside the form uses the visitor's address
+        # as an extra anti-bot signal for Cloudflare.
+        kwargs["remote_ip"] = client_ip(self.request)
+        return kwargs
 
 
 class PasswordResetDoneView(auth_views.PasswordResetDoneView):

@@ -60,6 +60,19 @@
                     <div class="field-error">{{ form.password.errors }}</div>
                 {% endif %}
             </div>
+
+            {# Cloudflare Turnstile: the widget injects the hidden #}
+            {# cf-turnstile-response input that the form verifies #}
+            {# server-side; nothing passes without a solved captcha. #}
+            {% if turnstile_enabled %}
+                <div class="form-group turnstile-group">
+                    <span class="form-label">{% translate "Security check" %}</span>
+                    <div class="turnstile-plate">
+                        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="dark"></div>
+                    </div>
+                </div>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            {% endif %}
         </div>
 
         <div style="margin-top: 2rem; text-align: center;">
@@ -171,6 +184,21 @@
     /* Adjust padding of password input to make room for the icon */
     input[type="password"] {
         padding-right: 40px;
+    }
+
+    /* --- TURNSTILE CAPTCHA --- */
+    .turnstile-group {
+        align-items: center;
+    }
+
+    .turnstile-plate {
+        display: inline-block;
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 10px;
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--metal-grey);
+        box-shadow: 0 0 0 2px #111, 0 4px 10px rgba(0, 0, 0, 0.5);
     }
 
     @media (max-width: 600px) {

@@ -35,9 +35,11 @@ _SECRET_PARAM_RE = re.compile(
 _MAX_TARGET_LEN = 300
 
 
-def _client_ip(request):
+def client_ip(request):
     # X-Forwarded-For is client-provided (spoofable), but it is the only way
-    # to see the real visitor behind the reverse proxy.
+    # to see the real visitor behind the reverse proxy. Shared with the
+    # Turnstile verifier, which passes the visitor IP to Cloudflare as an
+    # extra anti-bot signal.
 
     remote = request.META.get("REMOTE_ADDR", "-")
     if remote == "127.0.0.1":
@@ -102,6 +104,6 @@ class RequestLogMiddleware:
             _target(request),
             status,
             who,
-            _client_ip(request),
+            client_ip(request),
             elapsed_seconds * 1000,
         )

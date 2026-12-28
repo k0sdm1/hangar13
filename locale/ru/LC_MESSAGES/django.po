@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 18:18+0300\n"
+"POT-Creation-Date: 2026-12-28 15:49+0300\n"
 "PO-Revision-Date: 2026-12-19 04:05+0300\n"
 "Last-Translator: \n"
 "Language-Team: Russian\n"
@@ -17,39 +17,43 @@ msgstr ""
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: .\apps\accounts\forms.py:13 .\apps\accounts\forms.py:67
+#: .\apps\accounts\forms.py:35
+msgid "Captcha verification failed. Please try again."
+msgstr "Проверка капчи не пройдена. Попробуйте ещё раз."
+
+#: .\apps\accounts\forms.py:43 .\apps\accounts\forms.py:97
 msgid "Имя пользователя"
 msgstr "Имя пользователя"
 
-#: .\apps\accounts\forms.py:23 .\apps\accounts\forms.py:71
+#: .\apps\accounts\forms.py:53 .\apps\accounts\forms.py:101
 msgid "Пароль"
 msgstr "Пароль"
 
-#: .\apps\accounts\forms.py:28
+#: .\apps\accounts\forms.py:58
 msgid "Повторите пароль"
 msgstr "Повторите пароль"
 
-#: .\apps\accounts\forms.py:33
+#: .\apps\accounts\forms.py:63
 msgid "Язык пользователя"
 msgstr "Язык пользователя"
 
-#: .\apps\accounts\forms.py:45
+#: .\apps\accounts\forms.py:75
 msgid "Пароли не совпадают"
 msgstr "Пароли не совпадают"
 
-#: .\apps\accounts\forms.py:52
+#: .\apps\accounts\forms.py:82
 msgid "Пользователь с таким именем уже зарегистрирован."
 msgstr "Пользователь с таким именем уже зарегистрирован."
 
-#: .\apps\accounts\forms.py:60
+#: .\apps\accounts\forms.py:90
 msgid "Пользователь с таким email уже зарегистрирован."
 msgstr "Пользователь с таким email уже зарегистрирован."
 
-#: .\apps\accounts\forms.py:88
+#: .\apps\accounts\forms.py:118
 msgid "Неверное имя пользователя или пароль."
 msgstr "Неверное имя пользователя или пароль."
 
-#: .\apps\accounts\views\views.py:167
+#: .\apps\accounts\views\views.py:172
 #, python-format
 msgid ""
 "Your rank does not allow changing the visible name yet. The next change is "
@@ -58,19 +62,19 @@ msgstr ""
 "Ваш ранг пока не позволяет менять отображаемое имя. Следующее изменение "
 "возможно %(date)s."
 
-#: .\apps\accounts\views\views.py:173
+#: .\apps\accounts\views\views.py:178
 msgid "The visible name cannot be empty."
 msgstr "Отображаемое имя не может быть пустым."
 
-#: .\apps\accounts\views\views.py:175
+#: .\apps\accounts\views\views.py:180
 msgid "The visible name is too long."
 msgstr "Отображаемое имя слишком длинное."
 
-#: .\apps\accounts\views\views.py:181
+#: .\apps\accounts\views\views.py:186
 msgid "This visible name is already taken."
 msgstr "Это отображаемое имя уже занято."
 
-#: .\apps\accounts\views\views.py:186
+#: .\apps\accounts\views\views.py:191
 msgid "The visible name has been updated."
 msgstr "Отображаемое имя обновлено."
 
@@ -418,20 +422,26 @@ msgstr "СТАТУС СИСТЕМЫ: Вход"
 msgid "Material is being authenticated."
 msgstr "Материал проходит аутентификацию."
 
-#: .\templates\accounts\login.html:67
-#: .\templates\accounts\registration.html:104
+#: .\templates\accounts\login.html:69
+#: .\templates\accounts\password_reset_form.html:49
+#: .\templates\accounts\registration.html:106
+msgid "Security check"
+msgstr "Проверка безопасности"
+
+#: .\templates\accounts\login.html:80
+#: .\templates\accounts\registration.html:117
 msgid "INITIALIZE"
 msgstr "ИНИЦИАЛИЗИРОВАТЬ"
 
-#: .\templates\accounts\login.html:71
+#: .\templates\accounts\login.html:84
 msgid "Forgot your password?"
 msgstr "Забыли пароль?"
 
-#: .\templates\accounts\login.html:74
+#: .\templates\accounts\login.html:87
 msgid "Ещё нет аккаунта?"
 msgstr "Ещё нет аккаунта?"
 
-#: .\templates\accounts\login.html:74
+#: .\templates\accounts\login.html:87
 msgid "Зарегистрироваться"
 msgstr "Зарегистрироваться"
 
@@ -505,7 +515,7 @@ msgstr ""
 "Проверьте почту (включая папку «Спам»). Ссылка действует только один раз."
 
 #: .\templates\accounts\password_reset_done.html:22
-#: .\templates\accounts\password_reset_form.html:49
+#: .\templates\accounts\password_reset_form.html:64
 msgid "Back to login"
 msgstr "Вернуться ко входу"
 
@@ -571,7 +581,7 @@ msgstr ""
 "Укажите email, привязанный к вашей учётной записи, и ссылка для "
 "восстановления будет отправлена на него."
 
-#: .\templates\accounts\password_reset_form.html:45
+#: .\templates\accounts\password_reset_form.html:60
 msgid "SEND LINK"
 msgstr "ОТПРАВИТЬ ССЫЛКУ"
 
@@ -591,11 +601,11 @@ msgstr "СТАТУС СИСТЕМЫ: Регистрация"
 msgid "Material is being  created."
 msgstr "Материал создаётся."
 
-#: .\templates\accounts\registration.html:108
+#: .\templates\accounts\registration.html:121
 msgid "Уже есть аккаунт?"
 msgstr "Уже есть аккаунт?"
 
-#: .\templates\accounts\registration.html:108
+#: .\templates\accounts\registration.html:121
 msgid "Войти"
 msgstr "Войти"
 

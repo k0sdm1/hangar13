@@ -15,6 +15,7 @@ import datetime
 import re
 from unittest import mock
 
+import requests
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -23,6 +24,7 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts import turnstile
 from apps.accounts.context_processors import radio_enabled, winter_event
 from apps.accounts.models import ONLINE_WINDOW, GroupMetadata
 from services.account.display_name import change_status, cooldown_days
@@ -533,10 +535,16 @@ class RadioPreferenceTests(TestCase):
         self.assertNotContains(response, 'id="hangarRadioToggle"')
 
 
+@override_settings(TURNSTILE_ENABLED=False)
 class PasswordResetTests(TestCase):
     """Password recovery by email: request a one-time link, set a new
     password. Mail is captured by the locmem backend Django swaps in for
-    tests, so mail.outbox holds the reset emails."""
+    tests, so mail.outbox holds the reset emails.
+
+    The captcha gate is switched off for the whole class: these tests
+    exercise the reset flow itself, and the gate (which would reject
+    every token-less submission) has dedicated tests of its own below
+    (TurnstileTests / TurnstileVerifyTests)."""
 
     def setUp(self):
         """The account whose password gets reset; its e-mail address
@@ -675,6 +683,187 @@ class PasswordResetTests(TestCase):
         )
         self._request_link(email="resetuser_ru@example.com")
         self.assertIn("Здравствуйте из Hangar 13.", mail.outbox[0].body)
+
+
+class TurnstileTests(TestCase):
+    """The Cloudflare Turnstile gate on the auth forms (registration,
+    login, password-reset request): the widget only renders while
+    enforcement is on, and no submission passes unless Cloudflare would
+    accept its token. The siteverify call itself is mocked throughout —
+    these tests pin the gate's wiring, not Cloudflare's service."""
+
+    def setUp(self):
+        """An existing account, used to prove that a gated login either
+        lets the right credentials through or blocks everyone."""
+        self.user = get_user_model().objects.create_user(
+            username="turnstileuser",
+            email="turnstileuser@example.com",
+            password="test-pass-123",
+        )
+
+    def _captcha_error(self, response):
+        """Whether the re-rendered form carries the captcha failure.
+        Checked via as_data() by error code rather than message text,
+        so the assertion does not depend on the active translation
+        (iterating form.errors directly yields plain strings — Django
+        6.1 unwraps the ValidationError messages there)."""
+        form = response.context["form"]
+        return any(
+            error.code == "turnstile"
+            for error_list in form.errors.as_data().values()
+            for error in error_list
+        )
+
+    def test_auth_pages_render_the_widget_when_enabled(self):
+        """With enforcement on, all three gated pages render the widget:
+        the container div, the public site key and the api.js loader."""
+        with self.settings(TURNSTILE_ENABLED=True, TURNSTILE_SITE_KEY="0xTESTKEY"):
+            for url in (
+                reverse("login"),
+                reverse("register"),
+                reverse("password_reset"),
+            ):
+                with self.subTest(url=url):
+                    response = self.client.get(url)
+                    self.assertContains(response, "cf-turnstile")
+                    self.assertContains(response, 'data-sitekey="0xTESTKEY"')
+                    self.assertContains(
+                        response, "challenges.cloudflare.com/turnstile/v0/api.js"
+                    )
+
+    def test_no_widget_without_enforcement(self):
+        """Without a secret key (enforcement off) the pages stay
+        captcha-free; token-less submissions then pass, which the rest
+        of this suite covers."""
+        with self.settings(TURNSTILE_ENABLED=False):
+            response = self.client.get(reverse("login"))
+            self.assertNotContains(response, "cf-turnstile")
+
+    def test_login_post_without_token_is_rejected(self):
+        """A bot posting correct credentials without solving the
+        captcha gets the captcha error back and stays logged out."""
+        with self.settings(TURNSTILE_ENABLED=True):
+            with mock.patch("apps.accounts.forms.verify_turnstile", return_value=False):
+                response = self.client.post(
+                    reverse("login"),
+                    {"username": "turnstileuser", "password": "test-pass-123"},
+                )
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(self._captcha_error(response))
+            # Still logged out: the protected page bounces to login
+            response = self.client.get(reverse("my_user_page"))
+            self.assertEqual(response.status_code, 302)
+
+    def test_login_post_with_verified_token_logs_in(self):
+        """The same credentials pass once Cloudflare accepts the token
+        (mocked): the gate blocks unverified submissions only."""
+        with self.settings(TURNSTILE_ENABLED=True):
+            with mock.patch("apps.accounts.forms.verify_turnstile", return_value=True):
+                response = self.client.post(
+                    reverse("login"),
+                    {"username": "turnstileuser", "password": "test-pass-123"},
+                )
+            self.assertEqual(response.status_code, 302)
+            response = self.client.get(reverse("my_user_page"))
+            self.assertEqual(response.status_code, 200)
+
+    def test_registration_without_token_creates_no_user(self):
+        """A registration that skips the captcha is rejected and no
+        account is created."""
+        with self.settings(TURNSTILE_ENABLED=True):
+            with mock.patch("apps.accounts.forms.verify_turnstile", return_value=False):
+                response = self.client.post(
+                    reverse("register"),
+                    {
+                        "username": "gatedbot",
+                        "email": "gatedbot@example.com",
+                        "password": "test-pass-123",
+                        "password_again": "test-pass-123",
+                        "language": "en-us",
+                    },
+                )
+            self.assertTrue(self._captcha_error(response))
+            self.assertFalse(
+                get_user_model().objects.filter(username="gatedbot").exists()
+            )
+
+    def test_reset_request_without_token_sends_no_mail(self):
+        """The password-reset request without a verified captcha sends
+        nothing — known addresses included, so the form cannot be used
+        to spray reset mails or probe accounts."""
+        with self.settings(TURNSTILE_ENABLED=True):
+            with mock.patch("apps.accounts.forms.verify_turnstile", return_value=False):
+                response = self.client.post(
+                    reverse("password_reset"), {"email": self.user.email}
+                )
+            self.assertTrue(self._captcha_error(response))
+            self.assertEqual(mail.outbox, [])
+
+    def test_reset_request_with_verified_token_sends_the_link(self):
+        """With Cloudflare accepting the token (mocked), the reset
+        request proceeds and the mail lands as usual."""
+        with self.settings(TURNSTILE_ENABLED=True):
+            with mock.patch("apps.accounts.forms.verify_turnstile", return_value=True):
+                response = self.client.post(
+                    reverse("password_reset"), {"email": self.user.email}
+                )
+            self.assertRedirects(response, reverse("password_reset_done"))
+            self.assertEqual(len(mail.outbox), 1)
+
+
+class TurnstileVerifyTests(TestCase):
+    """The siteverify call behind the gate (apps.accounts.turnstile):
+    fail-closed on every failure mode — that is what keeps the forms
+    shut when Cloudflare is unreachable or the configuration is broken.
+    The HTTP call itself is mocked."""
+
+    def test_disabled_enforcement_accepts_everything(self):
+        """With no secret key configured the verifier accepts any
+        token (including none) without calling Cloudflare."""
+        with self.settings(TURNSTILE_ENABLED=False):
+            self.assertTrue(turnstile.verify(""))
+            self.assertTrue(turnstile.verify("whatever"))
+
+    def test_missing_token_is_rejected(self):
+        """Enforcement on but no token posted (the widget was skipped):
+        rejected without any network call."""
+        with self.settings(TURNSTILE_ENABLED=True, TURNSTILE_SECRET_KEY="secret"):
+            with mock.patch("apps.accounts.turnstile.requests.post") as post:
+                self.assertFalse(turnstile.verify(""))
+            post.assert_not_called()
+
+    def test_network_failure_is_rejected(self):
+        """An unreachable siteverify API must not become an open door:
+        the exception is caught and the token rejected (fail closed)."""
+        with self.settings(TURNSTILE_ENABLED=True, TURNSTILE_SECRET_KEY="secret"):
+            with mock.patch(
+                "apps.accounts.turnstile.requests.post",
+                side_effect=requests.RequestException("unreachable"),
+            ):
+                self.assertFalse(turnstile.verify("token"))
+
+    def test_cloudflare_success_is_accepted(self):
+        """A Cloudflare 'success' passes, and the secret plus the
+        visitor's IP travel to siteverify as the extra anti-bot signal."""
+        with self.settings(TURNSTILE_ENABLED=True, TURNSTILE_SECRET_KEY="secret"):
+            with mock.patch("apps.accounts.turnstile.requests.post") as post:
+                post.return_value.json.return_value = {"success": True}
+                self.assertTrue(turnstile.verify("token", "203.0.113.7"))
+            payload = post.call_args.kwargs["data"]
+            self.assertEqual(payload["secret"], "secret")
+            self.assertEqual(payload["response"], "token")
+            self.assertEqual(payload["remoteip"], "203.0.113.7")
+
+    def test_cloudflare_rejection_is_reported(self):
+        """Anything other than success — e.g. an expired or duplicate
+        token — fails the gate."""
+        with self.settings(TURNSTILE_ENABLED=True, TURNSTILE_SECRET_KEY="secret"):
+            with mock.patch("apps.accounts.turnstile.requests.post") as post:
+                post.return_value.json.return_value = {
+                    "success": False,
+                    "error-codes": ["invalid-input-response"],
+                }
+                self.assertFalse(turnstile.verify("token"))
 
 
 class PresenceTests(TestCase):

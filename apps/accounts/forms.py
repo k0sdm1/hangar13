@@ -6,9 +6,39 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import CustomUser
+from apps.accounts.turnstile import verify as verify_turnstile
 
 
-class CustomUserRegistrationForm(forms.ModelForm):
+class TurnstileFormMixin:
+    """Cloudflare Turnstile gate for the auth forms.
+
+    The template renders the widget, which injects its own hidden
+    ``cf-turnstile-response`` input on completion; the token is read
+    straight from the posted data (the template never renders it as a
+    form field) and verified server-side. The failure rides on the
+    form-level errors, which every auth template already displays. When
+    enforcement is off (no secret key configured) any submission passes
+    untouched."""
+
+    def __init__(self, *args, remote_ip=None, **kwargs):
+        # The visitor's real address (behind the proxy — see
+        # hangar13.middleware.client_ip), passed to Cloudflare as an extra
+        # anti-bot signal.
+        self.remote_ip = remote_ip or ""
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        token = self.data.get("cf-turnstile-response", "")
+        if not verify_turnstile(token, self.remote_ip):
+            raise forms.ValidationError(
+                _("Captcha verification failed. Please try again."),
+                code="turnstile",
+            )
+        return cleaned_data
+
+
+class CustomUserRegistrationForm(TurnstileFormMixin, forms.ModelForm):
     username = forms.CharField(
         label=_("Имя пользователя"),
         max_length=24,
@@ -62,7 +92,7 @@ class CustomUserRegistrationForm(forms.ModelForm):
         return email
 
 
-class CustomUserLoginForm(forms.Form):
+class CustomUserLoginForm(TurnstileFormMixin, forms.Form):
     username = forms.CharField(
         label=_("Имя пользователя"),
         widget=forms.TextInput(attrs={"class": "form-control"}),
@@ -90,7 +120,7 @@ class CustomUserLoginForm(forms.Form):
         return cleaned_data
 
 
-class LocalizedPasswordResetForm(PasswordResetForm):
+class LocalizedPasswordResetForm(TurnstileFormMixin, PasswordResetForm):
     """Password reset form that renders the email (subject and body) in
     each recipient's own saved language instead of the request language."""
 
