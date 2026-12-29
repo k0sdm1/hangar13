@@ -958,3 +958,61 @@ class PresenceTests(TestCase):
         self.user.save(update_fields=["last_seen"])
         response = self.client.get(reverse("other_user_page", args=["presencer"]))
         self.assertContains(response, "user-presence is-online")
+
+
+class MinecraftNicknameCheckTests(TestCase):
+    """The essay review page verifies a candidate's MC nickname through
+    the check-minecraft-nickname endpoint, which proxies the official
+    Mojang profile service (requests.get is mocked throughout)."""
+
+    def _check(self, nickname):
+        return self.client.get(
+            reverse("api-user-check-minecraft-nickname", kwargs={"nickname": nickname})
+        )
+
+    @mock.patch("services.account.get_minecraft_uuid.get")
+    def test_existing_nickname_is_reported_as_found(self, mock_get):
+        """A 200 from Mojang means the nickname is a real account: the
+        endpoint answers 200 with found=True and the canonical name."""
+        mock_get.return_value = mock.Mock(
+            status_code=200,
+            json=mock.Mock(return_value={"id": "069a79", "name": "Notch"}),
+        )
+        response = self._check("Notch")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertFalse(payload["errors"])
+        self.assertTrue(payload["data"]["found"])
+        self.assertEqual(payload["data"]["name"], "Notch")
+
+    @mock.patch("services.account.get_minecraft_uuid.get")
+    def test_unknown_nickname_is_not_an_error(self, mock_get):
+        """Mojang's 404 for an unknown name is a valid answer — the
+        endpoint still returns 200, with found=False."""
+        mock_get.return_value = mock.Mock(status_code=404)
+        response = self._check("NoSuchPlayer123")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertFalse(payload["errors"])
+        self.assertFalse(payload["data"]["found"])
+
+    @mock.patch("services.account.get_minecraft_uuid.get")
+    def test_malformed_nickname_is_rejected_without_calling_mojang(self, mock_get):
+        """Input outside the 3-16 A-Za-z0-9_ rule never reaches the
+        upstream service and comes back as an error."""
+        response = self._check("ab")
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["errors"])
+        mock_get.assert_not_called()
+
+    @mock.patch("services.account.get_minecraft_uuid.get")
+    def test_upstream_failure_is_reported_as_error(self, mock_get):
+        """A failing Mojang response (or an unreachable service) surfaces
+        as errors=True instead of a fake 'not found'."""
+        mock_get.return_value = mock.Mock(status_code=500)
+        self.assertEqual(self._check("Notch").status_code, 400)
+
+        mock_get.side_effect = requests.exceptions.RequestException
+        response = self._check("Notch")
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()["errors"])

@@ -122,3 +122,17 @@ class UserViewSet(viewsets.ViewSet):
 
         result = get_online_uuid(pk)
         return Response(result, 400 if result["errors"] else 200)
+
+    @action(
+        detail=False,
+        methods=["GET"],
+        url_path=r"check-minecraft-nickname/(?P<nickname>\w+)",
+    )
+    def check_minecraft_nickname(self, request, nickname):
+        """Checks a nickname against the official Mojang profile service
+        and reports whether it was found. Used by the essay review page
+        so a warden can verify the candidate's MC nickname is legit."""
+        from services.account.get_minecraft_uuid import check_minecraft_nickname
+
+        result = check_minecraft_nickname(nickname)
+        return Response(result, 400 if result["errors"] else 200)

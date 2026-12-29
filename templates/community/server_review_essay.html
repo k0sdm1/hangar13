@@ -52,6 +52,21 @@
                     <span class="review-meta">
                         MC: {{ essay.minecraft_username }}
                         <span class="sys-sep">//</span>
+                        <button
+                          type="button"
+                          class="btn-smaller"
+                          id="btnCheckMinecraftNickname"
+                          title="Check nickname to see if it is legit licenced minecraft nickname"
+                          onclick="checkMinecraftNickname()"
+                        >
+                        Check nickname
+                        </button>
+                        <span
+                          class="nickname-check"
+                          id="nicknameCheckResult"
+                          aria-live="polite"
+                        ></span>
+                        <span class="sys-sep">//</span>
                         {% translate "Submitted" %} {{ essay.created_at|date:"Y-m-d H:i" }}
                     </span>
                 </div>
@@ -289,6 +304,28 @@
         letter-spacing: 1px;
     }
 
+    .nickname-check {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .nickname-check--ok {
+        color: var(--neon-green);
+        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .nickname-check--bad {
+        color: #ff4444;
+        text-shadow: 0 0 8px rgba(255, 68, 68, 0.4);
+    }
+
+    .btn-smaller:disabled {
+        opacity: 0.5;
+        cursor: wait;
+    }
+
     .essay-text {
         margin: 0.8rem 0 1.2rem;
         padding: 0.8rem;
@@ -490,4 +527,43 @@
         }
     }
 </style>
+
+{# The nickname check calls the Mojang-backed API on click. The inline
+   onclick survives hx-boost swaps together with the button, and htmx
+   re-runs this script with every content swap, redefining the handler. #}
+<script>
+    function checkMinecraftNickname() {
+        var button = document.getElementById("btnCheckMinecraftNickname");
+        var result = document.getElementById("nicknameCheckResult");
+        var endpoint =
+            "{% url 'api-user-check-minecraft-nickname' nickname=essay.minecraft_username %}";
+        button.disabled = true;
+        result.textContent = "CHECKING...";
+        result.classList.remove("nickname-check--ok", "nickname-check--bad");
+        fetch(endpoint, { headers: { "Accept": "application/json" } })
+            .then(function (r) {
+                return r.json();
+            })
+            .then(function (payload) {
+                if (payload.errors) {
+                    throw new Error(payload.message || "check failed");
+                }
+                var data = payload.data || {};
+                if (data.found) {
+                    result.textContent = "FOUND: " + data.name;
+                    result.classList.add("nickname-check--ok");
+                } else {
+                    result.textContent = "NOT FOUND";
+                    result.classList.add("nickname-check--bad");
+                }
+            })
+            .catch(function () {
+                result.textContent = "CHECK FAILED";
+                result.classList.add("nickname-check--bad");
+            })
+            .finally(function () {
+                button.disabled = false;
+            });
+    }
+</script>
 {% endblock %}
