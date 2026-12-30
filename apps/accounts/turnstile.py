@@ -29,6 +29,7 @@ def verify(response_token, remote_ip=""):
     if not settings.TURNSTILE_ENABLED:
         return True
     if not response_token:
+        logger.warning("Turnstile: submission arrived without a captcha token")
         return False
 
     payload = {"secret": settings.TURNSTILE_SECRET_KEY, "response": response_token}
@@ -47,4 +48,6 @@ def verify(response_token, remote_ip=""):
     error_codes = set(result.get("error-codes", ()))
     if error_codes & _SERVER_SIDE_ERRORS:
         logger.error("Turnstile secret key is misconfigured: %s", sorted(error_codes))
+    elif not result.get("success"):
+        logger.warning("Turnstile rejected the token: %s", sorted(error_codes))
     return bool(result.get("success"))

@@ -69,14 +69,15 @@ def register_page(request):
     if request.user and request.user.is_authenticated:
         return redirect("community:index")
     if request.method == "POST":
+        # The form is cleaned exactly once. Re-instantiating it after
+        # is_valid() would re-run the Turnstile check with the token
+        # Cloudflare already redeemed on the first verification, which
+        # fails the form (timeout-or-duplicate) even for real users.
         try:
             form = CustomUserRegistrationForm(
                 request.POST, remote_ip=client_ip(request)
             )
             if form.is_valid():
-                form = CustomUserRegistrationForm(
-                    request.POST, remote_ip=client_ip(request)
-                )
                 user = form.save(commit=False)
                 password = form.cleaned_data["password"]
                 user.set_password(password)
@@ -86,22 +87,18 @@ def register_page(request):
                     login(request, user)
                 return redirect("community:index")
             else:
-                submitted_data = form.data.copy()
-                form = CustomUserRegistrationForm(
-                    submitted_data, remote_ip=client_ip(request)
-                )
                 return render(request, "accounts/registration.html", {"form": form})
         except Exception:
             from logging import getLogger
 
             logger = getLogger("app_file")
-            logger.error("REGISTRATION FORM ERRORS:")
-            logger.error(form.errors.as_json())
-            logger.error("NON FIELD ERRORS:", form.non_field_errors())
+            logger.exception("Registration failed")
+            logger.error("Form errors: %s", form.errors.as_json())
             logger.error(
-                "TURNSTILE TOKEN:", bool(form.data.get("cf-turnstile-response"))
+                "Turnstile token present: %s",
+                bool(form.data.get("cf-turnstile-response")),
             )
-            logger.error("REMOTE IP:", form.remote_ip)
+            logger.error("Remote IP: %s", form.remote_ip)
             return render(request, "accounts/registration.html", {"form": form})
     else:
         form = CustomUserRegistrationForm()
