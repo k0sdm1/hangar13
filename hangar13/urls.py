@@ -35,6 +35,13 @@ router.register("radio", community_api_views.RadioViewSet, basename="api-radio")
 router.register("music", community_api_views.MusicViewSet, basename="api-music")
 
 urlpatterns = [
+    # Served through Django (not the web server) so it works on every
+    # deployment; the template engine passes the plain text through.
+    path(
+        "robots.txt",
+        TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
+        name="robots_txt",
+    ),
     path("api/v1/", include(router.urls), name="hangar_api"),
     path("grappelli/", include("grappelli.urls")),
     path("admin/", admin.site.urls),

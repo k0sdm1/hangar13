@@ -1,0 +1,12 @@
+# robots.txt for Hangar 13
+#
+# This site is a private community hub, not a public content site, so
+# automated crawlers are kept out of almost everything. Only the community
+# landing page is open to bots; everything else (admin, accounts, APIs,
+# badges, voting and review surfaces) is off-limits. Well-behaved crawlers
+# should honour these rules; the Sitemap line is intentionally absent
+# because no sitemap exists.
+
+User-agent: *
+Allow: /community/$
+Disallow: /
