@@ -69,20 +69,29 @@ def register_page(request):
     if request.user and request.user.is_authenticated:
         return redirect("community:index")
     if request.method == "POST":
-        form = CustomUserRegistrationForm(request.POST, remote_ip=client_ip(request))
-        if form.is_valid():
+        try:
             form = CustomUserRegistrationForm(
                 request.POST, remote_ip=client_ip(request)
             )
-            user = form.save(commit=False)
-            password = form.cleaned_data["password"]
-            user.set_password(password)
-            user.save()
-            user = authenticate(request, username=user.username, password=password)
-            if user is not None:
-                login(request, user)
-            return redirect("community:index")
-        else:
+            if form.is_valid():
+                form = CustomUserRegistrationForm(
+                    request.POST, remote_ip=client_ip(request)
+                )
+                user = form.save(commit=False)
+                password = form.cleaned_data["password"]
+                user.set_password(password)
+                user.save()
+                user = authenticate(request, username=user.username, password=password)
+                if user is not None:
+                    login(request, user)
+                return redirect("community:index")
+            else:
+                submitted_data = form.data.copy()
+                form = CustomUserRegistrationForm(
+                    submitted_data, remote_ip=client_ip(request)
+                )
+                return render(request, "accounts/registration.html", {"form": form})
+        except Exception:
             from logging import getLogger
 
             logger = getLogger("app_file")
@@ -93,10 +102,6 @@ def register_page(request):
                 "TURNSTILE TOKEN:", bool(form.data.get("cf-turnstile-response"))
             )
             logger.error("REMOTE IP:", form.remote_ip)
-            submitted_data = form.data.copy()
-            form = CustomUserRegistrationForm(
-                submitted_data, remote_ip=client_ip(request)
-            )
             return render(request, "accounts/registration.html", {"form": form})
     else:
         form = CustomUserRegistrationForm()
