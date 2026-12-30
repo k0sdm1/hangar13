@@ -83,11 +83,16 @@ def register_page(request):
                 login(request, user)
             return redirect("community:index")
         else:
-            print("REGISTRATION FORM ERRORS:")
-            print(form.errors.as_json())
-            print("NON FIELD ERRORS:", form.non_field_errors())
-            print("TURNSTILE TOKEN:", bool(form.data.get("cf-turnstile-response")))
-            print("REMOTE IP:", form.remote_ip)
+            from logging import getLogger
+
+            logger = getLogger("app_file")
+            logger.error("REGISTRATION FORM ERRORS:")
+            logger.error(form.errors.as_json())
+            logger.error("NON FIELD ERRORS:", form.non_field_errors())
+            logger.error(
+                "TURNSTILE TOKEN:", bool(form.data.get("cf-turnstile-response"))
+            )
+            logger.error("REMOTE IP:", form.remote_ip)
             submitted_data = form.data.copy()
             form = CustomUserRegistrationForm(
                 submitted_data, remote_ip=client_ip(request)
