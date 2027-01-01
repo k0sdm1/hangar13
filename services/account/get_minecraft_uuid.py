@@ -16,6 +16,14 @@ def _get_online_uuid(nickname: str) -> dict:
     return result
 
 
+def _convert_plain_uuid_into_dash_separated(uuid: str):
+    """
+    From the plain non separated uuid conversts the string
+    into separated with style 8-4-4-4-12.
+    """
+    return f"{uuid[:8]}-{uuid[8:12]}-{uuid[12:16]}-{uuid[16:20]}-{uuid[20:]}"
+
+
 def get_online_uuid(pk):
     from apps.community.models import Essay
 
@@ -37,7 +45,10 @@ def get_online_uuid(pk):
             "message": uuid_data["errorMessage"],
         }
 
-    uuid_data = {"uuid": uuid_data["id"], "name": uuid_data["name"]}
+    uuid_data = {
+        "uuid": _convert_plain_uuid_into_dash_separated(uuid_data["id"]),
+        "name": uuid_data["name"],
+    }
     return {
         "errors": False,
         "message": f"Found the uuid of nickname={essay.minecraft_username}",
